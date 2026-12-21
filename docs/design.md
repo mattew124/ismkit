@@ -1,0 +1,97 @@
+# Design
+
+ismkit assesses an organisation's declared cryptography against the Australian Information
+Security Manual (ISM). The first module, `cbom-crypto`, checks a CycloneDX CBOM against the
+ISM cryptography controls for a chosen classification. Python 3.11+, typed (mypy strict),
+runtime dependency PyYAML only.
+
+## Layers
+
+```
+catalog/   fetch, verify, cache, parse and diff the ISM OSCAL release
+cbom/      parse CycloneDX, normalise algorithm names, build facts
+rules/     data (YAML) rules, evaluation engine, drift review
+assess.py  facts + rules + baseline -> Assessment
+report/    json, sarif, oscal-ar, markdown, html writers
+modules.py module registry (extension point)
+cli.py     command line
+```
+
+### Catalog layer
+
+- `catalog fetch [release|latest]` downloads the catalog and the five baseline profiles from
+  commit-pinned raw URLs, never from a moving branch.
+- Integrity: each file's sha256 is checked against `data/releases.json` shipped with ismkit.
+  For an unknown release the git blob hash is checked against the GitHub tree listing. If
+  neither is available the fetch fails unless `--allow-unverified` is given. A release is also
+  sanity checked (minimum control counts, baselines reference known controls).
+- Cache: `$ISMKIT_CACHE`, else `$XDG_CACHE_HOME/ismkit/catalogs/<tag>/` with a manifest.
+- Offline: `--catalog-dir` points at any directory with the OSCAL JSON files; nothing is ever
+  downloaded implicitly by `cbom assess`.
+- `catalog update [--check]` finds the newest upstream release, diffs the controls the rule pack
+  covers against the release the rules were reviewed against, and exits 0 (up to date),
+  10 (newer, no change to covered controls), 11 (newer, covered controls changed) or 2 (error).
+
+### Rule layer
+
+Rules are data (`src/ismkit/data/rules/crypto.yaml`), so they can be reviewed and changed
+without code. A rule names a control, a subject kind (`algorithm`, `protocol`,
+`cipher-suite`, `ike-transform`, `certificate`, `inventory`), and ordered cases, each with a
+condition and an outcome: `approved`, `approved-with-conditions` (manual review),
+`not-approved`, `manual-review` or `not-applicable`. Conditions support equality, lists,
+comparison operators, `exists`, `has`, `has_all` and `all`/`any`/`not`. A case may carry a
+`sunset` date.
+
+Review declaration: the pack states `reviewed_against` (ISM releases). Each rule has an
+`excerpt` that must appear in the control statement, and `crypto.pins.json` records each
+covered control's revision and statement digest. `rules check` and every assessment warn when
+the catalog is newer than the review, when wording changed, or when a crypto control has no rule.
+Maintainers re-pin with `rules pin` after review.
+
+### Assessment layer
+
+Per asset and rule a finding is `satisfied`, `not-satisfied`, `manual-review` or
+`not-applicable`, with evidence (asset id, name, owning component, JSON pointer, source line).
+A control's status is its worst finding. A control with no findings is `manual-review` when
+the pack lists a reason (procedures, configuration, physical controls, or data a CBOM cannot
+hold) and `not-applicable` otherwise. Controls outside the baseline are not assessed.
+
+Unknown algorithms are never passed silently: they become `manual-review` on the general
+algorithm control.
+
+### Annotations
+
+CBOMs cannot express everything the ISM asks. Optional CycloneDX component properties:
+
+| Property | Values | Meaning |
+|---|---|---|
+| `ismkit:hace` | true/false | Implemented in HACE with an ASD Approval for Use |
+| `ismkit:cc-evaluated` | true/false | Common Criteria evaluated against an ASD-endorsed protection profile |
+| `ismkit:network` | secure/insecure | Whether traffic leaves appropriately secure areas |
+| `ismkit:use` | at-rest/in-transit | What the asset protects |
+
+## Outputs
+
+- `json` (`ismkit.assessment/1`): summary counts, warnings, per-control results with findings.
+- `sarif` 2.1.0: one result per non-satisfied finding, located on the CBOM line.
+- `oscal-ar`: OSCAL 1.1.2 assessment-results with deterministic UUIDs. OSCAL targets only
+  allow `satisfied`/`not-satisfied`, so manual-review maps to `not-satisfied` with reason
+  `other` and an `assessment-status` property of `manual-review`.
+- `markdown`, `html`: human reports. Satisfied assets are summarised as counts.
+
+## Manual review only
+
+Twenty covered controls have no machine rule. They are procedures, configuration or physical
+matters a CBOM cannot describe: ISM-0142 (incident reporting), 0455 (data recovery), 0462
+(authenticated media handling), 0484/0485/0487/0488/0489 and 1449 (sshd and key configuration),
+0490 (S/MIME version), 0499 (ASD doctrine for HACE), 0501 (transport of keyed equipment), 0507
+(key management processes), 1091 (rekeying after compromise), 1312 (SNMP community strings),
+2073 (post-quantum transition plan), 2164 to 2167 (CBOM and inventory process controls).
+Others are partly checked and fall back to manual review when the CBOM lacks the data
+(HACE annotations, IPsec mode/ESP/lifetime/PFS, TLS renegotiation and compression, 802.11w).
+
+## Extension points
+
+`modules.py` lists modules with status. A future module (SBOM vulnerabilities, configuration
+hardening, Essential Eight, SSP generation) provides facts plus a rule pack and reuses the catalog,
+`Assessment` model and report writers. See `ROADMAP.md`.

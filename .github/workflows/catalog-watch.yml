@@ -1,0 +1,40 @@
+name: ISM catalog watch
+on:
+  schedule:
+    - cron: "23 2 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13"}
+      - run: pip install -e .
+      - name: Compare the newest ISM release with the one the rules were reviewed against
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          ismkit catalog update --check --output diff.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Open an issue when cryptography controls changed
+        if: steps.check.outputs.code == '11'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const body = require('fs').readFileSync('diff.md', 'utf8');
+            await github.rest.issues.create({
+              ...context.repo,
+              title: 'ISM release changed cryptography controls: review the rule pack',
+              body,
+              labels: ['ism-update'],
+            });
+      - name: Fail on errors
+        if: steps.check.outputs.code == '2'
+        run: exit 1

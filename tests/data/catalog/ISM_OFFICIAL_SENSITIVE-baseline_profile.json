@@ -1,0 +1,157 @@
+{
+ "profile": {
+  "uuid": "2bdc5588-a3ea-408d-bc81-1f0aa7a432fa",
+  "metadata": {
+   "title": "Information security manual OFFICIAL: Sensitive Baseline",
+   "published": "2026-12-18T03:29:49.412764Z",
+   "last-modified": "2026-12-18T03:29:49.412764Z",
+   "version": "2026.12.18",
+   "oscal-version": "1.1.2",
+   "links": [
+    {
+     "href": "#219d4c4f-3a5c-4ab1-97e1-35688436618f",
+     "rel": "canonical"
+    },
+    {
+     "href": "#04e23f98-d357-470a-af00-6bd841c9a23d",
+     "rel": "latest-version"
+    },
+    {
+     "href": "#a4c0d36b-d26f-42fd-8c09-ad229d2001ae",
+     "rel": "predecessor-version"
+    },
+    {
+     "href": "#bf624615-a1d3-4d69-801c-5a99658212a3",
+     "rel": "successor-version"
+    }
+   ],
+   "roles": [
+    {
+     "id": "prepared-by",
+     "title": "Document creator"
+    }
+   ],
+   "parties": [
+    {
+     "uuid": "ae0012b5-2a98-4610-ba74-08928451a4c0",
+     "type": "organization",
+     "name": "Australian Cyber Security Centre",
+     "short-name": "ACSC",
+     "links": [
+      {
+       "href": "https://www.cyber.gov.au",
+       "rel": "homepage"
+      }
+     ],
+     "email-addresses": [
+      "asd.assist@defence.gov.au"
+     ],
+     "addresses": [
+      {
+       "type": "work",
+       "addr-lines": [
+        "Australian Cyber Security Centre",
+        "General enquiries",
+        "PO Box 5076"
+       ],
+       "city": "Kingston",
+       "state": "ACT",
+       "postal-code": "2604",
+       "country": "AU"
+      }
+     ]
+    }
+   ],
+   "responsible-parties": [
+    {
+     "role-id": "prepared-by",
+     "party-uuids": [
+      "ae0012b5-2a98-4610-ba74-08928451a4c0"
+     ]
+    }
+   ]
+  },
+  "imports": [
+   {
+    "href": "#1c40c21d-cbee-495c-a0b2-f84dcc8c4b92",
+    "include-controls": [
+     {
+      "with-ids": [
+       "ism-1321",
+       "ism-1311",
+       "ism-1312",
+       "ism-2163",
+       "ism-2164",
+       "ism-2165",
+       "ism-2166",
+       "ism-2167",
+       "ism-1332",
+       "ism-1335",
+       "ism-0507",
+       "ism-0457",
+       "ism-0465",
+       "ism-0455",
+       "ism-0462",
+       "ism-0501",
+       "ism-0142",
+       "ism-1091",
+       "ism-1080",
+       "ism-0471",
+       "ism-0994",
+       "ism-0472",
+       "ism-1629",
+       "ism-1446",
+       "ism-0474",
+       "ism-0475",
+       "ism-1990",
+       "ism-1991",
+       "ism-1992",
+       "ism-1993",
+       "ism-1994",
+       "ism-1995",
+       "ism-0476",
+       "ism-0477",
+       "ism-1766",
+       "ism-1769",
+       "ism-0479",
+       "ism-2073",
+       "ism-1917",
+       "ism-1996",
+       "ism-0469",
+       "ism-0481",
+       "ism-0494",
+       "ism-0496",
+       "ism-1233",
+       "ism-1771",
+       "ism-1772",
+       "ism-0998",
+       "ism-0999",
+       "ism-0498",
+       "ism-1000",
+       "ism-1506",
+       "ism-0484",
+       "ism-0485",
+       "ism-1449",
+       "ism-0487",
+       "ism-0488",
+       "ism-0489",
+       "ism-0490",
+       "ism-1139",
+       "ism-1369",
+       "ism-1370",
+       "ism-1372",
+       "ism-1373",
+       "ism-1374",
+       "ism-1375",
+       "ism-1553",
+       "ism-1453"
+      ]
+     }
+    ]
+   }
+  ],
+  "merge": {
+   "as-is": true
+  }
+ }
+}

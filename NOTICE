@@ -1,0 +1,9 @@
+ismkit
+Copyright 2026 ismkit contributors
+
+This product bundles no ISM content at run time. The test fixture under tests/data/catalog/
+is a trimmed extract of ISM release 2026.12.18 (cryptography chapter), included with attribution.
+At run time it downloads the Australian Government
+Information Security Manual (ISM) OSCAL publication, which is:
+  (c) Commonwealth of Australia, licensed under CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/

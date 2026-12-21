@@ -1,0 +1,1244 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "component": {
+      "type": "application",
+      "name": "small-office-network",
+      "version": "2026.12"
+    },
+    "properties": [
+      {
+        "name": "synthetic",
+        "value": "true"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "openssh-9",
+      "name": "openssh-server",
+      "version": "9.9",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-sntrup761x25519-sha512@openssh.com",
+          "name": "sntrup761x25519-sha512@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-curve25519-sha256",
+          "name": "curve25519-sha256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-ecdh-sha2-nistp256",
+          "name": "ecdh-sha2-nistp256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-ecdh-sha2-nistp384",
+          "name": "ecdh-sha2-nistp384",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-ecdh-sha2-nistp521",
+          "name": "ecdh-sha2-nistp521",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-diffie-hellman-group-exchange-sha256",
+          "name": "diffie-hellman-group-exchange-sha256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-diffie-hellman-group16-sha512",
+          "name": "diffie-hellman-group16-sha512",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-diffie-hellman-group18-sha512",
+          "name": "diffie-hellman-group18-sha512",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-kex-diffie-hellman-group14-sha256",
+          "name": "diffie-hellman-group14-sha256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-chacha20-poly1305@openssh.com",
+          "name": "chacha20-poly1305@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-aes128-ctr",
+          "name": "aes128-ctr",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-aes192-ctr",
+          "name": "aes192-ctr",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-aes256-ctr",
+          "name": "aes256-ctr",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-aes128-gcm@openssh.com",
+          "name": "aes128-gcm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-enc-aes256-gcm@openssh.com",
+          "name": "aes256-gcm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-umac-64-etm@openssh.com",
+          "name": "umac-64-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-umac-128-etm@openssh.com",
+          "name": "umac-128-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-hmac-sha2-256-etm@openssh.com",
+          "name": "hmac-sha2-256-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-hmac-sha2-512-etm@openssh.com",
+          "name": "hmac-sha2-512-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-hmac-sha1-etm@openssh.com",
+          "name": "hmac-sha1-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-mac-hmac-sha1",
+          "name": "hmac-sha1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-sig-ssh-ed25519",
+          "name": "ssh-ed25519",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-sig-ecdsa-sha2-nistp256",
+          "name": "ecdsa-sha2-nistp256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-sig-rsa-sha2-512",
+          "name": "rsa-sha2-512",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-sig-rsa-sha2-256",
+          "name": "rsa-sha2-256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-sig-ssh-rsa",
+          "name": "ssh-rsa",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "sshd-proto",
+          "name": "SSH-2 (OpenSSH defaults)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "ssh",
+              "version": "2.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "jump-host",
+      "name": "ssh-jump-host",
+      "version": "1.0",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-kex-mlkem768x25519-sha256",
+          "name": "mlkem768x25519-sha256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-kex-ecdh-sha2-nistp384",
+          "name": "ecdh-sha2-nistp384",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-enc-aes256-gcm@openssh.com",
+          "name": "aes256-gcm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-mac-hmac-sha2-512-etm@openssh.com",
+          "name": "hmac-sha2-512-etm@openssh.com",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-sig-ecdsa-sha2-nistp384",
+          "name": "ecdsa-sha2-nistp384",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "jump-proto",
+          "name": "SSH-2 (hardened jump host)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "ssh",
+              "version": "2.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "nas-appliance",
+      "name": "legacy-storage-appliance",
+      "version": "3.1",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-kex-diffie-hellman-group1-sha1",
+          "name": "diffie-hellman-group1-sha1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-enc-3des-cbc",
+          "name": "3des-cbc",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-enc-aes128-cbc",
+          "name": "aes128-cbc",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-mac-hmac-sha1",
+          "name": "hmac-sha1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-sig-ssh-rsa",
+          "name": "ssh-rsa",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "legacy-proto",
+          "name": "SSH-2 (legacy appliance)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "ssh",
+              "version": "2.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "nginx-proxy",
+      "name": "nginx",
+      "version": "1.27",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-aes256gcm",
+          "name": "AES-256-GCM",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "mode": "gcm",
+              "parameterSetIdentifier": "256",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-aes128gcm",
+          "name": "AES-128-GCM",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "mode": "gcm",
+              "parameterSetIdentifier": "128",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-chacha",
+          "name": "ChaCha20-Poly1305",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-sha384",
+          "name": "SHA-384",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-sha256",
+          "name": "SHA-256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-ecdsa-p256",
+          "name": "ECDSA-P256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "curve": "secp256r1",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-ecdsa-sha384",
+          "name": "ecdsa-with-SHA384",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "curve": "secp384r1",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-x25519",
+          "name": "X25519",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-ecdhe-p256",
+          "name": "ECDH-P256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "curve": "secp256r1",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-leaf-key",
+          "name": "leaf public key (ECDSA P-256)",
+          "cryptoProperties": {
+            "assetType": "related-crypto-material",
+            "relatedCryptoMaterialProperties": {
+              "type": "public-key",
+              "algorithmRef": "tls-ecdsa-p256",
+              "size": 256,
+              "state": "active"
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls-leaf-cert",
+          "name": "proxy.example.org (leaf)",
+          "cryptoProperties": {
+            "assetType": "certificate",
+            "certificateProperties": {
+              "subjectName": "CN=proxy.example.org",
+              "issuerName": "CN=Example Issuing CA E1",
+              "notValidBefore": "2026-11-01T00:00:00Z",
+              "notValidAfter": "2027-01-30T00:00:00Z",
+              "signatureAlgorithmRef": "tls-ecdsa-sha384",
+              "subjectPublicKeyRef": "tls-leaf-key"
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls13",
+          "name": "TLS 1.3",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "tls",
+              "version": "1.3",
+              "cipherSuites": [
+                {
+                  "name": "TLS_AES_256_GCM_SHA384",
+                  "algorithms": [
+                    "tls-aes256gcm",
+                    "tls-sha384"
+                  ]
+                },
+                {
+                  "name": "TLS_AES_128_GCM_SHA256",
+                  "algorithms": [
+                    "tls-aes128gcm",
+                    "tls-sha256"
+                  ]
+                },
+                {
+                  "name": "TLS_CHACHA20_POLY1305_SHA256",
+                  "algorithms": [
+                    "tls-chacha",
+                    "tls-sha256"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "tls12",
+          "name": "TLS 1.2",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "tls",
+              "version": "1.2",
+              "cipherSuites": [
+                {
+                  "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+                  "algorithms": [
+                    "tls-aes256gcm",
+                    "tls-ecdhe-p256"
+                  ]
+                },
+                {
+                  "name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+                  "algorithms": [
+                    "tls-chacha"
+                  ]
+                },
+                {
+                  "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+                  "algorithms": [
+                    "tls-aes128gcm"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "access-points",
+      "name": "wireless-access-points",
+      "version": "7.2",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wifi-guest",
+          "name": "WPA2-PSK (IoT SSID)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "wpa",
+              "version": "2"
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wifi-staff",
+          "name": "WPA3-SAE (staff SSID)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "wpa",
+              "version": "3"
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wifi-secure",
+          "name": "WPA3-Enterprise 192-bit (secure SSID)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "wpa",
+              "version": "3",
+              "cipherSuites": [
+                {
+                  "name": "GCMP-256",
+                  "algorithms": []
+                },
+                {
+                  "name": "BIP-GMAC-256",
+                  "algorithms": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "switch-mgmt",
+      "name": "core-switch-snmp-agent",
+      "version": "10.2",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "snmp-auth",
+          "name": "HMAC-SHA-1-96",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "mac",
+              "cryptoFunctions": [
+                "tag"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "snmp-priv",
+          "name": "AES-128-CFB",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "mode": "cfb",
+              "parameterSetIdentifier": "128",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "snmp-proto",
+          "name": "SNMPv3 USM (authPriv)",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "other",
+              "version": "3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "vpn-gw",
+      "name": "wireguard",
+      "version": "1.0.20250521",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wg-chacha",
+          "name": "ChaCha20-Poly1305",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wg-x25519",
+          "name": "Curve25519",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wg-blake2s",
+          "name": "BLAKE2s",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "wg-proto",
+          "name": "WireGuard",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "other",
+              "version": "1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "strongswan",
+      "name": "strongswan",
+      "version": "6.0",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "ipsec-s2s",
+          "name": "IPsec ESP / IKEv2 site-to-site",
+          "cryptoProperties": {
+            "assetType": "protocol",
+            "protocolProperties": {
+              "type": "ipsec",
+              "version": "IKEv2",
+              "ikev2TransformTypes": {
+                "encr": [
+                  {
+                    "name": "ENCR_AES_GCM_16",
+                    "keyLength": 256
+                  },
+                  {
+                    "name": "ENCR_AES_CBC",
+                    "keyLength": 128
+                  }
+                ],
+                "prf": [
+                  {
+                    "name": "PRF_HMAC_SHA2_512"
+                  },
+                  {
+                    "name": "PRF_HMAC_SHA1"
+                  }
+                ],
+                "integ": [
+                  {
+                    "name": "NONE"
+                  },
+                  {
+                    "name": "AUTH_HMAC_SHA2_256_128"
+                  }
+                ],
+                "ke": [
+                  {
+                    "group": 20
+                  },
+                  {
+                    "group": 14
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "inventory-app",
+      "name": "inventory-app",
+      "version": "2.4",
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-aes256gcm",
+          "name": "AES-256-GCM",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "mode": "gcm",
+              "parameterSetIdentifier": "256",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-aes128cbc",
+          "name": "AES-128-CBC",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "block-cipher",
+              "mode": "cbc",
+              "parameterSetIdentifier": "128",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-sha512",
+          "name": "SHA-512",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-sha1",
+          "name": "SHA-1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-md5",
+          "name": "MD5",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash",
+              "cryptoFunctions": [
+                "digest"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-rsa",
+          "name": "RSA-2048",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-rsa-kt",
+          "name": "RSA-3072",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "pke",
+              "cryptoFunctions": [
+                "encrypt",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-pbkdf2",
+          "name": "PBKDF2-HMAC-SHA256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "kdf",
+              "cryptoFunctions": [
+                "keyderive"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-mlkem",
+          "name": "ML-KEM-768",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "kem",
+              "parameterSetIdentifier": "768",
+              "cryptoFunctions": [
+                "encapsulate",
+                "decapsulate"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-mldsa",
+          "name": "ML-DSA-65",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "parameterSetIdentifier": "65",
+              "cryptoFunctions": [
+                "sign",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "app-drbg",
+          "name": "CTR_DRBG",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "drbg",
+              "cryptoFunctions": [
+                "generate"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+# Vocabulary used to normalise CBOM asset names. This is *data about algorithms*, not
+# compliance policy: the policy lives in rules/*.yaml. "aaca" records whether the ISM's
+# cryptography chapter lists the family as an ASD-Approved Cryptographic Algorithm:
+#   true        listed (key sizes / parameters are constrained by the rules)
+#   restricted  listed only for limited use (SHA-3 inside ML-DSA / ML-KEM)
+#   hybrid      post-quantum traditional hybrid scheme (ISM-1996 applies)
+#   derived     depends on the building blocks (HMAC over which hash, CMAC over which cipher)
+#   false       not listed
+#   unlisted    the ISM does not enumerate this family (e.g. KDFs); verify its building blocks
+#   na          not an encryption/signature/hash algorithm (e.g. random bit generators)
+# Source for the lists: ISM "Guidelines for cryptography", 'Cryptographic algorithms'
+# and 'Cryptographic protocols' overviews (see docs/sources.md).
+families:
+  aes: {aaca: true, block: true}
+  sha2: {aaca: true}
+  sha3: {aaca: restricted}
+  shake: {aaca: restricted}
+  sha1: {aaca: false}
+  md5: {aaca: false}
+  md4: {aaca: false}
+  md2: {aaca: false}
+  ripemd: {aaca: false}
+  whirlpool: {aaca: false}
+  blake2: {aaca: false}
+  blake3: {aaca: false}
+  gost: {aaca: false}
+  sm3: {aaca: false}
+  rsa: {aaca: true, quantum_vulnerable: true}
+  ecdsa: {aaca: true, quantum_vulnerable: true}
+  ecdh: {aaca: true, quantum_vulnerable: true}
+  dh: {aaca: true, quantum_vulnerable: true}
+  dsa: {aaca: false, quantum_vulnerable: true}
+  eddsa: {aaca: false, quantum_vulnerable: true}
+  elgamal: {aaca: false, quantum_vulnerable: true}
+  sm2: {aaca: false}
+  ml-kem: {aaca: true, pq: true}
+  ml-dsa: {aaca: true, pq: true}
+  slh-dsa: {aaca: false, pq: true}
+  xmss: {aaca: false, pq: true}
+  lms: {aaca: false, pq: true}
+  kyber: {aaca: false, pq: true}
+  sntrup: {aaca: false, pq: true}
+  frodokem: {aaca: false, pq: true}
+  hybrid-kem: {aaca: hybrid, pq: true}
+  3des: {aaca: false, block: true}
+  des: {aaca: false, block: true}
+  rc2: {aaca: false}
+  rc4: {aaca: false}
+  blowfish: {aaca: false, block: true}
+  cast5: {aaca: false, block: true}
+  idea: {aaca: false, block: true}
+  seed: {aaca: false, block: true}
+  camellia: {aaca: false, block: true}
+  aria: {aaca: false, block: true}
+  sm4: {aaca: false, block: true}
+  twofish: {aaca: false, block: true}
+  serpent: {aaca: false, block: true}
+  chacha20: {aaca: false}
+  poly1305: {aaca: false}
+  chacha20-poly1305: {aaca: false}
+  umac: {aaca: false}
+  hmac: {aaca: derived}
+  cmac: {aaca: derived}
+  gmac: {aaca: derived}
+  pbkdf2: {aaca: unlisted}
+  hkdf: {aaca: unlisted}
+  scrypt: {aaca: unlisted}
+  argon2: {aaca: unlisted}
+  bcrypt: {aaca: unlisted}
+  drbg: {aaca: na}
+  unknown: {aaca: unknown}
+
+# Protocols: aacp mirrors the ISM list of ASD-Approved Cryptographic Protocols.
+protocols:
+  tls: {aacp: true, label: TLS}
+  ssh: {aacp: true, label: SSH}
+  ipsec: {aacp: true, label: IPsec}
+  wpa: {aacp: true, label: Wi-Fi Protected Access}
+  macsec: {aacp: true, label: MACsec}
+  openpgp: {aacp: true, label: OpenPGP}
+  smime: {aacp: true, label: S/MIME}
+  dtls: {aacp: unlisted, label: DTLS}
+  quic: {aacp: unlisted, label: QUIC}
+  kerberos: {aacp: unlisted, label: Kerberos}
+  wireguard: {aacp: false, label: WireGuard}
+  openvpn: {aacp: false, label: OpenVPN}
+  pptp: {aacp: false, label: PPTP}
+  l2tp: {aacp: false, label: L2TP}
+  sstp: {aacp: false, label: SSTP}
+  snmp: {aacp: false, label: SNMP}
+  telnet: {aacp: false, label: Telnet}
+  ftp: {aacp: false, label: FTP}
+  http: {aacp: false, label: HTTP}
+  wep: {aacp: false, label: WEP}
+  unknown: {aacp: unknown, label: unknown}
+
+# Elliptic curves. nist: appears in NIST SP 800-186 (ISM-1446).
+curves:
+  p-192: {bits: 192, nist: true}
+  p-224: {bits: 224, nist: true}
+  p-256: {bits: 256, nist: true}
+  p-384: {bits: 384, nist: true}
+  p-521: {bits: 521, nist: true}
+  k-256: {bits: 256, nist: true}
+  x25519: {bits: 253, nist: true}
+  x448: {bits: 446, nist: true}
+  ed25519: {bits: 253, nist: true}
+  ed448: {bits: 446, nist: true}
+  secp256k1: {bits: 256, nist: false}
+  brainpool-p256r1: {bits: 256, nist: false}
+  brainpool-p384r1: {bits: 384, nist: false}
+  brainpool-p512r1: {bits: 512, nist: false}
+  sm2: {bits: 256, nist: false}
+
+# IKEv2 key-exchange method ids (IANA 'Transform Type 4') ismkit understands.
+ike_groups:
+  1: {family: dh, bits: 768}
+  2: {family: dh, bits: 1024}
+  5: {family: dh, bits: 1536}
+  14: {family: dh, bits: 2048}
+  15: {family: dh, bits: 3072}
+  16: {family: dh, bits: 4096}
+  17: {family: dh, bits: 6144}
+  18: {family: dh, bits: 8192}
+  19: {family: ecdh, curve: p-256}
+  20: {family: ecdh, curve: p-384}
+  21: {family: ecdh, curve: p-521}
+  26: {family: ecdh, curve: p-224}
+  31: {family: ecdh, curve: x25519}
+  32: {family: ecdh, curve: x448}
+  35: {family: ml-kem, param: "512"}
+  36: {family: ml-kem, param: "768"}
+  37: {family: ml-kem, param: "1024"}
+  22: {family: dh, bits: 1024, odd_group: true}
+  23: {family: dh, bits: 2048, odd_group: true}
+  24: {family: dh, bits: 2048, odd_group: true}
+
+# Finite-field DH modulus sizes whose standard groups appear in NIST SP 800-56A Rev. 3
+# Appendix D (RFC 3526 MODP groups 14-18; RFC 7919 ffdhe groups). Used for ISM-1629.
+dh_named_group_bits: [2048, 3072, 4096, 6144, 8192]
+
+# CycloneDX 1.7 'algorithmFamily' enum values to ismkit families (used as a hint).
+cdx_families:
+  AES: aes
+  SHA-2: sha2
+  SHA-3: sha3
+  SHA-1: sha1
+  MD5: md5
+  MD4: md4
+  MD2: md2
+  RSAES-OAEP: rsa
+  RSAES-PKCS1: rsa
+  RSASSA-PKCS1: rsa
+  RSASSA-PSS: rsa
+  ECDSA: ecdsa
+  ECDH: ecdh
+  EdDSA: eddsa
+  FFDH: dh
+  DSA: dsa
+  3DES: 3des
+  DES: des
+  RC4: rc4
+  RC2: rc2
+  ChaCha20: chacha20
+  Poly1305: poly1305
+  HMAC: hmac
+  CMAC: cmac
+  ML-KEM: ml-kem
+  ML-DSA: ml-dsa
+  SLH-DSA: slh-dsa
+  XMSS: xmss
+  LMS: lms
+  PBKDF2: pbkdf2
+  HKDF: hkdf
+  scrypt: scrypt
+  Argon2: argon2
+  bcrypt: bcrypt
+  BLAKE2: blake2
+  BLAKE3: blake3
+  Blowfish: blowfish
+  CAMELLIA: camellia
+  ARIA: aria
+  SM2: sm2
+  SM3: sm3
+  SM4: sm4
+  CTR_DRBG: drbg
+  HMAC_DRBG: drbg
+  Hash_DRBG: drbg
+
+# A few object identifiers, used when a CBOM names an algorithm only by OID.
+oids:
+  "2.16.840.1.101.3.4.2.1": {family: sha2, digest_bits: 256}
+  "2.16.840.1.101.3.4.2.2": {family: sha2, digest_bits: 384}
+  "2.16.840.1.101.3.4.2.3": {family: sha2, digest_bits: 512}
+  "2.16.840.1.101.3.4.2.4": {family: sha2, digest_bits: 224}
+  "1.3.14.3.2.26": {family: sha1, digest_bits: 160}
+  "1.2.840.113549.2.5": {family: md5, digest_bits: 128}
+  "2.16.840.1.101.3.4.1.2": {family: aes, key_bits: 128, mode: cbc}
+  "2.16.840.1.101.3.4.1.6": {family: aes, key_bits: 128, mode: gcm}
+  "2.16.840.1.101.3.4.1.26": {family: aes, key_bits: 192, mode: gcm}
+  "2.16.840.1.101.3.4.1.46": {family: aes, key_bits: 256, mode: gcm}
+  "2.16.840.1.101.3.4.1.42": {family: aes, key_bits: 256, mode: cbc}
+  "1.2.840.113549.1.1.1": {family: rsa}
+  "1.2.840.113549.1.1.11": {family: rsa, hash_family: sha2, hash_bits: 256}
+  "1.2.840.113549.1.1.5": {family: rsa, hash_family: sha1, hash_bits: 160}
+  "1.2.840.10045.4.3.2": {family: ecdsa, hash_family: sha2, hash_bits: 256}
+  "1.2.840.10045.4.3.3": {family: ecdsa, hash_family: sha2, hash_bits: 384}
+  "1.2.840.10045.2.1": {family: ecdsa}
+  "1.2.840.10045.3.1.7": {curve: p-256}
+  "1.3.132.0.34": {curve: p-384}
+  "1.3.132.0.35": {curve: p-521}
+  "1.3.101.110": {family: ecdh, curve: x25519}
+  "1.3.101.112": {family: eddsa, curve: ed25519}
+  "2.16.840.1.101.3.4.3.18": {family: ml-dsa, param: "65"}
+  "2.16.840.1.101.3.4.3.19": {family: ml-dsa, param: "87"}
+  "2.16.840.1.101.3.4.4.2": {family: ml-kem, param: "768"}
+  "2.16.840.1.101.3.4.4.3": {family: ml-kem, param: "1024"}

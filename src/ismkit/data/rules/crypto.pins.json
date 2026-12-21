@@ -1,0 +1,329 @@
+{
+  "controls": {
+    "ism-0142": {
+      "digest": "29c98f8a81ce3dee",
+      "revision": "5"
+    },
+    "ism-0455": {
+      "digest": "1f79fc576d63c0df",
+      "revision": "5"
+    },
+    "ism-0457": {
+      "digest": "f4b1445691a6dfbe",
+      "revision": "11"
+    },
+    "ism-0460": {
+      "digest": "6a30b94998ae55a9",
+      "revision": "13"
+    },
+    "ism-0462": {
+      "digest": "ac0a5ef105fd165d",
+      "revision": "8"
+    },
+    "ism-0465": {
+      "digest": "26cb0a4de25f4d79",
+      "revision": "11"
+    },
+    "ism-0467": {
+      "digest": "a15c0b9e24e2c4f4",
+      "revision": "12"
+    },
+    "ism-0469": {
+      "digest": "934c7b1cd93f7ef5",
+      "revision": "7"
+    },
+    "ism-0471": {
+      "digest": "bd3a334687bca69e",
+      "revision": "9"
+    },
+    "ism-0472": {
+      "digest": "2dfb967b30a01049",
+      "revision": "7"
+    },
+    "ism-0474": {
+      "digest": "1585df61b6b1d107",
+      "revision": "7"
+    },
+    "ism-0475": {
+      "digest": "9b91a6d453f6058c",
+      "revision": "7"
+    },
+    "ism-0476": {
+      "digest": "f7c4ac420b3b6374",
+      "revision": "8"
+    },
+    "ism-0477": {
+      "digest": "3c3dda0eab299376",
+      "revision": "9"
+    },
+    "ism-0479": {
+      "digest": "7f5eb12e0e889807",
+      "revision": "5"
+    },
+    "ism-0481": {
+      "digest": "721300af23393f75",
+      "revision": "8"
+    },
+    "ism-0484": {
+      "digest": "2f287af2686ce673",
+      "revision": "7"
+    },
+    "ism-0485": {
+      "digest": "5a0e79ee46c2a0c9",
+      "revision": "3"
+    },
+    "ism-0487": {
+      "digest": "2af2184c162ab663",
+      "revision": "6"
+    },
+    "ism-0488": {
+      "digest": "443acb1d07f1b7c7",
+      "revision": "5"
+    },
+    "ism-0489": {
+      "digest": "048af8dd733da52a",
+      "revision": "7"
+    },
+    "ism-0490": {
+      "digest": "5d7896127fe5008b",
+      "revision": "4"
+    },
+    "ism-0494": {
+      "digest": "a9a3b433842ce73a",
+      "revision": "3"
+    },
+    "ism-0496": {
+      "digest": "14fa2a10112d5a9b",
+      "revision": "5"
+    },
+    "ism-0498": {
+      "digest": "1f94b5f7742f0f9d",
+      "revision": "4"
+    },
+    "ism-0499": {
+      "digest": "01c60a65bd6e1547",
+      "revision": "12"
+    },
+    "ism-0501": {
+      "digest": "00346f7f95218a47",
+      "revision": "6"
+    },
+    "ism-0507": {
+      "digest": "e7f281a890bad3a1",
+      "revision": "5"
+    },
+    "ism-0994": {
+      "digest": "a4b56874f0760b26",
+      "revision": "7"
+    },
+    "ism-0998": {
+      "digest": "f871a2cb36937f8c",
+      "revision": "5"
+    },
+    "ism-0999": {
+      "digest": "18714f87d383d74f",
+      "revision": "6"
+    },
+    "ism-1000": {
+      "digest": "5fd7137717adfcb2",
+      "revision": "4"
+    },
+    "ism-1080": {
+      "digest": "cf41c1e0a17700b5",
+      "revision": "6"
+    },
+    "ism-1091": {
+      "digest": "db434613dc2f9003",
+      "revision": "6"
+    },
+    "ism-1139": {
+      "digest": "3dec39b57e2a4875",
+      "revision": "6"
+    },
+    "ism-1233": {
+      "digest": "a96f853db4abaae7",
+      "revision": "2"
+    },
+    "ism-1311": {
+      "digest": "07a95df0f59a1307",
+      "revision": "3"
+    },
+    "ism-1312": {
+      "digest": "d3e368169dafd063",
+      "revision": "3"
+    },
+    "ism-1321": {
+      "digest": "c8ca55c9fc69b210",
+      "revision": "3"
+    },
+    "ism-1332": {
+      "digest": "4f603c3af580e586",
+      "revision": "3"
+    },
+    "ism-1335": {
+      "digest": "3d940ca91c852143",
+      "revision": "1"
+    },
+    "ism-1369": {
+      "digest": "d21821ed9b3a7604",
+      "revision": "3"
+    },
+    "ism-1370": {
+      "digest": "e62dc19601f7a133",
+      "revision": "3"
+    },
+    "ism-1372": {
+      "digest": "9e8f509d3983ede6",
+      "revision": "4"
+    },
+    "ism-1373": {
+      "digest": "19632d4ed4532899",
+      "revision": "2"
+    },
+    "ism-1374": {
+      "digest": "1cc6a8cb74589ba5",
+      "revision": "3"
+    },
+    "ism-1375": {
+      "digest": "b50cfdd904b66d1c",
+      "revision": "4"
+    },
+    "ism-1446": {
+      "digest": "323b02b2a555bfae",
+      "revision": "3"
+    },
+    "ism-1449": {
+      "digest": "6190832921c5fd3c",
+      "revision": "2"
+    },
+    "ism-1453": {
+      "digest": "8ae58f34f4ef0106",
+      "revision": "1"
+    },
+    "ism-1506": {
+      "digest": "a554b86238b7f362",
+      "revision": "1"
+    },
+    "ism-1553": {
+      "digest": "5aa11969bba92b0f",
+      "revision": "1"
+    },
+    "ism-1629": {
+      "digest": "a9b58aecdd514402",
+      "revision": "1"
+    },
+    "ism-1759": {
+      "digest": "0f838bd8aef65fd9",
+      "revision": "0"
+    },
+    "ism-1761": {
+      "digest": "292541bece7d7112",
+      "revision": "0"
+    },
+    "ism-1762": {
+      "digest": "26a887bbab1ff0c1",
+      "revision": "0"
+    },
+    "ism-1763": {
+      "digest": "833a659a0dac6b4d",
+      "revision": "0"
+    },
+    "ism-1764": {
+      "digest": "24ab06eb21360af7",
+      "revision": "0"
+    },
+    "ism-1765": {
+      "digest": "50c5162211ad4e48",
+      "revision": "1"
+    },
+    "ism-1766": {
+      "digest": "83360707155a68d8",
+      "revision": "1"
+    },
+    "ism-1767": {
+      "digest": "e415073644be2e25",
+      "revision": "1"
+    },
+    "ism-1768": {
+      "digest": "8d8f8e463cf5a8b4",
+      "revision": "1"
+    },
+    "ism-1769": {
+      "digest": "9733d7c0c7812fe3",
+      "revision": "1"
+    },
+    "ism-1770": {
+      "digest": "216e71e20b15ca83",
+      "revision": "0"
+    },
+    "ism-1771": {
+      "digest": "67be9f2a7ac683f9",
+      "revision": "0"
+    },
+    "ism-1772": {
+      "digest": "39f2f907214a7c94",
+      "revision": "0"
+    },
+    "ism-1802": {
+      "digest": "df7e9101beedcd46",
+      "revision": "2"
+    },
+    "ism-1917": {
+      "digest": "85cb4164c9124cc5",
+      "revision": "3"
+    },
+    "ism-1990": {
+      "digest": "47c00a48e98ef9e6",
+      "revision": "1"
+    },
+    "ism-1991": {
+      "digest": "50c4881a574ad1ad",
+      "revision": "0"
+    },
+    "ism-1992": {
+      "digest": "8e48fa3faef2596a",
+      "revision": "0"
+    },
+    "ism-1993": {
+      "digest": "a0c351c41ef04c6a",
+      "revision": "0"
+    },
+    "ism-1994": {
+      "digest": "de4d500c65213ebf",
+      "revision": "0"
+    },
+    "ism-1995": {
+      "digest": "406080a506e7648c",
+      "revision": "0"
+    },
+    "ism-1996": {
+      "digest": "65680a32e30b5397",
+      "revision": "0"
+    },
+    "ism-2073": {
+      "digest": "8a1e84eec2556648",
+      "revision": "0"
+    },
+    "ism-2163": {
+      "digest": "365fa1bae95c806a",
+      "revision": "0"
+    },
+    "ism-2164": {
+      "digest": "7bb5d171d6b29825",
+      "revision": "0"
+    },
+    "ism-2165": {
+      "digest": "75e4277d404ca96d",
+      "revision": "0"
+    },
+    "ism-2166": {
+      "digest": "828dada66825dd23",
+      "revision": "0"
+    },
+    "ism-2167": {
+      "digest": "eb15ccf9f4bda7cd",
+      "revision": "0"
+    }
+  },
+  "release": "2026.12.18"
+}

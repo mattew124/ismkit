@@ -1,0 +1,26 @@
+{
+  "releases": {
+    "v2026.09.4": {
+      "commit": "9f77120a7f8671c73da02431cdc299fac264edab",
+      "files": {
+        "ISM_catalog.json": "237ea09362b8449ed5c5ee85de4725a0468ee73d13af7cf61c26d4e6ac47f12d",
+        "ISM_NON_CLASSIFIED-baseline_profile.json": "73d6808020b26689860569e8604d994d675bb546ac0370104639bd899ea93ee2",
+        "ISM_OFFICIAL_SENSITIVE-baseline_profile.json": "fb1d97977af640ff94fd0622877d1e1de1409458cdf6244931a846992a37cd31",
+        "ISM_PROTECTED-baseline_profile.json": "4fb1a6405055aa7d6e1c705b58f0d0023c18e48754f0bce21557d01d6c9bae3d",
+        "ISM_SECRET-baseline_profile.json": "49a667b8b60fbe945dda7c3c1ea9957006a8c0e142b2c11be003c0b3ddcc1b0b",
+        "ISM_TOP_SECRET-baseline_profile.json": "48d7291a98be3c24756e948c845b8f9fcfeb9a3ffc917af62693a0373dc0fafb"
+      }
+    },
+    "v2026.12.18": {
+      "commit": "f4fc2a986c5dddfb499921e279aa91c27ac1766d",
+      "files": {
+        "ISM_catalog.json": "62bdefd9a80384d1989271aeba4695c8252bd817954b3b3e1c23839df0e27498",
+        "ISM_NON_CLASSIFIED-baseline_profile.json": "0c6997dbec689de252482602f79613458af5ca3e60fc3ca7eed0bca0a0a562da",
+        "ISM_OFFICIAL_SENSITIVE-baseline_profile.json": "99cc8b76651fd40219d4b52181a25413d811be26b5784a0679bf9e469fdd9636",
+        "ISM_PROTECTED-baseline_profile.json": "4be3a1802d512ebef6b8f187b04ed892f1b01fe86f9fded9f72dd58b554088ee",
+        "ISM_SECRET-baseline_profile.json": "84cbd66d3d8c3eb34c13ec8a8d8e88c781645be708bd6b253d53985ce4813b98",
+        "ISM_TOP_SECRET-baseline_profile.json": "077d1c6d1a07fc1ed3a0a99921ef39309592c16c7a828e6da5b547601f6d2ae7"
+      }
+    }
+  }
+}

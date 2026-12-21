@@ -1,0 +1,977 @@
+# ismkit rule pack: ISM cryptography controls -> machine-readable checks over CBOM assets.
+#
+# The ISM publishes control *prose*; this file is the interpretation layer and is a human
+# judgement that must be re-reviewed when the ISM changes (quarterly). `ismkit rules check`
+# verifies that every `excerpt` below still appears in the control statement and that the
+# statement has not changed since it was pinned (crypto.pins.json). Rules never decide
+# which controls apply: that comes from the classification's OSCAL baseline.
+#
+# Outcome vocabulary: approved | approved-with-conditions | not-approved | manual-review |
+# not-applicable. `sunset: YYYY-MM-DD` marks approvals the ISM says end (e.g. "will not be
+# approved beyond 2030"): before the date the finding carries an advisory, after it the
+# outcome becomes not-approved.
+pack:
+  id: ism-crypto
+  title: ISM Guidelines for cryptography (CBOM assessment)
+  version: 0.1.0
+  reviewed_against: ["2026.12.18"]
+  chapters: ["Guidelines for cryptography"]
+
+# Controls ISM places outside the cryptography chapter that this pack also evaluates.
+extra_controls: [ism-1311, ism-1312, ism-1321, ism-1332, ism-1335, ism-2163, ism-2164, ism-2165,
+  ism-2166, ism-2167]
+
+# Controls (or parts of controls) a CBOM cannot evidence. They are reported as manual-review
+# with this reason, unless a rule below produced a finding for them.
+manual:
+  ism-0499: "Compliance with ASD communications security doctrine for HACE is a procedural matter."
+  ism-1802: "ASD's Approval for Use and operation per the ACSI cannot be shown by a CBOM; verify with ASD."
+  ism-0507: "Key management processes and procedures are documents, not cryptographic assets."
+  ism-0457: "Whether media encryption uses a Common Criteria evaluated product needs an at-rest annotation (ismkit:use) or manual review."
+  ism-0460: "Whether media holding SECRET/TOP SECRET data is encrypted by HACE needs an at-rest annotation (ismkit:use, ismkit:hace) or manual review."
+  ism-0465: "Whether data crosses insufficiently secure networks needs a network annotation (ismkit:network) or manual review."
+  ism-0467: "Whether data crosses insufficiently secure networks needs a network annotation (ismkit:network) or manual review."
+  ism-0455: "Data recovery capability is an operational property."
+  ism-0462: "Handling of authenticated encrypted media is an operational property."
+  ism-0501: "Transport of keyed equipment is a physical procedure."
+  ism-0142: "Incident reporting is a procedure."
+  ism-1091: "Rekeying after compromise is a procedure."
+  ism-1080: "Which algorithms protect data at rest needs an at-rest annotation (ismkit:use) on the assets."
+  ism-2073: "A post-quantum transition plan is a document; the CBOM only informs it."
+  ism-1917: "Procurement and development practice cannot be shown by an inventory alone."
+  ism-0484: "sshd_config is not part of a CBOM (a future configuration module will check it)."
+  ism-0485: "SSH authentication method configuration is not part of a CBOM."
+  ism-1449: "SSH private key protection is not part of a CBOM."
+  ism-0487: "Passwordless SSH restrictions are configuration, not part of a CBOM."
+  ism-0488: "SSH forced-command configuration is not part of a CBOM."
+  ism-0489: "SSH-agent key lifetime is configuration, not part of a CBOM."
+  ism-0490: "S/MIME version in use is not stated by the CBOM assets supplied."
+  ism-1312: "SNMP community strings are configuration, not part of a CBOM."
+  ism-2164: "MACsec connectivity association lifetime is configuration."
+  ism-2165: "EAP-TLS re-authentication per CAK is configuration."
+  ism-2166: "MACsec secure association lifetime is configuration."
+  ism-2167: "MACsec PSK fallback is configuration."
+
+rules:
+  # ---------------------------------------------------------------- AACA / AACP selection
+  - id: aaca-only
+    control: ism-0471
+    subject: algorithm
+    excerpt: "Only AACAs or high assurance cryptographic algorithms are used"
+    cases: &aaca_cases
+      - when: {hace: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as implemented in HACE: high assurance algorithms are permitted at SECRET/TOP SECRET only in ASD-approved HACE (ISM-1802); verify the Approval for Use."
+      - when: {aaca: na}
+        outcome: not-applicable
+      - when: {aaca: hybrid}
+        outcome: not-applicable
+        message: "Hybrid schemes are assessed under ISM-1996."
+      - when: {hash_family: [sha1, md5, md4, md2]}
+        outcome: not-approved
+        message: "{name} depends on {hash_family}, which is not an ASD-Approved Cryptographic Algorithm (only SHA-2 is approved for general use). Disable it or forbid it by usage policy."
+      - when: {aaca: true}
+        outcome: approved
+        message: "{name} ({family}) is an ASD-Approved Cryptographic Algorithm (parameters are checked by the rules for the specific control)."
+      - when: {aaca: restricted}
+        outcome: approved-with-conditions
+        message: "{name}: SHA-3 and SHAKE are approved exclusively for use inside ML-DSA and ML-KEM; confirm that is the only use."
+      - when: {aaca: derived, family: hmac, uses_sha2: true}
+        outcome: approved
+        message: "{name} is built on SHA-2."
+      - when: {aaca: derived, family: [cmac, gmac], underlying: aes}
+        outcome: approved
+        message: "{name} is built on AES."
+      - when: {aaca: derived}
+        outcome: manual-review
+        message: "{name}: the underlying hash or cipher of this MAC is not stated; confirm it is SHA-2 or AES."
+      - when: {aaca: false}
+        outcome: not-approved
+        message: "{name} ({family}) is not an ASD-Approved Cryptographic Algorithm. Disable it or forbid it by usage policy."
+      - when: {aaca: unlisted}
+        outcome: manual-review
+        message: "{name}: the ISM does not enumerate {family}; confirm it only uses AACAs (e.g. HMAC-SHA-2)."
+      - outcome: manual-review
+        message: "{name} is not recognised; classify it manually (unknown algorithms are never passed silently)."
+
+  - id: aaca-at-rest
+    control: ism-1080
+    subject: algorithm
+    select: {use: at-rest}
+    excerpt: "An AACA or high assurance cryptographic algorithm is used when encrypting data at rest"
+    cases: *aaca_cases
+
+  - id: aacp-only
+    control: ism-0481
+    subject: protocol
+    excerpt: "Only AACPs or high assurance cryptographic protocols are used"
+    cases: &aacp_cases
+      - when: {hace: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as implemented in HACE; verify the Approval for Use (ISM-1802)."
+      - when: {proto: [tls, dtls], version: {in: ["1.0", "1.1", "1.2", ssl, ssl2, ssl3]}}
+        outcome: not-approved
+        message: "{name}: SSL and TLS 1.2 and earlier are no longer suitable as an AACP; only TLS 1.3 is."
+      - when: {proto: wpa, version: "1"}
+        outcome: not-approved
+        message: "{name}: WPA (version 1) is not an AACP; only WPA2 and WPA3 are."
+      - when: {aacp: true}
+        outcome: approved
+        message: "{label} is an ASD-Approved Cryptographic Protocol."
+      - when: {aacp: false}
+        outcome: not-approved
+        message: "{name} is not an ASD-Approved Cryptographic Protocol. Disable it or forbid it by usage policy."
+      - when: {aacp: unlisted}
+        outcome: manual-review
+        message: "{name} is not an AACP in its own right; confirm it runs only inside an approved protocol (e.g. DTLS/QUIC with TLS 1.3 semantics)."
+      - outcome: manual-review
+        message: "{name} is not recognised as a cryptographic protocol; classify it manually."
+
+  - id: aacp-in-transit
+    control: ism-0469
+    subject: protocol
+    excerpt: "An AACP or high assurance cryptographic protocol is used when encrypting data in transit"
+    cases: *aacp_cases
+
+  # ------------------------------------------------------------------ HACE / evaluation
+  - id: hace-asserted
+    control: ism-1802
+    subject: [algorithm, protocol]
+    select: {hace: true}
+    excerpt: "HACE is issued an Approval for Use by ASD"
+    cases:
+      - outcome: manual-review
+        message: "{name} is asserted to be HACE (ismkit:hace). The assertion is the user's: verify the ASD Approval for Use and ACSI compliance."
+
+  - id: hace-media
+    control: ism-0460
+    subject: algorithm
+    select: {use: at-rest}
+    excerpt: "HACE is used when encrypting media that contains SECRET or TOP SECRET data"
+    cases:
+      - when: {hace: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as HACE for data at rest; verify the Approval for Use."
+      - outcome: not-approved
+        message: "{name} encrypts data at rest but is not annotated as HACE; commercial products do not meet this control at SECRET/TOP SECRET."
+
+  - id: hace-transit
+    control: ism-0467
+    subject: protocol
+    excerpt: "HACE is used to protect SECRET and TOP SECRET data when communicated over insufficiently secure networks"
+    cases:
+      - when: {hace: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as HACE; verify the Approval for Use."
+      - when: {network: secure}
+        outcome: not-applicable
+        message: "{name} is annotated as confined to appropriately secure networks and areas."
+      - when: {network: insecure}
+        outcome: not-approved
+        message: "{name} crosses insufficiently secure networks (ismkit:network=insecure) without HACE; commercial {label} does not meet this control at SECRET/TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: network context is not stated. If this traffic leaves appropriately secure areas or crosses insufficiently secure networks, HACE is required at SECRET/TOP SECRET (annotate with ismkit:network)."
+
+  - id: cc-media
+    control: ism-0457
+    subject: algorithm
+    select: {use: at-rest}
+    excerpt: "Common Criteria evaluation against an ASD-endorsed Protection Profile"
+    cases:
+      - when: {cc_evaluated: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as Common Criteria evaluated; verify the Protection Profile is ASD-endorsed."
+      - outcome: not-approved
+        message: "{name} encrypts media but is not annotated as evaluated against an ASD-endorsed Protection Profile."
+
+  - id: cc-transit
+    control: ism-0465
+    subject: protocol
+    excerpt: "Common Criteria evaluation against an ASD-endorsed Protection Profile"
+    cases:
+      - when: {cc_evaluated: true}
+        outcome: approved-with-conditions
+        message: "{name} is annotated as Common Criteria evaluated; verify the Protection Profile is ASD-endorsed."
+      - when: {network: secure}
+        outcome: not-applicable
+      - when: {network: insecure}
+        outcome: not-approved
+        message: "{name} crosses insufficiently secure networks but is not annotated as evaluated against an ASD-endorsed Protection Profile."
+      - outcome: manual-review
+        message: "{name}: network context and evaluation status are not stated (annotate with ismkit:network and ismkit:cc-evaluated)."
+
+  # ---------------------------------------------------------------------- Diffie-Hellman
+  - id: dh-prefer-ecdh
+    control: ism-0994
+    subject: algorithm
+    select: {family: dh}
+    excerpt: "ECDH is used in preference to DH"
+    cases:
+      - outcome: manual-review
+        message: "{name}: finite-field DH is in use; ECDH is preferred. Record why DH is required."
+
+  - id: dh-size-low
+    control: ism-0472
+    subject: algorithm
+    select: {family: dh}
+    excerpt: "a modulus of at least 2048 bits is used, preferably 3072 bits"
+    cases: &dh_low
+      - when: {key_bits: {gte: 2048}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {key_bits}-bit DH modulus meets the 2048-bit minimum."
+      - when: {key_bits: {lt: 2048}}
+        outcome: not-approved
+        message: "{name}: {key_bits}-bit DH modulus is below the 2048-bit minimum."
+      - outcome: manual-review
+        message: "{name}: DH modulus size is not stated or is negotiated at run time (e.g. group exchange); verify the minimum configured size."
+
+  - id: dh-size-high
+    control: ism-1759
+    subject: algorithm
+    select: {family: dh}
+    excerpt: "a modulus of at least 3072 bits is used"
+    cases:
+      - when: {key_bits: {gte: 3072}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {key_bits}-bit DH modulus meets the 3072-bit minimum."
+      - when: {key_bits: {lt: 3072}}
+        outcome: not-approved
+        message: "{name}: {key_bits}-bit DH modulus is below the 3072-bit minimum for SECRET and TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: DH modulus size is not stated or is negotiated at run time; verify the minimum configured size is 3072 bits."
+
+  - id: dh-parameters
+    control: ism-1629
+    subject: algorithm
+    select: {family: dh}
+    excerpt: "a modulus and associated parameters are selected according to NIST SP 800-56A Rev. 3"
+    cases:
+      - when: {key_bits: {lt: 2048}}
+        outcome: not-approved
+        message: "{name}: {key_bits}-bit groups are not in NIST SP 800-56A Rev. 3."
+      - when: {named_group: true, key_bits: {in: [2048, 3072, 4096, 6144, 8192]}}
+        outcome: approved
+        message: "{name}: standard {key_bits}-bit group (RFC 3526 / RFC 7919), listed in SP 800-56A Rev. 3."
+      - outcome: manual-review
+        message: "{name}: the DH group is not a recognised standard group; confirm parameters follow SP 800-56A Rev. 3."
+
+  # --------------------------------------------------------------------- Elliptic curves
+  - id: ec-curve
+    control: ism-1446
+    subject: algorithm
+    select: {family: [ecdsa, ecdh, eddsa], curve: {exists: true}}
+    excerpt: "a suitable curve from NIST SP 800-186 is used"
+    cases:
+      - when: {curve_nist: true}
+        outcome: approved
+        message: "{name}: curve {curve} appears in NIST SP 800-186."
+      - outcome: not-approved
+        message: "{name}: curve {curve} is not in NIST SP 800-186."
+
+  - id: ec-curve-missing
+    control: ism-1446
+    subject: algorithm
+    select: {family: [ecdsa, ecdh], curve: {exists: false}}
+    excerpt: "a suitable curve from NIST SP 800-186 is used"
+    cases:
+      - outcome: manual-review
+        message: "{name}: the elliptic curve is not stated; confirm a curve from NIST SP 800-186."
+
+  - id: ecdh-low
+    control: ism-0474
+    subject: algorithm
+    select: {family: ecdh}
+    excerpt: "a base point order and key size of at least 224 bits is used, preferably the NIST P-384 curve"
+    cases:
+      - when: {curve: {in: [x25519, x448]}}
+        outcome: approved-with-conditions
+        message: "{name}: {curve} is in SP 800-186 with an order above 224 bits, which arguably meets this control, but it is not one of the ISM's named curves (NIST P-384 preferred). Confirm with your assessor."
+      - when: {curve_bits: {gte: 224}, curve_nist: true}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} meets the 224-bit minimum."
+      - when: {curve_bits: {lt: 224}}
+        outcome: not-approved
+        message: "{name}: {curve} is below the 224-bit minimum."
+      - outcome: manual-review
+        message: "{name}: ECDH curve not identified."
+
+  - id: ecdh-s
+    control: ism-1761
+    subject: algorithm
+    select: {family: ecdh}
+    excerpt: "NIST P-256, P-384 or P-521 curves are used, preferably the NIST P-384 curve"
+    cases:
+      - when: {curve: {in: [p-256, p-384, p-521]}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} is permitted at SECRET (P-384 preferred)."
+      - when: {curve: {exists: true}}
+        outcome: not-approved
+        message: "{name}: {curve} is not one of NIST P-256, P-384 or P-521, required for ECDH at SECRET."
+      - outcome: manual-review
+        message: "{name}: ECDH curve not identified."
+
+  - id: ecdh-ts
+    control: ism-1762
+    subject: algorithm
+    select: {family: ecdh}
+    excerpt: "NIST P-384 or P-521 curves are used, preferably the NIST P-384 curve"
+    cases:
+      - when: {curve: {in: [p-384, p-521]}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} is permitted at TOP SECRET."
+      - when: {curve: {exists: true}}
+        outcome: not-approved
+        message: "{name}: {curve} is not NIST P-384 or P-521, required for ECDH at TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: ECDH curve not identified."
+
+  - id: ecdsa-low
+    control: ism-0475
+    subject: algorithm
+    select: {family: ecdsa}
+    excerpt: "a base point order and key size of at least 224 bits is used, preferably the P-384 curve"
+    cases:
+      - when: {curve_bits: {gte: 224}, curve_nist: true}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} meets the 224-bit minimum."
+      - when: {curve_bits: {lt: 224}}
+        outcome: not-approved
+        message: "{name}: {curve} is below the 224-bit minimum."
+      - outcome: manual-review
+        message: "{name}: ECDSA curve not identified or not a NIST curve."
+
+  - id: ecdsa-s
+    control: ism-1763
+    subject: algorithm
+    select: {family: ecdsa}
+    excerpt: "NIST P-256, P-384 or P-521 curves are used, preferably the NIST P-384 curve"
+    cases:
+      - when: {curve: {in: [p-256, p-384, p-521]}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} is permitted at SECRET (P-384 preferred)."
+      - when: {curve: {exists: true}}
+        outcome: not-approved
+        message: "{name}: {curve} is not one of NIST P-256, P-384 or P-521, required for ECDSA at SECRET."
+      - outcome: manual-review
+        message: "{name}: ECDSA curve not identified."
+
+  - id: ecdsa-ts
+    control: ism-1764
+    subject: algorithm
+    select: {family: ecdsa}
+    excerpt: "NIST P-384 or P-521 curves are used, preferably the NIST P-384 curve"
+    cases:
+      - when: {curve: {in: [p-384, p-521]}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {curve} is permitted at TOP SECRET."
+      - when: {curve: {exists: true}}
+        outcome: not-approved
+        message: "{name}: {curve} is not NIST P-384 or P-521, required for ECDSA at TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: ECDSA curve not identified."
+
+  # ------------------------------------------------------------------------------- RSA
+  - id: rsa-low
+    control: ism-0476
+    subject: algorithm
+    select: {family: rsa}
+    excerpt: "a modulus of at least 2048 bits is used, preferably 3072 bits"
+    cases:
+      - when: {key_bits: {gte: 2048}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {key_bits}-bit RSA modulus meets the 2048-bit minimum (3072 preferred)."
+      - when: {key_bits: {lt: 2048}}
+        outcome: not-approved
+        message: "{name}: {key_bits}-bit RSA modulus is below the 2048-bit minimum."
+      - outcome: manual-review
+        message: "{name}: RSA modulus size is not stated in the CBOM."
+
+  - id: rsa-high
+    control: ism-1765
+    subject: algorithm
+    select: {family: rsa}
+    excerpt: "a modulus of at least 3072 bits is used, preferably 3072 bits"
+    cases:
+      - when: {key_bits: {gte: 3072}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: {key_bits}-bit RSA modulus meets the 3072-bit minimum."
+      - when: {key_bits: {lt: 3072}}
+        outcome: not-approved
+        message: "{name}: {key_bits}-bit RSA modulus is below the 3072-bit minimum for SECRET and TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: RSA modulus size is not stated in the CBOM."
+
+  - id: rsa-separate-keys
+    control: ism-0477
+    subject: algorithm
+    select: {family: rsa}
+    excerpt: "a different key pair is used for digital signatures and transporting encryption session keys"
+    cases:
+      - when:
+          all:
+            - {functions: {has: [sign, verify]}}
+            - {functions: {has: [encrypt, decrypt, encapsulate, decapsulate]}}
+        outcome: manual-review
+        message: "{name} lists both signing and key-transport functions; confirm separate key pairs are used for each."
+      - when: {functions: {has: [sign, verify, encrypt, decrypt, encapsulate, decapsulate]}}
+        outcome: approved
+        message: "{name} is used for one purpose only."
+      - outcome: manual-review
+        message: "{name}: the intended use of this RSA asset is not stated (cryptoFunctions), so separation of signing and key transport cannot be checked."
+
+  # --------------------------------------------------------------------------- hashing
+  - id: sha2-224
+    control: ism-1766
+    subject: algorithm
+    select: {uses_sha2: true}
+    excerpt: "an output size of at least 224 bits is used, preferably SHA-384 or SHA-512"
+    cases:
+      - when: {sha2_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: SHA-2 output of {sha2_bits} bits."
+      - when: {sha2_bits: {in: [224, 256]}}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: SHA-2 output of {sha2_bits} bits meets the 224-bit minimum (SHA-384/512 preferred)."
+      - outcome: manual-review
+        message: "{name}: SHA-2 output size is not stated."
+
+  - id: sha2-256
+    control: ism-1767
+    subject: algorithm
+    select: {uses_sha2: true}
+    excerpt: "an output size of at least 256 bits is used, preferably SHA-384 or SHA-512"
+    cases:
+      - when: {sha2_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: SHA-2 output of {sha2_bits} bits."
+      - when: {sha2_bits: 256}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: SHA-256 meets the 256-bit minimum at SECRET (SHA-384/512 preferred)."
+      - when: {sha2_bits: {lt: 256}}
+        outcome: not-approved
+        message: "{name}: SHA-2 output of {sha2_bits} bits is below the 256-bit minimum at SECRET."
+      - outcome: manual-review
+        message: "{name}: SHA-2 output size is not stated."
+
+  - id: sha2-384
+    control: ism-1768
+    subject: algorithm
+    select: {uses_sha2: true}
+    excerpt: "an output size of at least 384 bits is used, preferably SHA-384 or SHA-512"
+    cases:
+      - when: {sha2_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: SHA-2 output of {sha2_bits} bits."
+      - when: {sha2_bits: {lt: 384}}
+        outcome: not-approved
+        message: "{name}: SHA-2 output of {sha2_bits} bits is below the 384-bit minimum at TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: SHA-2 output size is not stated."
+
+  # ------------------------------------------------------------------------- symmetric
+  - id: aes-size
+    control: ism-1769
+    subject: algorithm
+    select: {family: aes}
+    excerpt: "AES-128, AES-192 or AES-256 is used, preferably AES-256"
+    cases:
+      - when: {key_bits: 256}
+        outcome: approved
+        message: "{name}: AES-256."
+      - when: {key_bits: [128, 192]}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: AES-{key_bits} is permitted (AES-256 preferred)."
+      - outcome: manual-review
+        message: "{name}: AES key size is not stated."
+
+  - id: aes-size-ts
+    control: ism-1770
+    subject: algorithm
+    select: {family: aes}
+    excerpt: "AES-192 or AES-256 is used, preferably AES-256"
+    cases:
+      - when: {key_bits: 256}
+        outcome: approved
+        message: "{name}: AES-256."
+      - when: {key_bits: 192}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: AES-192 is permitted at TOP SECRET (AES-256 preferred)."
+      - when: {key_bits: 128}
+        outcome: not-approved
+        message: "{name}: AES-128 is not permitted at TOP SECRET."
+      - outcome: manual-review
+        message: "{name}: AES key size is not stated."
+
+  - id: no-ecb
+    control: ism-0479
+    subject: algorithm
+    select: {block: true}
+    excerpt: "Symmetric cryptographic algorithms are not used in Electronic Codebook Mode"
+    cases:
+      - when: {mode: ecb}
+        outcome: not-approved
+        message: "{name} uses Electronic Codebook mode."
+      - when: {mode: [cbc, cfb, ofb, ctr, gcm, ccm, aead, xts]}
+        outcome: approved
+        message: "{name} uses {mode} mode."
+      - when: {primitive: [ae, stream-cipher]}
+        outcome: approved
+        message: "{name} is an authenticated or stream construction."
+      - outcome: manual-review
+        message: "{name}: mode of operation is not stated; confirm ECB is not used."
+
+  # -------------------------------------------------------------------- post-quantum
+  - id: pq-fips-validation
+    control: ism-1990
+    subject: algorithm
+    select: {family: [ml-kem, ml-dsa]}
+    excerpt: "adherence to pre-requisite FIPS 140-3 validation is preferred"
+    cases:
+      - when: {cert_levels: {has: [fips140-3-l1, fips140-3-l2, fips140-3-l3, fips140-3-l4]}}
+        outcome: approved
+        message: "{name} declares FIPS 140-3 validation."
+      - outcome: approved
+        advisory: "FIPS 140-3 validation is preferred (not required) and the CBOM does not declare it."
+        message: "{name}: no FIPS 140-3 certification level declared (preferred, not required)."
+
+  - id: mldsa-param
+    control: ism-1991
+    subject: algorithm
+    select: {family: ml-dsa}
+    excerpt: "ML-DSA-65 or ML-DSA-87 is used, preferably ML-DSA-87"
+    cases:
+      - when: {param_set: "87"}
+        outcome: approved
+        message: "{name}: ML-DSA-87."
+      - when: {param_set: "65"}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: ML-DSA-65 (ML-DSA-87 preferred)."
+      - when: {param_set: {exists: true}}
+        outcome: not-approved
+        message: "{name}: ML-DSA-{param_set} is not approved; use ML-DSA-65 or ML-DSA-87."
+      - outcome: manual-review
+        message: "{name}: ML-DSA parameter set is not stated."
+
+  - id: mldsa-hedged
+    control: ism-1992
+    subject: algorithm
+    select: {family: ml-dsa}
+    excerpt: "the hedged variant is used whenever possible"
+    cases:
+      - when: {variant: hedged}
+        outcome: approved
+        message: "{name}: hedged variant."
+      - when: {variant: deterministic}
+        outcome: manual-review
+        message: "{name}: deterministic variant; use hedged unless the platform cannot generate random data."
+      - outcome: manual-review
+        message: "{name}: hedged or deterministic variant is not stated."
+
+  - id: mldsa-prehash
+    control: ism-1993
+    subject: algorithm
+    select: {family: ml-dsa}
+    excerpt: "Pre-hashed variants of ML-DSA-65 and ML-DSA-87 are only used when the performance of default variants is unacceptable"
+    cases:
+      - when: {prehash: true}
+        outcome: manual-review
+        message: "{name}: pre-hashed variant; confirm the default variant's performance is unacceptable."
+      - outcome: approved
+        message: "{name}: default (not pre-hashed) variant."
+
+  - id: mldsa-prehash-hash
+    control: ism-1994
+    subject: algorithm
+    select: {family: ml-dsa, prehash: true}
+    excerpt: "at least SHA-384 and SHA-512 respectively are used for pre-hashing"
+    cases:
+      - when: {param_set: "87", hash_family: sha2, hash_bits: {gte: 512}}
+        outcome: approved
+        message: "{name}: SHA-512 or better for ML-DSA-87 pre-hashing."
+      - when: {param_set: "65", hash_family: sha2, hash_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: SHA-384 or better for ML-DSA-65 pre-hashing."
+      - when: {hash_family: {exists: true}}
+        outcome: not-approved
+        message: "{name}: pre-hash {hash_family}-{hash_bits} is too weak (SHA-384 for ML-DSA-65, SHA-512 for ML-DSA-87)."
+      - outcome: manual-review
+        message: "{name}: pre-hash function is not stated."
+
+  - id: mlkem-param
+    control: ism-1995
+    subject: algorithm
+    select: {family: ml-kem}
+    excerpt: "ML-KEM-768 or ML-KEM-1024 is used, preferably ML-KEM-1024"
+    cases:
+      - when: {param_set: "1024"}
+        outcome: approved
+        message: "{name}: ML-KEM-1024."
+      - when: {param_set: "768"}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: ML-KEM-768 (ML-KEM-1024 preferred)."
+      - when: {param_set: {exists: true}}
+        outcome: not-approved
+        message: "{name}: ML-KEM-{param_set} is not approved; use ML-KEM-768 or ML-KEM-1024."
+      - outcome: manual-review
+        message: "{name}: ML-KEM parameter set is not stated."
+
+  - id: pq-hybrid
+    control: ism-1996
+    subject: algorithm
+    select: {family: hybrid-kem}
+    excerpt: "either the post-quantum cryptographic algorithm, the traditional cryptographic algorithm or both are AACAs"
+    cases:
+      - when: {hybrid_has_aaca: true}
+        outcome: approved
+        advisory: "ASD does not recommend post-quantum traditional hybrid schemes (permitted, not prohibited)."
+        message: "{name}: hybrid scheme with at least one AACA component."
+      - outcome: not-approved
+        message: "{name}: neither component is an AACA (sntrup761 and Kyber drafts are not ASD-approved; X25519 is not one of the ISM's named ECDH curves)."
+
+  # ------------------------------------------------------------------ protocol details
+  - id: tls-latest-only
+    control: ism-1139
+    subject: protocol
+    select: {proto: tls}
+    excerpt: "Only the latest version of TLS is used"
+    cases:
+      - when: {version: "1.3"}
+        outcome: approved
+        message: "{name}: TLS 1.3."
+      - when: {version: {exists: true}}
+        outcome: not-approved
+        message: "{name}: TLS version {version} is in use; only the latest version (TLS 1.3) is permitted."
+      - outcome: manual-review
+        message: "{name}: TLS version is not stated."
+
+  - id: ssh-v1-disabled
+    control: ism-1506
+    subject: protocol
+    select: {proto: ssh}
+    excerpt: "The use of SSH version 1 is disabled"
+    cases:
+      - when: {version: "2"}
+        outcome: approved
+        message: "{name}: SSH version 2."
+      - when: {version: "1"}
+        outcome: not-approved
+        message: "{name}: SSH version 1 is enabled."
+      - outcome: manual-review
+        message: "{name}: SSH protocol version is not stated."
+
+  - id: ike-v2
+    control: ism-1233
+    subject: protocol
+    select: {proto: ipsec}
+    excerpt: "IKE version 2 is used for key exchange"
+    cases:
+      - when: {ike_version: "2"}
+        outcome: approved
+        message: "{name}: IKEv2."
+      - when: {ike_version: "1"}
+        outcome: not-approved
+        message: "{name}: IKEv1 is deprecated; use IKEv2."
+      - outcome: manual-review
+        message: "{name}: IKE version is not stated."
+
+  - id: ipsec-tunnel
+    control: ism-0494
+    subject: protocol
+    select: {proto: ipsec}
+    excerpt: "Tunnel mode is used for IPsec connections"
+    cases:
+      - outcome: manual-review
+        message: "{name}: IPsec mode (tunnel or transport) is not represented in a CBOM."
+
+  - id: ipsec-esp
+    control: ism-0496
+    subject: protocol
+    select: {proto: ipsec}
+    excerpt: "The ESP protocol is used for authentication and encryption of IPsec connections"
+    cases:
+      - outcome: manual-review
+        message: "{name}: use of ESP rather than AH is not represented in a CBOM."
+
+  - id: ipsec-lifetime
+    control: ism-0498
+    subject: protocol
+    select: {proto: ipsec}
+    excerpt: "A security association lifetime of less than four hours (14400 seconds) is used"
+    cases:
+      - outcome: manual-review
+        message: "{name}: security association lifetime is configuration, not in a CBOM."
+
+  - id: ipsec-pfs
+    control: ism-1000
+    subject: protocol
+    select: {proto: ipsec}
+    excerpt: "PFS is used for IPsec connections"
+    cases:
+      - outcome: manual-review
+        message: "{name}: PFS for child security associations is not represented in a CBOM."
+
+  - id: ipsec-encr
+    control: ism-1771
+    subject: ike-transform
+    select: {type: encr}
+    excerpt: "AES is used for encrypting IPsec connections, preferably ENCR_AES_GCM_16"
+    cases:
+      - when: {aes: true, aead: true}
+        outcome: approved
+        message: "{name}: AES AEAD transform."
+      - when: {aes: true}
+        outcome: approved
+        advisory: "ENCR_AES_GCM_16 is preferred."
+        message: "{name}: AES transform."
+      - outcome: not-approved
+        message: "{name}: only AES is approved for IPsec encryption."
+
+  - id: ipsec-prf
+    control: ism-1772
+    subject: ike-transform
+    select: {type: prf}
+    excerpt: "PRF_HMAC_SHA2_256, PRF_HMAC_SHA2_384 or PRF_HMAC_SHA2_512 is used for IPsec connections"
+    cases:
+      - when: {hash_family: sha2, hash_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: HMAC-SHA-2 PRF."
+      - when: {hash_family: sha2, hash_bits: 256}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: PRF_HMAC_SHA2_256 is permitted (SHA2-512 preferred)."
+      - outcome: not-approved
+        message: "{name}: only PRF_HMAC_SHA2_256, _384 or _512 are approved."
+
+  - id: ipsec-integ
+    control: ism-0998
+    subject: ike-transform
+    select: {type: integ}
+    excerpt: "AUTH_HMAC_SHA2_256_128, AUTH_HMAC_SHA2_384_192, AUTH_HMAC_SHA2_512_256 or NONE (only with AES-GCM)"
+    cases:
+      - when: {none: true}
+        outcome: approved-with-conditions
+        message: "{name}: NONE is acceptable only with AES-GCM; confirm the encryption transform is AES-GCM."
+      - when: {hash_family: sha2, hash_bits: {gte: 384}}
+        outcome: approved
+        message: "{name}: HMAC-SHA-2 integrity."
+      - when: {hash_family: sha2, hash_bits: 256}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: AUTH_HMAC_SHA2_256_128 is permitted."
+      - outcome: not-approved
+        message: "{name}: only AUTH_HMAC_SHA2_* or NONE (with AES-GCM) are approved."
+
+  - id: ipsec-dh
+    control: ism-0999
+    subject: ike-transform
+    select: {type: ke}
+    excerpt: "DH or ECDH is used for key establishment of IPsec connections"
+    cases:
+      - when: {known_group: true}
+        outcome: approved
+        advisory: "ISM-0999 prefers group 20 (384-bit random ECP), 15 (3072-bit MODP) or 16 (4096-bit MODP); DH and ECDH are not approved beyond 2030."
+        sunset: "2030-12-31"
+        message: "{name}: IKEv2 group {group}."
+      - outcome: manual-review
+        message: "{name}: IKEv2 group {group} is not recognised by ismkit."
+
+  - id: tls-aes-gcm
+    control: ism-1369
+    subject: cipher-suite
+    select: {proto: tls}
+    excerpt: "AES-GCM is used for encryption of TLS connections"
+    cases:
+      - when: {enc_family: aes, mode: gcm}
+        outcome: approved
+        message: "{name}: AES-GCM."
+      - when: {enc_family: {exists: true}}
+        outcome: not-approved
+        message: "{name}: {enc_family} ({mode}) is not AES-GCM."
+      - outcome: manual-review
+        message: "{name}: cipher suite could not be parsed; check it uses AES-GCM."
+
+  - id: tls-ephemeral
+    control: ism-1372
+    subject: cipher-suite
+    select: {proto: tls}
+    excerpt: "The ephemeral variant of DH or ECDH is used for key establishment of TLS connections"
+    cases: &tls_pfs
+      - when: {pfs: true}
+        outcome: approved
+        message: "{name}: ephemeral key exchange."
+      - when: {pfs: false}
+        outcome: not-approved
+        message: "{name}: static ({kex}) key exchange; an ephemeral DHE/ECDHE exchange is required."
+      - outcome: manual-review
+        message: "{name}: cipher suite could not be parsed; check it uses ephemeral key exchange."
+
+  - id: tls-pfs
+    control: ism-1453
+    subject: cipher-suite
+    select: {proto: tls}
+    excerpt: "Perfect Forward Secrecy (PFS) is used for TLS connections"
+    cases: *tls_pfs
+
+  - id: tls-no-anon
+    control: ism-1373
+    subject: cipher-suite
+    select: {proto: tls}
+    excerpt: "Anonymous DH is not used for TLS connections"
+    cases:
+      - when: {anon: true}
+        outcome: not-approved
+        message: "{name}: anonymous DH."
+      - outcome: approved
+        message: "{name}: not anonymous."
+
+  - id: tls-sha2-mac
+    control: ism-1375
+    subject: cipher-suite
+    select: {proto: tls}
+    excerpt: "SHA-2 is used for the Hash-based Message Authentication Code (HMAC) and pseudorandom function (PRF) for TLS connections"
+    cases:
+      - when: {hash_family: sha2}
+        outcome: approved
+        message: "{name}: SHA-2 for the MAC/PRF."
+      - when: {hash_family: [sha1, md5]}
+        outcome: not-approved
+        message: "{name}: {hash_family} used for the MAC/PRF; SHA-2 is required."
+      - outcome: manual-review
+        message: "{name}: MAC/PRF hash could not be determined."
+
+  - id: tls-renegotiation
+    control: ism-1370
+    subject: protocol
+    select: {proto: tls}
+    excerpt: "Only server-initiated secure renegotiation is used for TLS connections"
+    cases:
+      - when: {version: "1.3"}
+        outcome: approved
+        message: "{name}: TLS 1.3 has no renegotiation."
+      - outcome: manual-review
+        message: "{name}: renegotiation behaviour is configuration, not in a CBOM."
+
+  - id: tls-compression
+    control: ism-1553
+    subject: protocol
+    select: {proto: tls}
+    excerpt: "TLS compression is disabled for TLS connections"
+    cases:
+      - when: {version: "1.3"}
+        outcome: approved
+        message: "{name}: TLS 1.3 has no compression."
+      - outcome: manual-review
+        message: "{name}: TLS compression setting is configuration, not in a CBOM."
+
+  - id: cert-sha2
+    control: ism-1374
+    subject: certificate
+    excerpt: "SHA-2-based certificates are used for TLS connections"
+    cases:
+      - when: {sig_hash_family: sha2}
+        outcome: approved
+        message: "{name}: signed with SHA-2 ({sig_name})."
+      - when: {sig_hash_family: [sha1, md5, md4, md2]}
+        outcome: not-approved
+        message: "{name}: signed with {sig_hash_family} ({sig_name}); SHA-2 is required."
+      - outcome: manual-review
+        message: "{name}: certificate signature hash could not be determined (signatureAlgorithmRef missing?)."
+
+  # ------------------------------------------------------------------ wireless, SNMP, MACsec
+  - id: wpa3-192
+    control: ism-1332
+    subject: protocol
+    select: {proto: wpa}
+    excerpt: "WPA3-Enterprise 192-bit mode is used to protect the confidentiality and integrity of all wireless network traffic"
+    cases:
+      - when: {version: "3", wpa_192: true}
+        outcome: approved
+        message: "{name}: WPA3-Enterprise 192-bit mode."
+      - when: {version: {exists: true}}
+        outcome: not-approved
+        message: "{name}: WPA{version} is not WPA3-Enterprise 192-bit mode, which this control requires for all wireless traffic."
+      - outcome: manual-review
+        message: "{name}: WPA version is not stated."
+
+  - id: wifi-pmf
+    control: ism-1335
+    subject: protocol
+    select: {proto: wpa}
+    excerpt: "Wireless access points enable the use of the 802.11w amendment to protect management frames"
+    cases:
+      - when: {version: "3"}
+        outcome: approved
+        message: "{name}: management frame protection is built into WPA3."
+      - outcome: manual-review
+        message: "{name}: confirm 802.11w (protected management frames) is enabled for WPA2."
+
+  - id: eap-tls
+    control: ism-1321
+    subject: protocol
+    select: {proto: wpa}
+    excerpt: "802.1X with EAP-TLS is used for mutual authentication and key exchange"
+    cases:
+      - when: {wpa_personal: true}
+        outcome: not-approved
+        message: "{name}: pre-shared key / SAE authentication is not 802.1X with EAP-TLS."
+      - outcome: manual-review
+        message: "{name}: confirm EAP-TLS is the only EAP method enabled."
+
+  - id: snmp-version
+    control: ism-1311
+    subject: protocol
+    select: {proto: snmp}
+    excerpt: "SNMP version 1 and SNMP version 2 are not used on networks"
+    cases:
+      - when: {version: "3"}
+        outcome: approved
+        message: "{name}: SNMPv3 (note: SNMPv3 USM is not itself an AACP, see ISM-0481)."
+      - when: {version: {exists: true}}
+        outcome: not-approved
+        message: "{name}: SNMP version {version} is in use."
+      - outcome: manual-review
+        message: "{name}: SNMP version is not stated."
+
+  - id: macsec-suite
+    control: ism-2163
+    subject: cipher-suite
+    select: {proto: macsec}
+    excerpt: "confidentiality protection mode is enabled using GCM-AES-128, GCM-AES-256, GCM-AES-XPN-128 or GCM-AES-XPN-256"
+    cases:
+      - when: {enc_family: aes, enc_bits: 256, mode: gcm}
+        outcome: approved
+        message: "{name}: GCM-AES-256."
+      - when: {enc_family: aes, enc_bits: 128, mode: gcm}
+        outcome: approved
+        sunset: "2030-12-31"
+        message: "{name}: GCM-AES-128 (256-bit preferred)."
+      - outcome: not-approved
+        message: "{name}: not a MACsec confidentiality cipher suite approved by the ISM."
+
+  # --------------------------------------------------------------- inventory-level rules
+  - id: pq-readiness
+    control: ism-1917
+    subject: inventory
+    excerpt: "ML-DSA-87, ML-KEM-1024, SHA-384, SHA-512 and AES-256 by no later than 2030"
+    cases:
+      - when: {missing: {exists: false}}
+        outcome: approved-with-conditions
+        message: "The CBOM lists support for ML-DSA-87, ML-KEM-1024, SHA-384/512 and AES-256. Confirm this holds for newly developed and procured equipment."
+      - outcome: manual-review
+        message: "The CBOM does not list support for: {missing}. New development and procurement must support ML-DSA-87, ML-KEM-1024, SHA-384, SHA-512 and AES-256 by 2030. {n_quantum_vulnerable} quantum-vulnerable asset(s) (RSA/ECDSA/ECDH/DH) are in use."
