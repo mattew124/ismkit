@@ -1,0 +1,22 @@
+# Risk-acceptance register for `ismkit cbom assess --accept`. Invented values.
+- control: ism-1765
+  asset: "tls:printer.example.org:443/*"
+  justification: The printer firmware offers a single RSA-2048 certificate and no setting.
+  owner: Jane Citizen
+  accepted_on: 2026-12-01
+  expires_on: 2027-06-30
+
+- rule: tls-latest-only
+  asset: "tls:printer.example.org:443"
+  justification: Firmware negotiates TLS 1.2 and cannot be configured; replace at next refresh.
+  owner: Jane Citizen
+  accepted_on: 2026-12-01
+  expires_on: 2027-06-30
+
+# A CA bundle in a container image: accept the trust-store finding until it is pruned.
+- control: ism-1765
+  asset: "truststore:*"
+  justification: Base image bundle; the application only trusts its own CA.
+  owner: Jane Citizen
+  accepted_on: 2026-12-01
+  expires_on: 2027-03-31

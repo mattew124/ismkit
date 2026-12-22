@@ -59,6 +59,23 @@ hold) and `not-applicable` otherwise. Controls outside the baseline are not asse
 Unknown algorithms are never passed silently: they become `manual-review` on the general
 algorithm control.
 
+### Trust anchors
+
+Findings on assets that sit wholly inside a CA trust store are replaced by one `manual-review`
+finding per rule and store (`trust.py`). A store is recognised from the file an asset was found
+in (`evidence.occurrences`): `/etc/ssl*/certs`, `cert.pem` and `ca-bundle*` under `/etc/ssl*`,
+`/usr/share/ca-certificates`, `/etc/pki`, `cacert.pem`, `ca-certificates.crt`, Java `cacerts`.
+An algorithm asset, which has no location of its own, counts only when every certificate or key
+that references it is a trust anchor; one shared with a leaf stays an ordinary finding.
+
+### Risk acceptance
+
+`accept.py` loads the register and, after trust-anchor aggregation, marks matching
+`not-satisfied` / `manual-review` findings `risk-accepted` (an `Acceptance` is attached to the
+`Finding`). `risk-accepted` sorts between `satisfied` and `manual-review` when a control's status
+is rolled up. Entries are matched by control and/or rule id plus an `fnmatch` glob on the evidence
+asset id, first entry wins; expired and unused entries produce warnings.
+
 ### Annotations
 
 CBOMs cannot express everything the ISM asks. Optional CycloneDX component properties:
@@ -69,6 +86,7 @@ CBOMs cannot express everything the ISM asks. Optional CycloneDX component prope
 | `ismkit:cc-evaluated` | true/false | Common Criteria evaluated against an ASD-endorsed protection profile |
 | `ismkit:network` | secure/insecure | Whether traffic leaves appropriately secure areas |
 | `ismkit:use` | at-rest/in-transit | What the asset protects |
+| `ismkit:trust-anchor` | true/false | The asset is a CA trust-store root (see Trust anchors) |
 
 ## Outputs
 
@@ -77,6 +95,11 @@ CBOMs cannot express everything the ISM asks. Optional CycloneDX component prope
 - `oscal-ar`: OSCAL 1.1.2 assessment-results with deterministic UUIDs. OSCAL targets only
   allow `satisfied`/`not-satisfied`, so manual-review maps to `not-satisfied` with reason
   `other` and an `assessment-status` property of `manual-review`.
+- Accepted risks: `json` adds an `acceptance` object to the finding; `sarif` adds a `suppressions`
+  entry (`kind: external`, `status: accepted`, the justification); `oscal-ar` adds an OSCAL `risk`
+  (status `deviation-approved`, `statement` = justification, `deadline` = expiry) linked through
+  `related-risks`, with `assessment-status` `risk-accepted`; `markdown`/`html` add a count and list
+  the justification.
 - `markdown`, `html`: human reports. Satisfied assets are summarised as counts.
 
 ## Manual review only

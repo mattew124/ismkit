@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ismkit.model import Assessment, ControlResult, Status
-from ismkit.report.common import DISCLAIMER, by_status, one_line
+from ismkit.report.common import DISCLAIMER, acceptance_note, by_status, one_line
 
 
 def _cell(text: str) -> str:
@@ -25,6 +25,8 @@ def _control_block(c: ControlResult, detail: bool) -> list[str]:
             note = _cell(f.message)
             if f.advisories:
                 note += " *Advisory:* " + _cell(" ".join(f.advisories))
+            if f.acceptance:
+                note += " *" + _cell(acceptance_note(f)) + "*"
             lines.append(f"| {name} | {f.status.value} | {note} |")
         lines.append("")
     if c.findings and ok and c.status is not Status.SATISFIED:
@@ -49,10 +51,10 @@ def render(a: Assessment) -> str:
         "",
         "## Summary",
         "",
-        "| Not satisfied | Manual review | Satisfied | Not applicable |",
-        "|---:|---:|---:|---:|",
-        f"| {c['not-satisfied']} | {c['manual-review']} | {c['satisfied']} | "
-        f"{c['not-applicable']} |",
+        "| Not satisfied | Manual review | Risk accepted | Satisfied | Not applicable |",
+        "|---:|---:|---:|---:|---:|",
+        f"| {c['not-satisfied']} | {c['manual-review']} | {c['risk-accepted']} | "
+        f"{c['satisfied']} | {c['not-applicable']} |",
         "",
         f"> {DISCLAIMER}",
         "",
@@ -62,6 +64,7 @@ def render(a: Assessment) -> str:
     titles = {
         Status.NOT_SATISFIED: "Not satisfied",
         Status.MANUAL_REVIEW: "Manual review required",
+        Status.RISK_ACCEPTED: "Risk accepted",
         Status.SATISFIED: "Satisfied",
         Status.NOT_APPLICABLE: "Not applicable (no matching assets in the CBOM)",
     }

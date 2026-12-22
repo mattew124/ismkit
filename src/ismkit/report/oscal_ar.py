@@ -6,6 +6,10 @@ so ``manual-review`` is reported as ``not-satisfied`` with ``reason: other`` and
 ``assessment-status`` property carrying the exact ismkit status. Not-applicable controls are
 left out of ``reviewed-controls`` and listed in the result description. Each (rule, asset)
 finding becomes an ``observation`` with the evidence in ``relevant-evidence``.
+A risk-accepted finding becomes an OSCAL ``risk`` (status ``deviation-approved``, the
+justification as ``statement``, the expiry as ``deadline``) linked from the control finding
+(``related-risks``) and its observation; the control reports ``not-satisfied`` / ``other`` with
+an ``assessment-status`` of ``risk-accepted``.
 UUIDs are derived deterministically so the same input yields byte-identical output.
 """
 
@@ -39,6 +43,7 @@ def _prop(name: str, value: str) -> dict[str, str]:
 def to_dict(a: Assessment) -> dict[str, Any]:
     key = f"{a.classification.value}|{a.ism_release}|{a.as_of}|{a.subject}"
     observations: list[dict[str, Any]] = []
+    risks: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
     reviewed: list[dict[str, str]] = []
     not_applicable: list[str] = []
@@ -48,6 +53,7 @@ def to_dict(a: Assessment) -> dict[str, Any]:
             continue
         reviewed.append({"control-id": c.control_id})
         obs_refs: list[dict[str, str]] = []
+        risk_refs: list[dict[str, str]] = []
         for f in c.findings:
             ouid = _uid(key, c.control_id, f.rule_id, f.evidence.asset_id)
             obs: dict[str, Any] = {
@@ -73,13 +79,35 @@ def to_dict(a: Assessment) -> dict[str, Any]:
                 ],
                 "collected": _ts(a.as_of),
             }
+            if f.acceptance:
+                acc = f.acceptance
+                ruid = _uid(key, "risk", c.control_id, f.rule_id, f.evidence.asset_id)
+                obs["props"].append(_prop("risk-acceptance-expires", acc.expires_on))
+                risks.append(
+                    {
+                        "uuid": ruid,
+                        "title": f"Accepted risk: {c.control_id.upper()} {f.evidence.name}",
+                        "description": f.message,
+                        "statement": acc.justification,
+                        "status": "deviation-approved",
+                        "props": [
+                            _prop("risk-acceptance", "true"),
+                            _prop("original-status", acc.original_status.value),
+                            _prop("owner", acc.owner),
+                            _prop("accepted-on", acc.accepted_on),
+                        ],
+                        "deadline": _ts(acc.expires_on),
+                        "related-observations": [{"observation-uuid": ouid}],
+                    }
+                )
+                risk_refs.append({"risk-uuid": ruid})
             if f.advisories:
                 obs["relevant-evidence"] = [{"description": " ".join(f.advisories)}]
             observations.append(obs)
             obs_refs.append({"observation-uuid": ouid})
         state = "satisfied" if c.status is Status.SATISFIED else "not-satisfied"
         reason = {"satisfied": "pass", "not-satisfied": "fail"}[state]
-        if c.status is Status.MANUAL_REVIEW:
+        if c.status in (Status.MANUAL_REVIEW, Status.RISK_ACCEPTED):
             reason = "other"
         finding: dict[str, Any] = {
             "uuid": _uid(key, "finding", c.control_id),
@@ -96,8 +124,14 @@ def to_dict(a: Assessment) -> dict[str, Any]:
             finding["target"]["status"]["remarks"] = (
                 "Manual review required: the tool could not determine compliance automatically."
             )
+        if c.status is Status.RISK_ACCEPTED:
+            finding["target"]["status"]["remarks"] = (
+                "Risk accepted: every failing finding is covered by an unexpired risk acceptance."
+            )
         if obs_refs:
             finding["related-observations"] = obs_refs
+        if risk_refs:
+            finding["related-risks"] = risk_refs
         findings.append(finding)
     na_text = (
         f" Not applicable (no matching assets): {', '.join(not_applicable)}."
@@ -124,6 +158,8 @@ def to_dict(a: Assessment) -> dict[str, Any]:
         "observations": observations,
         "findings": findings,
     }
+    if risks:
+        result["risks"] = risks
     if a.warnings:
         result["remarks"] = " ".join(a.warnings)
     return {

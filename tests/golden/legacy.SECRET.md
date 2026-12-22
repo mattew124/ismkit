@@ -7,9 +7,9 @@
 
 ## Summary
 
-| Not satisfied | Manual review | Satisfied | Not applicable |
-|---:|---:|---:|---:|
-| 10 | 28 | 2 | 30 |
+| Not satisfied | Manual review | Risk accepted | Satisfied | Not applicable |
+|---:|---:|---:|---:|---:|
+| 10 | 28 | 0 | 2 | 30 |
 
 > This is an automated aid, not an accreditation or IRAP assessment. It assesses only what is declared in the supplied CBOM; completeness of the CBOM is the user's responsibility. Systems handling SECRET and above need ASD-evaluated HACE and a real IRAP assessment.
 

@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- Risk-acceptance register: `cbom assess --accept FILE` turns matching findings into
+  `risk-accepted` until each entry's mandatory `expires_on`; expired and unused entries warn.
+  Reported in every format (OSCAL `risk`, SARIF `suppressions`, new summary count).
+- CA trust-store roots are no longer assessed one by one: findings on them become one
+  `manual-review` finding per trust store. Leaf certificates outside a trust store still fail.
 - Catalog layer: verified fetch, cache, offline mode, update check with cryptography diff.
 - Rule pack for the ISM "Guidelines for cryptography" chapter plus related controls
   (81 controls) reviewed against ISM 2026.12.18.

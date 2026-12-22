@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from ismkit import __version__
+from ismkit.accept import load_register
 from ismkit.assess import assess_cbom
 from ismkit.catalog import store
 from ismkit.catalog.diff import CatalogDiff, diff_catalogs
@@ -167,7 +168,10 @@ def cmd_cbom_assess(args: argparse.Namespace) -> int:
     catalog: Catalog = load_catalog(_catalog_dir(args))
     cbom = load_cbom(Path(args.cbom))
     as_of = dt.date.fromisoformat(args.as_of) if args.as_of else dt.date.today()
-    assessment = assess_cbom(cbom, catalog, _pack(args), args.classification, as_of=as_of)
+    entries = [e for path in args.accept or [] for e in load_register(Path(path))]
+    assessment = assess_cbom(
+        cbom, catalog, _pack(args), args.classification, as_of=as_of, acceptances=entries
+    )
     formats = args.format or ["markdown"]
     if args.output_dir:
         out = Path(args.output_dir)
@@ -185,7 +189,8 @@ def cmd_cbom_assess(args: argparse.Namespace) -> int:
     print(
         f"{assessment.classification.label} against ISM {assessment.ism_release}: "
         f"{counts['not-satisfied']} not satisfied, {counts['manual-review']} manual review, "
-        f"{counts['satisfied']} satisfied, {counts['not-applicable']} not applicable",
+        f"{counts['risk-accepted']} risk accepted, {counts['satisfied']} satisfied, "
+        f"{counts['not-applicable']} not applicable",
         file=sys.stderr,
     )
     for w in assessment.warnings:
@@ -277,6 +282,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         choices=sorted(WRITERS),
         help="output format (repeatable with --output-dir; default markdown)",
+    )
+    a.add_argument(
+        "--accept",
+        action="append",
+        metavar="FILE",
+        help="risk-acceptance register (YAML); repeatable. Matching findings become "
+        "risk-accepted until each entry's expires_on date",
     )
     a.add_argument("--output", help="write to this file instead of stdout")
     a.add_argument("--output-dir", help="write one file per --format into this directory")

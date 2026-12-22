@@ -69,6 +69,7 @@ class Status(StrEnum):
     SATISFIED = "satisfied"
     NOT_SATISFIED = "not-satisfied"
     MANUAL_REVIEW = "manual-review"
+    RISK_ACCEPTED = "risk-accepted"
     NOT_APPLICABLE = "not-applicable"
 
     @property
@@ -77,8 +78,9 @@ class Status(StrEnum):
         return {
             Status.NOT_APPLICABLE: 0,
             Status.SATISFIED: 1,
-            Status.MANUAL_REVIEW: 2,
-            Status.NOT_SATISFIED: 3,
+            Status.RISK_ACCEPTED: 2,
+            Status.MANUAL_REVIEW: 3,
+            Status.NOT_SATISFIED: 4,
         }[self]
 
 
@@ -95,6 +97,20 @@ class Evidence:
     attributes: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class Acceptance:
+    """A risk acceptance (from the register) that turned a finding into ``risk-accepted``."""
+
+    justification: str
+    owner: str
+    accepted_on: str
+    expires_on: str
+    original_status: Status
+    control: str = ""
+    rule: str = ""
+    asset: str = ""
+
+
 @dataclass
 class Finding:
     """One rule applied to one asset."""
@@ -106,6 +122,7 @@ class Finding:
     evidence: Evidence
     advisories: list[str] = field(default_factory=list)
     sunset: str | None = None
+    acceptance: Acceptance | None = None
 
 
 @dataclass

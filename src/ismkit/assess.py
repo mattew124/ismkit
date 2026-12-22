@@ -6,12 +6,14 @@ import datetime as dt
 from typing import Any
 
 from ismkit import __version__
+from ismkit.accept import Entry, apply_acceptances
 from ismkit.catalog.oscal import Catalog
 from ismkit.catalog.store import CRYPTO_CHAPTER
 from ismkit.cbom import Cbom, Fact, build_facts
 from ismkit.model import Assessment, Classification, ControlResult, Evidence, Finding, Status
 from ismkit.rules import RulePack, evaluate
 from ismkit.rules.review import check_pack
+from ismkit.trust import aggregate, trust_info
 
 
 def _inventory(facts: list[Fact], n_unassessed: int) -> dict[str, Any]:
@@ -42,6 +44,7 @@ def assess_cbom(
     classification: Classification,
     *,
     as_of: dt.date | None = None,
+    acceptances: list[Entry] | None = None,
 ) -> Assessment:
     as_of = as_of or dt.date.today()
     baseline = catalog.baseline(classification)
@@ -57,6 +60,10 @@ def assess_cbom(
     findings = evaluate(
         pack, facts, in_baseline=baseline, as_of=as_of, inventory=inv, inventory_evidence=inv_ev
     )
+    findings = aggregate(findings, trust_info(cbom, facts))
+    if acceptances:
+        findings, accept_warnings = apply_acceptances(findings, acceptances, as_of)
+        warnings += accept_warnings
     by_control: dict[str, list[Finding]] = {}
     for f in findings:
         by_control.setdefault(f.control_id, []).append(f)
