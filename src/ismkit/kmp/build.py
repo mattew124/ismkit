@@ -910,7 +910,9 @@ class Builder:
             return f"{cell.tool} [{cell.mode}{': ' + cell.schedule if cell.schedule else ''}]"
         if isinstance(cell, Answer):
             if cell.negative:
-                self.weak.append((f"Key class {c.id} / {label}", cell.text, cell.fix))
+                life = c.answers.get(lifefield)
+                if life is None or not life.negative:  # the lifecycle row already lists it
+                    self.weak.append((f"Key class {c.id} / {label}", cell.text, cell.fix))
                 return f"Not done: {cell.text}"
             return f"N/A: {cell.text}"
         life = c.answers.get(lifefield)

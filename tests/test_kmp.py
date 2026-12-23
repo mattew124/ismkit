@@ -986,3 +986,15 @@ def test_skeleton_splits_unrelated_holders():
     text = render_skeleton(load_cbom(EXAMPLE_CBOM))
     ids = [c["id"] for c in yaml.safe_load(text)["key_classes"]]
     assert "unclassified-keys" not in ids
+
+
+def test_negative_in_lifecycle_and_tooling_is_listed_once():
+    data = complete_data()
+    c = data["key_classes"][0]
+    c["rollover"] = {"negative": "never rotated", "fix": "Rotate yearly."}
+    c["tooling"]["rotation"] = {"negative": "never rotated", "fix": "Rotate yearly."}
+    doc = build_document(make_inputs(data))
+    rows = [
+        r for b in doc.blocks if isinstance(b, Table) and b.headers[0] == "Where" for r in b.rows
+    ]
+    assert len([r for r in rows if "never rotated" in r[1] and c["id"] in r[0]]) == 1
