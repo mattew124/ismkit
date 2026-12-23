@@ -81,7 +81,7 @@ store, such as a service's own leaf certificate, is still assessed on its own.
 ### Key management plan
 
 `ismkit kmp` turns a CBOM plus a human-written YAML profile into an ISM-aligned key management
-plan (Markdown, print-ready HTML, DOCX with `pip install 'ismkit[docx]'`). The CBOM says what
+plan (Markdown, and self-contained HTML that prints to PDF). The CBOM says what
 cryptography exists; the profile says who owns each key and how it is managed; anything missing
 is a visible gap. `kmp init` writes a skeleton, `kmp check` exits 1 on gaps. See `docs/kmp.md`
 and `examples/small-office.kmp.yaml`.

@@ -6,7 +6,6 @@ import copy
 import datetime as dt
 import json
 import re
-import zipfile
 from typing import Any
 
 import pytest
@@ -589,38 +588,6 @@ def test_missing_marking_is_shown_not_invented():
     assert any("marking not supplied" in g.text for g in doc.gaps)
 
 
-def test_docx_round_trip(tmp_path):
-    docx = pytest.importorskip("docx")
-    out = tmp_path / "plan.docx"
-    doc = build_document(make_inputs(example_data()))
-    render.render_docx(doc, out)
-    back = docx.Document(str(out))
-    headings = [p.text for p in back.paragraphs if p.style.name.startswith("Heading")]
-    assert any(h.startswith("16. Control traceability") for h in headings)
-    assert len(back.tables) >= 20
-    assert "OFFICIAL: Sensitive" in back.sections[0].header.paragraphs[0].text
-    cells = [c.text for t in back.tables for r in t.rows for c in r.cells]
-    assert any(c.startswith("GAP:") for c in cells)
-    with zipfile.ZipFile(out) as z:
-        assert z.testzip() is None
-        assert "w:shd" in z.read("word/document.xml").decode()
-
-
-def test_docx_without_dependency_gives_a_clear_error(tmp_path, monkeypatch):
-    import builtins
-
-    real = builtins.__import__
-
-    def fake(name, *a, **k):
-        if name == "docx" or name.startswith("docx."):
-            raise ImportError(name)
-        return real(name, *a, **k)
-
-    monkeypatch.setattr(builtins, "__import__", fake)
-    with pytest.raises(render.DocxUnavailableError, match=r"ismkit\[docx\]"):
-        render.render_docx(build_document(make_inputs(example_data())), tmp_path / "x.docx")
-
-
 def test_headings_are_numbered_in_order():
     doc = build_document(make_inputs(complete_data()))
     tops = [b.text for b in doc.blocks if isinstance(b, Heading) and b.level == 1]
@@ -699,7 +666,6 @@ def test_cli_check_reports_unmapped(tmp_path, capsys):
 
 
 def test_cli_build_all_formats_and_reproducible(tmp_path):
-    pytest.importorskip("docx")
     a, b = tmp_path / "a", tmp_path / "b"
     for out in (a, b):
         rc = run(
@@ -710,15 +676,12 @@ def test_cli_build_all_formats_and_reproducible(tmp_path):
             "markdown",
             "--format",
             "html",
-            "--format",
-            "docx",
             "--output-dir",
             str(out),
         )
         assert rc == 0
     for name in ("key-management-plan.md", "key-management-plan.html"):
         assert (a / name).read_bytes() == (b / name).read_bytes()
-    assert (a / "key-management-plan.docx").stat().st_size > 5000
     assert sha256(EXAMPLE_CBOM.read_bytes()) in (a / "key-management-plan.md").read_text()
 
 
@@ -727,7 +690,7 @@ def test_cli_build_strict_and_stdout(capsys, tmp_path):
     assert capsys.readouterr().out.startswith("**OFFICIAL: Sensitive**")
     assert run("kmp", "build", *BASE, "--strict") == 1
     assert run("kmp", "build", *BASE, "--format", "html") == 2
-    assert "need --output-dir" in capsys.readouterr().err
+    assert "needs --output-dir" in capsys.readouterr().err
     out = tmp_path / "x.html"
     assert run("kmp", "build", *BASE, "--format", "html", "--output", str(out)) == 0
     assert out.read_text().startswith("<!DOCTYPE html>")
@@ -735,15 +698,6 @@ def test_cli_build_strict_and_stdout(capsys, tmp_path):
         run("kmp", "build", *BASE, "--format", "html", "--format", "markdown", "--output", str(out))
         == 2
     )
-
-
-def test_cli_docx_missing_dependency(tmp_path, monkeypatch, capsys):
-    def boom(*_a: Any) -> None:
-        raise render.DocxUnavailableError("needs ismkit[docx]")
-
-    monkeypatch.setattr("ismkit.kmp.cli.render_docx", boom)
-    rc = run("kmp", "build", *BASE, "--format", "docx", "--output-dir", str(tmp_path))
-    assert rc == 2 and "ismkit[docx]" in capsys.readouterr().err
 
 
 def test_cli_rejects_cbom_with_key_material(tmp_path, capsys):

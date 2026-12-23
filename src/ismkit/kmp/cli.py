@@ -17,12 +17,12 @@ from ismkit.cbom import parse_cbom
 from ismkit.kmp.build import Inputs, build_document, sha256
 from ismkit.kmp.doc import Document
 from ismkit.kmp.profile import ProfileError, load_profile
-from ismkit.kmp.render import DocxUnavailableError, render_docx, render_html, render_markdown
+from ismkit.kmp.render import render_html, render_markdown
 from ismkit.kmp.safety import check_cbom
 from ismkit.kmp.skeleton import render_skeleton
 
-FORMATS = ("markdown", "html", "docx")
-EXT = {"markdown": "md", "html": "html", "docx": "docx"}
+FORMATS = ("markdown", "html")
+EXT = {"markdown": "md", "html": "html"}
 ASSESSMENT_SCHEMA = "ismkit.assessment/1"
 
 
@@ -126,7 +126,7 @@ def _summary(doc: Document) -> str:
 def _write(doc: Document, formats: list[str], out_dir: Path | None, out: Path | None) -> None:
     if out_dir is None and out is None:
         if formats != ["markdown"]:
-            raise KmpError("html and docx output need --output-dir (or --output for one format)")
+            raise KmpError("html output needs --output-dir (or --output for one format)")
         sys.stdout.write(render_markdown(doc))
         return
     targets: list[tuple[str, Path]] = []
@@ -138,14 +138,8 @@ def _write(doc: Document, formats: list[str], out_dir: Path | None, out: Path | 
             raise KmpError("several --format values need --output-dir")
         targets = [(formats[0], out)]
     for fmt, path in targets:
-        try:
-            if fmt == "docx":
-                render_docx(doc, path)
-            else:
-                text = render_markdown(doc) if fmt == "markdown" else render_html(doc)
-                path.write_text(text, encoding="utf-8")
-        except DocxUnavailableError as exc:
-            raise KmpError(str(exc)) from exc
+        text = render_markdown(doc) if fmt == "markdown" else render_html(doc)
+        path.write_text(text, encoding="utf-8")
         print(f"wrote {path}", file=sys.stderr)
 
 
@@ -210,7 +204,7 @@ def add_parser(sub: Any) -> None:
     i.add_argument("--output")
     i.add_argument("--force", action="store_true")
     i.set_defaults(func=cmd_init)
-    b = ksub.add_parser("build", help="generate the plan (Markdown, HTML, DOCX)")
+    b = ksub.add_parser("build", help="generate the plan (Markdown, HTML)")
     _common(b)
     b.add_argument(
         "--format", action="append", choices=FORMATS, help="repeatable; default markdown"

@@ -1,4 +1,4 @@
-"""A small neutral document model that the Markdown, HTML and DOCX writers all render."""
+"""A small neutral document model that the Markdown and HTML writers both render."""
 
 from __future__ import annotations
 

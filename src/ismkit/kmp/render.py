@@ -1,10 +1,8 @@
-"""Writers: Markdown, self-contained HTML (prints well) and DOCX (optional dependency)."""
+"""Writers: Markdown and self-contained HTML (print it to PDF from any browser)."""
 
 from __future__ import annotations
 
 import html
-import re
-from pathlib import Path
 
 from ismkit.kmp.doc import Bullets, Document, Heading, Para, Table, is_gap
 
@@ -138,98 +136,3 @@ def render_html(doc: Document) -> str:
             parts.append(f'<table class="{"kv" if b.key_value else ""}">{cap}{head}{body}</table>')
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
-
-
-# -- docx --------------------------------------------------------------------------------------
-class DocxUnavailableError(RuntimeError):
-    """python-docx is not installed."""
-
-
-def render_docx(doc: Document, path: Path) -> None:
-    try:
-        import docx
-        from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.oxml import OxmlElement
-        from docx.oxml.ns import qn
-        from docx.shared import Pt, RGBColor
-    except ImportError as exc:
-        raise DocxUnavailableError(
-            "DOCX output needs the optional dependency python-docx: pip install 'ismkit[docx]'"
-        ) from exc
-    d = docx.Document()
-    d.core_properties.title = doc.title
-    d.core_properties.author = "ismkit"
-    d.styles["Normal"].font.name = "Calibri"
-    d.styles["Normal"].font.size = Pt(10)
-    mark = _marking(doc)
-
-    def banner(par: object) -> None:
-        run = par.add_run(mark)  # type: ignore[attr-defined]
-        run.bold = True
-        par.alignment = WD_ALIGN_PARAGRAPH.CENTER  # type: ignore[attr-defined]
-
-    sec = d.sections[0]
-    banner(sec.header.paragraphs[0])
-    fp = sec.footer.paragraphs[0]
-    banner(fp)
-    fp2 = sec.footer.add_paragraph()
-    fp2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    fp2.add_run("Page ")
-    for kind, text in (("begin", None), (None, "PAGE"), ("end", None)):
-        run = fp2.add_run()
-        if kind:
-            el = OxmlElement("w:fldChar")
-            el.set(qn("w:fldCharType"), kind)
-        else:
-            el = OxmlElement("w:instrText")
-            el.set(qn("xml:space"), "preserve")
-            el.text = text
-        run._r.append(el)
-
-    def shade(cell: object, colour: str) -> None:
-        tcpr = cell._tc.get_or_add_tcPr()  # type: ignore[attr-defined]
-        shd = OxmlElement("w:shd")
-        shd.set(qn("w:val"), "clear")
-        shd.set(qn("w:fill"), colour)
-        tcpr.append(shd)
-
-    d.add_heading(doc.title, 0)
-    if doc.subtitle:
-        d.add_paragraph().add_run(doc.subtitle).bold = True
-    for b in doc.blocks:
-        if isinstance(b, Heading):
-            d.add_heading(b.text, min(b.level, 3))
-        elif isinstance(b, Para):
-            p = d.add_paragraph()
-            run = p.add_run(re.sub(r"\s+", " ", b.text))
-            if is_gap(b.text):
-                run.bold = True
-                run.font.color.rgb = RGBColor(0x7A, 0x4B, 0x00)
-            elif b.kind == "small":
-                run.font.size = Pt(8.5)
-            elif b.kind in ("warning", "notice"):
-                run.bold = True
-        elif isinstance(b, Bullets):
-            for x in b.items:
-                d.add_paragraph(x, style="List Bullet")
-        elif isinstance(b, Table):
-            if b.caption:
-                d.add_paragraph().add_run(b.caption).italic = True
-            t = d.add_table(rows=1, cols=len(b.headers))
-            t.style = "Table Grid"
-            for j, text in enumerate(b.headers):
-                t.rows[0].cells[j].text = text
-                t.rows[0].cells[j].paragraphs[0].runs[0].bold = True
-                shade(t.rows[0].cells[j], "E8EDF2")
-            for r in b.rows:
-                cells = t.add_row().cells
-                for j, text in enumerate(r):
-                    cells[j].text = text
-                    for run in cells[j].paragraphs[0].runs:
-                        run.font.size = Pt(8.5)
-                    if is_gap(text):
-                        shade(cells[j], "FFF1CC")
-                        for run in cells[j].paragraphs[0].runs:
-                            run.bold = True
-            d.add_paragraph()
-    d.save(str(path))

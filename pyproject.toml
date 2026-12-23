@@ -27,8 +27,7 @@ classifiers = [
 dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
-docx = ["python-docx>=1.1"]
-dev = ["python-docx>=1.1", "pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.11", "types-PyYAML", "jsonschema>=4.20"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.11", "types-PyYAML", "jsonschema>=4.20"]
 
 [project.scripts]
 ismkit = "ismkit.cli:main"

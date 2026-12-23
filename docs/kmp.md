@@ -21,25 +21,24 @@ not-applicable and needs a reason.
 ## Commands
 
 ```
-pip install 'ismkit[docx]'                      # DOCX output is optional (python-docx)
 ismkit kmp init --cbom bom.json --output kmp.yaml
 ismkit kmp check --cbom bom.json --profile kmp.yaml
 ismkit kmp build --cbom bom.json --profile kmp.yaml \
-  --format markdown --format html --format docx --output-dir out
+  --format markdown --format html --output-dir out
 ```
 
 - `init` writes a YAML skeleton: proposed key classes with match rules inferred from the
   CBOM, and every lifecycle answer empty. Refuses to overwrite without `--force`.
 - `check` prints gaps, unmapped key assets and expired reviews. Exit 0 when none, 1 otherwise,
   2 on errors (bad input, private key material).
-- `build` writes `key-management-plan.{md,html,docx}`. Options: `--assessment FILE`,
+- `build` writes `key-management-plan.{md,html}`. Options: `--assessment FILE`,
   `--accept FILE` (risk-acceptance register, as for `cbom assess`), `--ism-release`,
   `--catalog-dir`, `--as-of DATE`, `--generated-at TIMESTAMP` (or `SOURCE_DATE_EPOCH`),
   `--strict` (exit 1 on gaps, as `check`).
 
 The HTML is self-contained and prints with the classification marking you supplied repeated
-at the top and bottom of every page (CSS `@page` margin boxes). The DOCX carries the marking
-in its header and footer. If no marking is supplied the document says
+at the top and bottom of every page (CSS `@page` margin boxes). For a PDF, print it from a browser, or
+headless: `chromium --headless --no-pdf-header-footer --print-to-pdf=plan.pdf plan.html`. If no marking is supplied the document says
 `[CLASSIFICATION MARKING NOT SUPPLIED]`; the tool never chooses one for you.
 
 ## How the CBOM is mapped to key classes
