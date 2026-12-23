@@ -130,6 +130,16 @@ key_classes:
     destruction: "Key file deleted and storage overwritten when decommissioned."
     accounting: "Register entry updated on each renewal."
     compromise: "Revoke, reissue, review related hosts."
+    tooling:
+      generation: {tool: "ACME client on the proxy", mode: automated, evidence: ["config/acme.yml"]}
+      distribution: {tool: "ACME client writes to the proxy", mode: automated, evidence: ["config/acme.yml"]}
+      storage: {tool: "Proxy certificate store, root-only directory", mode: automated, evidence: ["config/proxy.yml"]}
+      rotation: {tool: "ACME client renewal job", mode: scheduled, schedule: "daily, renews at 60 days", evidence: ["config/acme.yml"]}
+      backup: {tool: "Server backup job (encrypted)", mode: scheduled, schedule: "nightly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Re-issue by ACME; no key is restored", mode: manual, evidence: ["runbook/tls.md"]}
+      revocation: {tool: "ACME client revoke command", mode: manual, evidence: ["runbook/tls.md"]}
+      destruction: {tool: "Decommission checklist", mode: manual, evidence: ["runbook/decommission.md"]}
+      accounting: {tool: "Certificate transparency monitor", mode: scheduled, schedule: "hourly", evidence: ["monitoring/ct.md"]}
     evidence: ["Change tickets", "Renewal job log"]
 
   - id: ssh-host
@@ -155,6 +165,15 @@ key_classes:
     destruction: ""
     accounting: "Fingerprints are in the key register."
     compromise: "Regenerate the host key and redistribute the fingerprint."
+    tooling:
+      generation: {tool: "Provisioning script ssh-keygen", mode: automated, evidence: ["provision/ssh.sh"]}
+      distribution: {tool: "Fingerprint published in the key register", mode: manual, evidence: ["register.csv"]}
+      storage: {tool: "Host filesystem, root-only", mode: automated, evidence: ["provision/ssh.sh"]}
+      rotation: {tool: "Rebuild or compromise only", mode: manual, evidence: ["runbook/ssh.md"]}
+      backup: {tool: "Server backup job (encrypted)", mode: scheduled, schedule: "nightly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Regenerate and republish fingerprint", mode: manual, evidence: ["runbook/ssh.md"]}
+      revocation: {tool: "Remove from known_hosts distribution", mode: manual, evidence: ["runbook/ssh.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
 
   - id: snmpv3
     name: "SNMPv3 authentication and privacy keys"
@@ -179,6 +198,16 @@ key_classes:
     destruction: "Remove from password manager."
     accounting: "Register."
     compromise: "Change the credentials on all switches."
+    tooling:
+      generation: {tool: "Password manager generator", mode: manual, evidence: ["runbook/snmp.md"]}
+      distribution: {tool: "Configuration management push", mode: automated, evidence: ["config/switches.yml"]}
+      storage: {tool: "Password manager and device configuration", mode: manual, evidence: ["runbook/snmp.md"]}
+      rotation: {tool: "Configuration management push", mode: scheduled, schedule: "annually", evidence: ["config/switches.yml"]}
+      backup: {tool: "Password manager export, encrypted", mode: scheduled, schedule: "monthly", evidence: ["backup/policy.md"]}
+      recovery: {na: "credentials are reset on the device"}
+      revocation: {tool: "Remove user on each switch", mode: manual, evidence: ["runbook/snmp.md"]}
+      destruction: {tool: "Remove from password manager", mode: manual, evidence: ["runbook/snmp.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
 
   - id: vpn
     name: "VPN keys"
@@ -203,6 +232,16 @@ key_classes:
     destruction: ""
     accounting: "Register."
     compromise: "Replace the gateway and peer keys."
+    tooling:
+      generation: {tool: "VPN gateway key generation", mode: manual, evidence: ["runbook/vpn.md"]}
+      distribution: {tool: "Out-of-band to each peer", mode: manual, evidence: ["runbook/vpn.md"]}
+      storage: {tool: "Gateway and peer devices", mode: manual, evidence: ["runbook/vpn.md"]}
+      rotation: {tool: "Replace peer keys", mode: scheduled, schedule: "six-monthly", evidence: ["runbook/vpn.md"]}
+      backup: {tool: "Gateway configuration backup", mode: scheduled, schedule: "weekly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Re-generate and redistribute", mode: manual, evidence: ["runbook/vpn.md"]}
+      revocation: {tool: "Remove peer from gateway", mode: manual, evidence: ["runbook/vpn.md"]}
+      destruction: {tool: "Factory reset of retired devices", mode: manual, evidence: ["runbook/decommission.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
 
   - id: wifi
     name: "Wireless network credentials"
@@ -227,6 +266,16 @@ key_classes:
     destruction: "Remove from password manager."
     accounting: "Register."
     compromise: "Change the passphrase."
+    tooling:
+      generation: {tool: "Password manager generator", mode: manual, evidence: ["runbook/wifi.md"]}
+      distribution: {tool: "Shown to staff on the intranet", mode: manual, evidence: ["runbook/wifi.md"]}
+      storage: {tool: "Controller and password manager", mode: manual, evidence: ["runbook/wifi.md"]}
+      rotation: {tool: "Change on the controller", mode: scheduled, schedule: "annually", evidence: ["runbook/wifi.md"]}
+      backup: {tool: "Controller backup", mode: scheduled, schedule: "weekly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Reset on the controller", mode: manual, evidence: ["runbook/wifi.md"]}
+      revocation: {tool: "Change the passphrase", mode: manual, evidence: ["runbook/wifi.md"]}
+      destruction: {tool: "Remove from password manager", mode: manual, evidence: ["runbook/wifi.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
 
   - id: app-data
     name: "Inventory application data-encryption key"
@@ -246,8 +295,18 @@ key_classes:
     access: "Custodian with a second person for HSM access."
     backup: "Wrapped copy to the offline vault."
     recovery: "Restore the wrapped copy and unwrap in the HSM."
-    rollover: "Re-encrypt data under a new key every two years."
+    rollover: {negative: "No scheduled rotation is performed; the key is replaced only after a compromise.", fix: "Re-encrypt data under a new key every two years."}
     revocation: "Destroy the wrapped key after re-encryption."
     destruction: "HSM key deleted; paper record destroyed."
     accounting: "Register and HSM audit log."
     compromise: "Generate a new key and re-encrypt all records."
+    tooling:
+      generation: {tool: "HSM key ceremony", mode: manual, evidence: ["runbook/hsm.md"]}
+      distribution: {na: "the key never leaves the HSM"}
+      storage: {tool: "HSM", mode: automated, evidence: ["runbook/hsm.md"]}
+      rotation: {negative: "no scheduled rotation is performed; the key is replaced only on compromise", fix: "Schedule re-encryption under a new key every two years."}
+      backup: {tool: "HSM backup to a second device", mode: scheduled, schedule: "quarterly", evidence: ["runbook/hsm.md"]}
+      recovery: {tool: "Restore HSM backup under dual control", mode: manual, evidence: ["runbook/hsm.md"]}
+      revocation: {tool: "Disable key in the HSM", mode: manual, evidence: ["runbook/hsm.md"]}
+      destruction: {tool: "HSM key deletion", mode: manual, evidence: ["runbook/hsm.md"]}
+      accounting: {tool: "HSM audit log", mode: automated, evidence: ["runbook/hsm.md"]}

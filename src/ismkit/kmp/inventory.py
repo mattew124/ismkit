@@ -76,6 +76,7 @@ class Inventory:
     trust_stores: list[TrustStoreSummary]
     counts: dict[str, int]
     holders: int
+    ca_certs: list[Item] = field(default_factory=list)
 
 
 def _parse_date(text: str) -> dt.date | None:
@@ -121,7 +122,7 @@ def _holder_key(a: Asset) -> str:
     return a.holder_ref or "(top level)"
 
 
-def build_inventory(cbom: Cbom) -> Inventory:
+def build_inventory(cbom: Cbom, own_ca_subjects: list[str] | None = None) -> Inventory:
     anchors = trust_anchor_stores(cbom)
     by_holder: dict[str, list[Asset]] = {}
     for a in cbom.assets:
@@ -216,6 +217,25 @@ def build_inventory(cbom: Cbom) -> Inventory:
         if alg is not None:
             it.algorithms, it.families = [alg.name], [_family(alg)]
         items.append(it)
+    # Third-party CA certificates that merely appear in presented chains are not keys this
+    # system manages: a certificate whose subject issued another certificate in the CBOM.
+    own = own_ca_subjects or []
+    issuers = {i.issuer for i in items if i.kind == "certificate" and i.issuer != i.subject}
+    ca_all = [
+        i
+        for i in items
+        if i.kind == "certificate" and i.subject in issuers and not _glob(own, i.subject)
+    ]
+    ca_ids = {i.id for i in ca_all}
+    items = [i for i in items if i.id not in ca_ids]
+    seen: set[tuple[str, str, str]] = set()
+    ca_certs: list[Item] = []
+    for i in ca_all:
+        k = (i.subject, i.issuer, str(i.not_after))
+        if k not in seen:
+            seen.add(k)
+            ca_certs.append(i)
+    ca_certs.sort(key=lambda i: (i.subject, str(i.not_after)))
     covered = {i.holder for i in items}
     for h, assets in by_holder.items():
         if h in covered or all(a.id in anchors for a in assets):
@@ -244,6 +264,7 @@ def build_inventory(cbom: Cbom) -> Inventory:
         trust_stores=[TrustStoreSummary(s, n) for s, n in sorted(stores.items())],
         counts=counts,
         holders=len(by_holder),
+        ca_certs=ca_certs,
     )
 
 

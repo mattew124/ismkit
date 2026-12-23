@@ -32,7 +32,7 @@ The classification marking is quoted exactly as supplied by the document owner. 
 
 Distribution: System owner; Assessor
 
-> **Note.** Completeness at generation: 12 gap(s), 0 unmapped key asset(s), 0 expired review(s). See section 15.
+> **Note.** Completeness at generation: 13 gap(s), 0 unmapped key asset(s), 0 expired review(s). See section 17.
 
 ## 2. Purpose, status and how to read this document
 
@@ -285,14 +285,109 @@ For each class: what the CBOM shows is in use (CBOM), then the lifecycle stateme
 | Access | Custodian with a second person for HSM access. | ISM-0507 overview |
 | Backup and archive | Wrapped copy to the offline vault. | ASD guidance; NIST SP 800-57 Pt 2 s6.2.13 |
 | Recovery | Restore the wrapped copy and unwrap in the HSM. | ISM-0507 overview; ISM-0455 |
-| Rollover (routine and unplanned) | Re-encrypt data under a new key every two years. | ASD guidance |
+| Rollover (routine and unplanned) | Not done: No scheduled rotation is performed; the key is replaced only after a compromise. | ASD guidance |
 | Revocation / suspension | Destroy the wrapped key after re-encryption. | ASD guidance; NIST SP 800-57 Pt 2 s6.2.10 |
 | Destruction | HSM key deleted; paper record destroyed. | ISM-0507 overview |
 | Accounting and audit | Register and HSM audit log. | ASD guidance; NIST SP 800-57 Pt 2 s6.2.8, s6.2.11 |
 | Compromise response | Generate a new key and re-encrypt all records. | ISM-0142; ISM-1091 |
 | Cryptoperiod | 730 days | NIST SP 800-57 Pt 1/Pt 2; ASD |
 
-## 7. Cryptoperiods against certificate validity
+## 7. Key management tooling
+
+Which tool or process performs each lifecycle function, whether it runs automatically, on a schedule or by hand, and where the evidence is (PROFILE). A blank cell is a gap; 'Not done' is a stated negative and is listed under weaknesses; 'N/A' is not applicable for the reason given.
+
+*Tooling matrix*
+
+| Class | Generation | Distribution | Storage | Rotation | Backup | Recovery | Revocation | Destruction | Accounting |
+|---|---|---|---|---|---|---|---|---|---|
+| tls-server | ACME client on the proxy [automated] | ACME client writes to the proxy [automated] | Proxy certificate store, root-only directory [automated] | ACME client renewal job [scheduled: daily, renews at 60 days] | Server backup job (encrypted) [scheduled: nightly] | Re-issue by ACME; no key is restored [manual] | ACME client revoke command [manual] | Decommission checklist [manual] | Certificate transparency monitor [scheduled: hourly] |
+| ssh-host | Provisioning script ssh-keygen [automated] | Fingerprint published in the key register [manual] | Host filesystem, root-only [automated] | Rebuild or compromise only [manual] | Server backup job (encrypted) [scheduled: nightly] | Regenerate and republish fingerprint [manual] | Remove from known_hosts distribution [manual] | **GAP**: tool or process not stated | Key register [manual] |
+| snmpv3 | Password manager generator [manual] | Configuration management push [automated] | Password manager and device configuration [manual] | Configuration management push [scheduled: annually] | Password manager export, encrypted [scheduled: monthly] | N/A: credentials are reset on the device | Remove user on each switch [manual] | Remove from password manager [manual] | Key register [manual] |
+| vpn | VPN gateway key generation [manual] | Out-of-band to each peer [manual] | Gateway and peer devices [manual] | Replace peer keys [scheduled: six-monthly] | Gateway configuration backup [scheduled: weekly] | Re-generate and redistribute [manual] | Remove peer from gateway [manual] | Factory reset of retired devices [manual] | Key register [manual] |
+| wifi | Password manager generator [manual] | Shown to staff on the intranet [manual] | Controller and password manager [manual] | Change on the controller [scheduled: annually] | Controller backup [scheduled: weekly] | Reset on the controller [manual] | Change the passphrase [manual] | Remove from password manager [manual] | Key register [manual] |
+| app-data | HSM key ceremony [manual] | N/A: the key never leaves the HSM | HSM [automated] | Not done: no scheduled rotation is performed; the key is replaced only on compromise | HSM backup to a second device [scheduled: quarterly] | Restore HSM backup under dual control [manual] | Disable key in the HSM [manual] | HSM key deletion [manual] | HSM audit log [automated] |
+
+### 7.1 Tooling detail: TLS server certificates (tls-server)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | ACME client on the proxy | automated | - | config/acme.yml |
+| Distribution | ACME client writes to the proxy | automated | - | config/acme.yml |
+| Storage | Proxy certificate store, root-only directory | automated | - | config/proxy.yml |
+| Rotation | ACME client renewal job | scheduled | daily, renews at 60 days | config/acme.yml |
+| Backup | Server backup job (encrypted) | scheduled | nightly | backup/policy.md |
+| Recovery | Re-issue by ACME; no key is restored | manual | - | runbook/tls.md |
+| Revocation | ACME client revoke command | manual | - | runbook/tls.md |
+| Destruction | Decommission checklist | manual | - | runbook/decommission.md |
+| Accounting | Certificate transparency monitor | scheduled | hourly | monitoring/ct.md |
+
+### 7.2 Tooling detail: SSH host keys (ssh-host)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | Provisioning script ssh-keygen | automated | - | provision/ssh.sh |
+| Distribution | Fingerprint published in the key register | manual | - | register.csv |
+| Storage | Host filesystem, root-only | automated | - | provision/ssh.sh |
+| Rotation | Rebuild or compromise only | manual | - | runbook/ssh.md |
+| Backup | Server backup job (encrypted) | scheduled | nightly | backup/policy.md |
+| Recovery | Regenerate and republish fingerprint | manual | - | runbook/ssh.md |
+| Revocation | Remove from known_hosts distribution | manual | - | runbook/ssh.md |
+| Accounting | Key register | manual | - | register.csv |
+
+### 7.3 Tooling detail: SNMPv3 authentication and privacy keys (snmpv3)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | Password manager generator | manual | - | runbook/snmp.md |
+| Distribution | Configuration management push | automated | - | config/switches.yml |
+| Storage | Password manager and device configuration | manual | - | runbook/snmp.md |
+| Rotation | Configuration management push | scheduled | annually | config/switches.yml |
+| Backup | Password manager export, encrypted | scheduled | monthly | backup/policy.md |
+| Revocation | Remove user on each switch | manual | - | runbook/snmp.md |
+| Destruction | Remove from password manager | manual | - | runbook/snmp.md |
+| Accounting | Key register | manual | - | register.csv |
+
+### 7.4 Tooling detail: VPN keys (vpn)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | VPN gateway key generation | manual | - | runbook/vpn.md |
+| Distribution | Out-of-band to each peer | manual | - | runbook/vpn.md |
+| Storage | Gateway and peer devices | manual | - | runbook/vpn.md |
+| Rotation | Replace peer keys | scheduled | six-monthly | runbook/vpn.md |
+| Backup | Gateway configuration backup | scheduled | weekly | backup/policy.md |
+| Recovery | Re-generate and redistribute | manual | - | runbook/vpn.md |
+| Revocation | Remove peer from gateway | manual | - | runbook/vpn.md |
+| Destruction | Factory reset of retired devices | manual | - | runbook/decommission.md |
+| Accounting | Key register | manual | - | register.csv |
+
+### 7.5 Tooling detail: Wireless network credentials (wifi)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | Password manager generator | manual | - | runbook/wifi.md |
+| Distribution | Shown to staff on the intranet | manual | - | runbook/wifi.md |
+| Storage | Controller and password manager | manual | - | runbook/wifi.md |
+| Rotation | Change on the controller | scheduled | annually | runbook/wifi.md |
+| Backup | Controller backup | scheduled | weekly | backup/policy.md |
+| Recovery | Reset on the controller | manual | - | runbook/wifi.md |
+| Revocation | Change the passphrase | manual | - | runbook/wifi.md |
+| Destruction | Remove from password manager | manual | - | runbook/wifi.md |
+| Accounting | Key register | manual | - | register.csv |
+
+### 7.6 Tooling detail: Inventory application data-encryption key (app-data)
+
+| Function | Tool or process | Mode | Schedule | Evidence |
+|---|---|---|---|---|
+| Generation | HSM key ceremony | manual | - | runbook/hsm.md |
+| Storage | HSM | automated | - | runbook/hsm.md |
+| Backup | HSM backup to a second device | scheduled | quarterly | runbook/hsm.md |
+| Recovery | Restore HSM backup under dual control | manual | - | runbook/hsm.md |
+| Revocation | Disable key in the HSM | manual | - | runbook/hsm.md |
+| Destruction | HSM key deletion | manual | - | runbook/hsm.md |
+| Accounting | HSM audit log | automated | - | runbook/hsm.md |
+
+## 8. Cryptoperiods against certificate validity
 
 Certificate validity comes from the CBOM; the cryptoperiod is the figure the profile declares for the class. A certificate's validity is not the key's cryptoperiod: a key reused across renewals lives longer than any one certificate, and the CBOM cannot show reuse. Treat the comparison as a prompt for review. As-of date: 2026-12-21.
 
@@ -302,7 +397,7 @@ Certificate validity comes from the CBOM; the cryptoperiod is the figure the pro
 |---|---|---|---|---|---|---|
 | tls-server | CN=proxy.example.org | 2026-11-01 | 2027-01-30 | 90 | 90 | valid, 40 days remaining |
 
-## 8. Compromise, rekeying and recovery
+## 9. Compromise, rekeying and recovery
 
 ISM-0142 (revision 5, updated Jun-23): The compromise or suspected compromise of cryptographic equipment or associated keying material is reported to the chief information security officer, or one of their delegates, as soon as possible after it occurs.
 
@@ -324,7 +419,7 @@ ISM-0455 (revision 5, updated Sep-25): Where practical, cryptographic equipment,
 
 Per-class compromise, backup and recovery statements are in the lifecycle tables.
 
-## 9. Accounting, logging and audit
+## 10. Accounting, logging and audit
 
 The ISM has no control specific to logging of key management events in the cryptography chapter; this section follows ASD guidance (oversight: auditing and monitoring) and NIST SP 800-57 Part 2 s6.2.8 and s6.2.11 (not ISM).
 
@@ -335,11 +430,11 @@ The ISM has no control specific to logging of key management events in the crypt
 | Log retention | Seven years. |
 | Review of logs and the register | **GAP**: review not provided |
 
-## 10. Trust anchors
+## 11. Trust anchors
 
 No CA trust stores were identified in the CBOM.
 
-## 11. Post-quantum cryptography transition
+## 12. Post-quantum cryptography transition
 
 ISM-2073 (revision 0, updated Sep-25): A post-quantum cryptography transition plan is developed, implemented and maintained.
 
@@ -364,7 +459,7 @@ ISM-1917 (revision 3, updated Sep-25): The development and procurement of new cr
 
 Whether equipment and software support ML-KEM-1024, ML-DSA-87, SHA-384, SHA-512 and AES-256 is not shown by a CBOM of what is in use today; it needs supplier statements and human review.
 
-## 12. Commercial-grade cryptography and assurance
+## 13. Commercial-grade cryptography and assurance
 
 ISM-0457 (revision 11, updated Sep-25): Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used when encrypting media that contains OFFICIAL: Sensitive or PROTECTED data.
 
@@ -372,11 +467,22 @@ ISM-0465 (revision 11, updated Sep-25): Cryptographic equipment, applications or
 
 The TLS and SSH implementations are supplier-maintained open-source libraries. No Common Criteria evaluation against an ASD-endorsed Protection Profile has been recorded.
 
-## 13. Risk acceptances
+## 14. Weaknesses and planned improvements
+
+Honest negatives: things the profile states are not done, or mechanical findings such as the lack of separation of duties. These are answers, not gaps: nobody failed to answer. Each is a candidate for a risk acceptance or a fix; the owner decides which.
+
+
+
+| Where | Weakness | Suggested or planned improvement |
+|---|---|---|
+| Key class app-data / Rollover (routine and unplanned) | No scheduled rotation is performed; the key is replaced only after a compromise. | Re-encrypt data under a new key every two years. |
+| Key class app-data / Rotation | no scheduled rotation is performed; the key is replaced only on compromise | Schedule re-encryption under a new key every two years. |
+
+## 15. Risk acceptances
 
 No risk-acceptance register was supplied.
 
-## 14. Control traceability
+## 16. Control traceability
 
 Where this document addresses an ISM control. 'Addressed' means the profile contains a statement for it, not that the statement is true or sufficient; 'Human review' means ismkit cannot determine it. Control wording and revisions are those of ISM release 2026.12.18.
 
@@ -384,28 +490,28 @@ Where this document addresses an ISM control. 'Addressed' means the profile cont
 
 | Control | Statement (ISM) | Where addressed | Status of documentation | Evidence cited (PROFILE) |
 |---|---|---|---|---|
-| ISM-0507 rev 5 | Cryptographic key management processes, and supporting cryptographic key management procedures, are developed, implemented and maintained. | Section 6 | **GAP**: 4 of 6 key class(es) have every lifecycle topic answered; 0 CBOM item(s) unmapped (see the gap register) | Key register spreadsheet; Change log |
-| ISM-0142 rev 5 | The compromise or suspected compromise of cryptographic equipment or associated keying material is reported to the chief information security officer, or one of their delegates, as soon as possible after it occurs. | Section 8 | Addressed: reporting route |  |
-| ISM-1091 rev 6 | Keying material is changed when compromised or suspected of being compromised. | Section 8 | Addressed: rekeying procedure |  |
-| ISM-0455 rev 5 | Where practical, cryptographic equipment, applications and libraries provide a means of data recovery to allow for circumstances where the encryption key is unavailable due to loss, damage or failure. | Section 8 | Addressed: data recovery means |  |
-| ISM-0501 rev 6 | Keyed cryptographic equipment is transported based on the sensitivity or classification of its keying material. | Section 8 | Addressed: transport of keyed equipment |  |
-| ISM-2073 rev 0 | A post-quantum cryptography transition plan is developed, implemented and maintained. | Section 11 | **GAP**: transition plan (see the gap register) |  |
-| ISM-1917 rev 3 | The development and procurement of new cryptographic equipment, applications and libraries ensures support for the use of ML-DSA-87, ML-KEM-1024, SHA-384, SHA-512 and AES-256 by no later than 2030. | Section 11 | Human review: supplier support for the named algorithms is not shown by a CBOM |  |
+| ISM-0507 rev 5 | Cryptographic key management processes, and supporting cryptographic key management procedures, are developed, implemented and maintained. | Section 6 | **GAP**: 4 of 6 key class(es) have every lifecycle topic answered; 0 CBOM item(s) unmapped; 1 stated negative(s), see weaknesses (see the gap register) | Key register spreadsheet; Change log |
+| ISM-0142 rev 5 | The compromise or suspected compromise of cryptographic equipment or associated keying material is reported to the chief information security officer, or one of their delegates, as soon as possible after it occurs. | Section 9 | Addressed: reporting route |  |
+| ISM-1091 rev 6 | Keying material is changed when compromised or suspected of being compromised. | Section 9 | Addressed: rekeying procedure |  |
+| ISM-0455 rev 5 | Where practical, cryptographic equipment, applications and libraries provide a means of data recovery to allow for circumstances where the encryption key is unavailable due to loss, damage or failure. | Section 9 | Addressed: data recovery means |  |
+| ISM-0501 rev 6 | Keyed cryptographic equipment is transported based on the sensitivity or classification of its keying material. | Section 9 | Addressed: transport of keyed equipment |  |
+| ISM-2073 rev 0 | A post-quantum cryptography transition plan is developed, implemented and maintained. | Section 12 | **GAP**: transition plan (see the gap register) |  |
+| ISM-1917 rev 3 | The development and procurement of new cryptographic equipment, applications and libraries ensures support for the use of ML-DSA-87, ML-KEM-1024, SHA-384, SHA-512 and AES-256 by no later than 2030. | Section 12 | Human review: supplier support for the named algorithms is not shown by a CBOM |  |
 | ISM-2083 rev 0 | A cryptographic bill of materials is produced and made available to consumers of software. | Section  | Human review: applies to software producers; the CBOM supplied is hashed in the provenance annex |  |
 | ISM-2082 rev 0 | If a cryptographic bill of materials is available for imported third-party software components, it is used during software development to ensure such software components provide support for standardised implementations of ASD-Approved Cryptographic Algorithms. | Section  | Human review: applies to software development using third-party components |  |
-| ISM-0457 rev 11 | Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used when encrypting media that contains OFFICIAL: Sensitive or PROTECTED data. | Section 12 | Addressed: evaluation statement |  |
-| ISM-0465 rev 11 | Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used to protect OFFICIAL: Sensitive or PROTECTED data when communicated over insufficiently secure networks, outside of appropriately secure areas or via public network infrastructure. | Section 12 | Addressed: evaluation statement |  |
-| ISM-0460 rev 13 | HACE is used when encrypting media that contains SECRET or TOP SECRET data. | Section 12 | Not in the PROTECTED baseline |  |
-| ISM-0467 rev 12 | HACE is used to protect SECRET and TOP SECRET data when communicated over insufficiently secure networks, outside of appropriately secure areas or via public network infrastructure. | Section 12 | Not in the PROTECTED baseline |  |
-| ISM-0499 rev 12 | Communications security doctrine and policy produced by ASD for the management and operation of HACE is complied with. | Section 12 | Not in the PROTECTED baseline |  |
-| ISM-1802 rev 2 | HACE is issued an Approval for Use by ASD and operated in accordance with the latest version of their associated Australian Communications Security Instructions. | Section 12 | Not in the PROTECTED baseline |  |
+| ISM-0457 rev 11 | Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used when encrypting media that contains OFFICIAL: Sensitive or PROTECTED data. | Section 13 | Addressed: evaluation statement |  |
+| ISM-0465 rev 11 | Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used to protect OFFICIAL: Sensitive or PROTECTED data when communicated over insufficiently secure networks, outside of appropriately secure areas or via public network infrastructure. | Section 13 | Addressed: evaluation statement |  |
+| ISM-0460 rev 13 | HACE is used when encrypting media that contains SECRET or TOP SECRET data. | Section 13 | Not in the PROTECTED baseline |  |
+| ISM-0467 rev 12 | HACE is used to protect SECRET and TOP SECRET data when communicated over insufficiently secure networks, outside of appropriately secure areas or via public network infrastructure. | Section 13 | Not in the PROTECTED baseline |  |
+| ISM-0499 rev 12 | Communications security doctrine and policy produced by ASD for the management and operation of HACE is complied with. | Section 13 | Not in the PROTECTED baseline |  |
+| ISM-1802 rev 2 | HACE is issued an Approval for Use by ASD and operated in accordance with the latest version of their associated Australian Communications Security Instructions. | Section 13 | Not in the PROTECTED baseline |  |
 | ISM-0477 rev 9 | When using RSA for digital signatures, and for transporting encryption session keys (and similar keys), a different key pair is used for digital signatures and transporting encryption session keys. | ismkit assessment (separate) | Human review: no assessment result supplied |  |
 | ISM-1449 rev 2 | SSH private keys are protected with a password or a key encryption key. | ismkit assessment (separate) | Human review: no assessment result supplied |  |
 | ISM-0489 rev 7 | When SSH-agent or similar key caching applications are used, cached private keys have a maximum lifetime of four hours and, where applicable, screen locks are used on workstations and servers. | ismkit assessment (separate) | Human review: no assessment result supplied |  |
 
-## 15. Gap register
+## 17. Gap register
 
-> **Note.** 12 gap(s). Each is information the plan needs and does not have, or an inconsistency between the CBOM and the profile. None has been filled in.
+> **Note.** 13 gap(s). Each is information the plan needs and does not have, or an inconsistency between the CBOM and the profile. None has been filled in.
 
 *Gap register*
 
@@ -419,10 +525,11 @@ Where this document addresses an ISM control. 'Addressed' means the profile cont
 | G-006 | lifecycle | Key class vpn / Backup and archive | Backup and archive not provided |
 | G-007 | lifecycle | Key class vpn / Recovery | Recovery not provided |
 | G-008 | lifecycle | Key class vpn / Destruction | Destruction not provided |
-| G-009 | accounting | Accounting, logging and audit | review not provided |
-| G-010 | pqc | Post-quantum transition | transition plan not provided |
-| G-011 | pqc | Post-quantum transition | plan owner not provided |
-| G-012 | pqc | Post-quantum transition | plan review date not provided |
+| G-009 | tooling | Key class ssh-host / tooling / Destruction | tool or process not stated |
+| G-010 | accounting | Accounting, logging and audit | review not provided |
+| G-011 | pqc | Post-quantum transition | transition plan not provided |
+| G-012 | pqc | Post-quantum transition | plan owner not provided |
+| G-013 | pqc | Post-quantum transition | plan review date not provided |
 
 ## Annex A. Key inventory (from the CBOM)
 
@@ -457,7 +564,7 @@ One row per certificate, per key or material asset not covered by a certificate,
 | CBOM format | CycloneDX 1.6 |
 | CBOM serial number | urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79 |
 | Profile file | p.yaml |
-| Profile sha256 | 46d8b23ae13dfda0adcb327871c74dbecb1d7b7be1854ac29672f35e96e26d4a |
+| Profile sha256 | ab5d2fab74b5046002ef65f15db42b4c14e22ba89cabf6fa55e0d4518477d5ae |
 
 To reproduce: run the command below with the same inputs and compare the hashes. File names are shown without their directories. Identical inputs, as-of date and generation timestamp give an identical document.
 

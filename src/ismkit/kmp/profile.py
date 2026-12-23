@@ -39,7 +39,24 @@ LIFECYCLE: tuple[tuple[str, str, str], ...] = (
 )
 LIFECYCLE_FIELDS = tuple(f for f, _, _ in LIFECYCLE)
 
+# Tooling matrix: function -> the lifecycle field it corresponds to.
+TOOL_FUNCTIONS: tuple[tuple[str, str, str], ...] = (
+    ("generation", "Generation", "generation"),
+    ("distribution", "Distribution", "distribution"),
+    ("storage", "Storage", "storage"),
+    ("rotation", "Rotation", "rollover"),
+    ("backup", "Backup", "backup"),
+    ("recovery", "Recovery", "recovery"),
+    ("revocation", "Revocation", "revocation"),
+    ("destruction", "Destruction", "destruction"),
+    ("accounting", "Accounting", "accounting"),
+)
+TOOL_MODES = ("automated", "scheduled", "manual")
+TOOL_CELL_KEYS = {"tool", "mode", "schedule", "evidence", "note"}
+
 CLASS_KEYS = {
+    "tooling",
+    "proposed_cryptoperiod",
     "id",
     "name",
     "purpose",
@@ -78,6 +95,7 @@ TOP_KEYS = {
     "assurance",
     "risk_acceptances",
     "control_notes",
+    "own_ca_subjects",
 }
 DOC_KEYS = {
     "title",
@@ -124,10 +142,25 @@ class Answer:
 
     text: str = ""
     na: bool = False
+    negative: bool = False  # an honest "this is not done": an answer, not a gap
+    fix: str = ""  # suggested or planned improvement for a negative answer
 
     @property
     def display(self) -> str:
+        if self.negative:
+            return f"Not done: {self.text}"
         return f"Not applicable: {self.text}" if self.na else self.text
+
+
+@dataclass(frozen=True)
+class ToolCell:
+    """Which tool or process performs one lifecycle function for a key class."""
+
+    tool: str
+    mode: str  # automated | scheduled | manual
+    schedule: str = ""
+    evidence: tuple[str, ...] = ()
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -152,6 +185,10 @@ class KeyClass:
     evidence: list[str]
     notes: str
     answers: dict[str, Answer | None]
+    tooling: dict[str, ToolCell | Answer | None] = field(default_factory=dict)
+    has_tooling: bool = False
+    proposed_days: int | None = None
+    proposed_source: str = ""
 
 
 @dataclass
@@ -173,6 +210,7 @@ class Profile:
     classes: list[KeyClass]
     sections: dict[str, dict[str, Answer | None]]
     risk_acceptances: list[str]
+    own_ca_subjects: list[str]
     control_notes: dict[str, dict[str, Any]]
     last_reviewed: dt.date | None = None
     next_review: dt.date | None = None
@@ -195,10 +233,19 @@ def answer(raw: Any, path: str) -> Answer | None:
     if raw is None:
         return None
     if isinstance(raw, dict):
-        if set(raw) != {"na"}:
-            raise ProfileError(f"{path}: use a string, or {{na: <reason>}}")
-        reason = str(raw["na"] or "").strip()
-        return Answer(reason, True) if reason and not reason.upper().startswith("TODO") else None
+        if set(raw) == {"na"}:
+            reason = str(raw["na"] or "").strip()
+            return (
+                Answer(reason, True) if reason and not reason.upper().startswith("TODO") else None
+            )
+        if "negative" in raw and set(raw) <= {"negative", "fix"}:
+            why = str(raw["negative"] or "").strip()
+            fix = str(raw.get("fix") or "").strip()
+            ok = why and not why.upper().startswith("TODO")
+            return Answer(why, False, True, fix) if ok else None
+        raise ProfileError(
+            f"{path}: use a string, {{na: <reason>}} or {{negative: <what>, fix: <improvement>}}"
+        )
     if not isinstance(raw, str | int | float):
         raise ProfileError(f"{path}: expected text")
     text = str(raw).strip()
@@ -233,6 +280,31 @@ def _str_list(raw: Any, path: str) -> list[str]:
     return [str(x).strip() for x in raw if str(x).strip() and not str(x).upper().startswith("TODO")]
 
 
+def _tool_cell(raw: Any, path: str) -> ToolCell | Answer | None:
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, dict):
+        raise ProfileError(f"{path}: expected a mapping (tool, mode, ...) or na/negative")
+    if set(raw) <= {"na"} or "negative" in raw:
+        return answer(raw, path)
+    _check_keys(raw, TOOL_CELL_KEYS, path)
+    tool = str(raw.get("tool") or "").strip()
+    mode = str(raw.get("mode") or "").strip().lower()
+    if not tool or tool.upper().startswith("TODO"):
+        return None
+    if mode not in TOOL_MODES:
+        raise ProfileError(f"{path}.mode: expected one of {', '.join(TOOL_MODES)}")
+    ev = raw.get("evidence") or []
+    evidence = (str(ev),) if isinstance(ev, str) else tuple(_str_list(ev, f"{path}.evidence"))
+    return ToolCell(
+        tool,
+        mode,
+        str(raw.get("schedule") or "").strip(),
+        evidence,
+        str(raw.get("note") or "").strip(),
+    )
+
+
 def _key_class(raw: Any, path: str) -> KeyClass:
     d = _check_keys(raw, CLASS_KEYS, path)
     cid = str(d.get("id") or "").strip()
@@ -253,6 +325,23 @@ def _key_class(raw: Any, path: str) -> KeyClass:
         if isinstance(cp, bool) or not isinstance(cp, int) or cp <= 0:
             raise ProfileError(f"{path}.cryptoperiod_days: expected a positive whole number")
         days = cp
+    tooling_raw = d.get("tooling")
+    tooling: dict[str, ToolCell | Answer | None] = {}
+    if tooling_raw is not None:
+        names = {f for f, _, _ in TOOL_FUNCTIONS}
+        _check_keys(tooling_raw, names, f"{path}.tooling")
+        tooling = {f: _tool_cell(tooling_raw.get(f), f"{path}.tooling.{f}") for f in sorted(names)}
+    pc = d.get("proposed_cryptoperiod")
+    pdays: int | None = None
+    psrc = ""
+    if pc is not None:
+        pcd = _check_keys(pc, {"days", "source"}, f"{path}.proposed_cryptoperiod")
+        v = pcd.get("days")
+        if isinstance(v, bool) or not isinstance(v, int) or v <= 0:
+            raise ProfileError(
+                f"{path}.proposed_cryptoperiod.days: expected a positive whole number"
+            )
+        pdays, psrc = v, str(pcd.get("source") or "").strip()
     return KeyClass(
         id=cid,
         name=str(d.get("name") or cid).strip(),
@@ -266,6 +355,10 @@ def _key_class(raw: Any, path: str) -> KeyClass:
         evidence=_str_list(d.get("evidence"), f"{path}.evidence"),
         notes=str(d.get("notes") or "").strip(),
         answers={f: answer(d.get(f), f"{path}.{f}") for f in LIFECYCLE_FIELDS},
+        tooling=tooling,
+        has_tooling=tooling_raw is not None,
+        proposed_days=pdays,
+        proposed_source=psrc,
     )
 
 
@@ -320,6 +413,7 @@ def parse_profile(data: Any) -> Profile:
         classes=classes,
         sections=sections,
         risk_acceptances=_str_list(top.get("risk_acceptances"), "risk_acceptances"),
+        own_ca_subjects=_str_list(top.get("own_ca_subjects"), "own_ca_subjects"),
         control_notes={str(k).lower(): dict(v or {}) for k, v in notes.items()},
         last_reviewed=_date(doc.get("last_reviewed"), "document.last_reviewed"),
         next_review=_date(doc.get("next_review"), "document.next_review"),

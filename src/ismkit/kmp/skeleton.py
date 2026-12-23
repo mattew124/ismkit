@@ -8,10 +8,11 @@ lifecycle fact: every answer is left empty, and so appears as a gap until a pers
 from __future__ import annotations
 
 import json
+import re
 
 from ismkit.cbom import Cbom
 from ismkit.kmp.inventory import Item, build_inventory
-from ismkit.kmp.profile import LIFECYCLE, SCHEMA
+from ismkit.kmp.profile import LIFECYCLE, SCHEMA, TOOL_FUNCTIONS
 
 
 def _q(text: str) -> str:
@@ -31,7 +32,8 @@ def _hint(it: Item) -> tuple[str, str, str]:
         return (f"{base}-keys", "related-crypto-material", f"{base.upper()} key material")
     if proto:
         return (f"{proto}-keys", "holder", f"{proto.upper()} keys (not listed in the CBOM)")
-    return ("unclassified-keys", "holder", "Keys of components with no recognised protocol")
+    slug = re.sub(r"[^a-z0-9]+", "-", it.holder_name.lower()).strip("-") or "component"
+    return (f"{slug}-keys", "holder", f"Keys of {it.holder_name} (no recognised protocol)")
 
 
 def render_skeleton(cbom: Cbom) -> str:
@@ -93,6 +95,7 @@ def render_skeleton(cbom: Cbom) -> str:
         '  plan_reviewed: ""',
         "assurance:",
         '  evaluation_statement: ""  # Common Criteria / other assurance of the crypto products used',
+        "own_ca_subjects: []         # CA certificates you operate, kept in the inventory (globs)",
         "risk_acceptances: []         # paths to risk-acceptance registers (relative to this file)",
         'control_notes: {}            # ism-0507: {evidence: ["doc ref"], note: ""}',
         "key_classes:",
@@ -122,4 +125,11 @@ def render_skeleton(cbom: Cbom) -> str:
         for fld, label, _ in LIFECYCLE:
             out.append(f'    {fld}: ""   # {label}')
         out += ["    evidence: []", '    notes: ""']
+        out.append(
+            "    tooling:   # per function: {tool, mode: automated|scheduled|manual, schedule, evidence}"
+        )
+        for fn, label, _ in TOOL_FUNCTIONS:
+            out.append(
+                f'      {fn}: {{tool: "", mode: "", schedule: "", evidence: []}}   # {label}'
+            )
     return "\n".join(out) + "\n"

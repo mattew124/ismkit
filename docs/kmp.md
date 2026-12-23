@@ -136,15 +136,44 @@ scope: HACE*, or the assessment result.
   any assessment or register, the tool version and timestamp; `--as-of` and `--generated-at`
   fix dates so an assessor can regenerate the same bytes.
 
+## Three kinds of "no answer"
+
+| Written as | Meaning | Where it shows |
+|---|---|---|
+| empty, or `TODO...` | Nobody has answered | **GAP** in the text and the gap register |
+| `{negative: "what is not done", fix: "suggested improvement"}` | An honest negative: "no rotation is performed" | "Not done: ..." in place, and the *Weaknesses and planned improvements* section; not a gap |
+| `{na: "reason"}` | Does not apply, with a reason | "Not applicable: ..." |
+
+The weaknesses section also lists mechanical findings, such as every role being held by one
+person (no separation of duties).
+
+## Tooling matrix
+
+Each key class can carry a `tooling` map: for generation, distribution, storage, rotation,
+backup, recovery, revocation, destruction and accounting, the tool or process that does it,
+its `mode` (`automated`, `scheduled` or `manual`), a `schedule` (required when scheduled) and
+`evidence` (file path or document id). The document shows a class-by-function matrix and a
+detail table per class. A class with no `tooling` key is one gap; a missing function is a gap
+unless the lifecycle answer for it is not-applicable or negative.
+
+## Proposed cryptoperiods
+
+`cryptoperiod_days` is the adopted figure. `proposed_cryptoperiod: {days, source}` records a
+suggestion with its source; it is shown as "Proposed cryptoperiod (not adopted)" and does not
+satisfy the cryptoperiod requirement.
+
+## CA certificates in presented chains
+
+Certificates whose subject issued another certificate in the CBOM (intermediates and roots in
+served chains) are not inventoried as keys the system manages; they are listed once in the
+trust-anchors section. A CA you operate yourself is kept in the inventory by naming it in
+`own_ca_subjects` (globs on the subject).
+
 ## Known limitations
 
-- **CA certificates in served chains.** A CBOM scan of a TLS endpoint lists the intermediate and
-  root certificates the server sends as well as its own leaf. Outside a recognised trust store
-  these are inventoried and compared with the cryptoperiod like any certificate, although the
-  operator does not own those CA keys. Treat them as noise in Section 7 and Annex A, or
-  exclude them with a more specific class `match` rule. Separating "own" from "third-party" CA
-  certificates is not yet automated.
 - **Staleness is not detected.** The tool reports what the CBOM says. A host removed from the
   system but still in the CBOM is still inventoried; compare the CBOM's date with the system.
 - **Release cache.** `--ism-release` and the default cache lookup need a release fetched by
   `ismkit catalog fetch`; a hand-copied cache directory can be used with `--catalog-dir`.
+- **CA detection is heuristic.** "Subject issued another certificate in the CBOM" misses a
+  CA certificate whose issued certificates are absent from the CBOM.

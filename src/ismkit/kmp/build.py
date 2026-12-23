@@ -40,10 +40,12 @@ from ismkit.kmp.inventory import (
 from ismkit.kmp.profile import (
     LIFECYCLE,
     LIFECYCLE_FIELDS,
+    TOOL_FUNCTIONS,
     Answer,
     KeyClass,
     Profile,
     ProfileError,
+    ToolCell,
 )
 from ismkit.model import Classification
 
@@ -162,7 +164,8 @@ class Builder:
         self.baseline: frozenset[str] | None = (
             inp.catalog.baseline(self.classification) if self.classification else None
         )
-        self.inv: Inventory = build_inventory(inp.cbom)
+        self.inv: Inventory = build_inventory(inp.cbom, self.p.own_ca_subjects)
+        self.weak: list[tuple[str, str, str]] = []
         map_items(self.inv.items, self.p.classes)
         self.role_ids = {r.id for r in self.p.roles}
 
@@ -203,6 +206,8 @@ class Builder:
         return value if value else self.gap(category, where, f"{what} not provided")
 
     def ans(self, a: Answer | None, category: str, where: str, what: str) -> str:
+        if a is not None and a.negative:
+            self.weak.append((where, a.text, a.fix))
         return a.display if a else self.gap(category, where, f"{what} not provided")
 
     def ctl(self, cid: str) -> str:
@@ -229,15 +234,18 @@ class Builder:
         self.roles()
         self.classes_overview()
         self.lifecycle()
+        self.tooling()
         self.cryptoperiods()
         self.compromise_recovery()
         self.accounting()
         self.trust()
         self.pqc()
         self.assurance()
+        self.weaknesses_head()
         self.risk()
         self.h(1, "Control traceability", "trace")
         self.traceability()
+        self.weaknesses_fill()
         self.blocks.extend(self.gap_register())
         self.summary.text = (
             f"Completeness at generation: {len(self.gaps)} gap(s), {len(self.unmapped)} unmapped "
@@ -510,6 +518,24 @@ class Builder:
                 ]
             )
         self.table(["Role id", "Title", "Held by", "Responsibilities"], rows, "Roles (PROFILE)")
+        holders = {r.holder for r in self.p.roles if r.holder}
+        if len(self.p.roles) > 1 and len(holders) == 1 and all(r.holder for r in self.p.roles):
+            who = next(iter(holders))
+            self.para(
+                f"Every role is held by one person ({who}). There is no separation of duties: "
+                "no second person generates, approves, custodies or audits keys, so no "
+                "key-management action is independently checked. This is a mechanical finding "
+                "from the roles above and is listed under weaknesses.",
+                "warning",
+            )
+            self.weak.append(
+                (
+                    "Roles",
+                    f"all roles held by one person ({who}); no separation of duties or "
+                    "independent oversight",
+                    "",
+                )
+            )
 
     def classes_overview(self) -> None:
         w = "Key classes"
@@ -607,6 +633,14 @@ class Builder:
                 a = c.answers.get(fld)
                 lrows.append([label, self.ans(a, "lifecycle", f"{w} / {label}", label), basis])
             lrows.append(["Cryptoperiod", self.cp_text_gap(c, w), "NIST SP 800-57 Pt 1/Pt 2; ASD"])
+            if c.proposed_days:
+                lrows.append(
+                    [
+                        "Proposed cryptoperiod (not adopted)",
+                        f"{c.proposed_days} days. Source: {c.proposed_source or 'not stated'}",
+                        "PROFILE (proposal)",
+                    ]
+                )
             if c.evidence:
                 lrows.append(["Evidence cited", "; ".join(c.evidence), "PROFILE"])
             if c.notes:
@@ -808,8 +842,120 @@ class Builder:
             kv=True,
         )
 
+    def tooling(self) -> None:
+        self.h(1, "Key management tooling", "tooling")
+        self.para(
+            "Which tool or process performs each lifecycle function, whether it runs "
+            "automatically, on a schedule or by hand, and where the evidence is (PROFILE). "
+            "A blank cell is a gap; 'Not done' is a stated negative and is listed under "
+            "weaknesses; 'N/A' is not applicable for the reason given."
+        )
+        headers = ["Class"] + [label for _, label, _ in TOOL_FUNCTIONS]
+        rows: list[list[str]] = []
+        for c in self.p.classes:
+            w = f"Key class {c.id} / tooling"
+            if not c.has_tooling:
+                rows.append([c.id] + [""] * len(TOOL_FUNCTIONS))
+                rows[-1][1] = self.gap("tooling", w, "tooling matrix not provided")
+                continue
+            row = [c.id]
+            for fn, label, lifefield in TOOL_FUNCTIONS:
+                cell = c.tooling.get(fn)
+                row.append(self.tool_cell(cell, c, fn, label, lifefield, w))
+            rows.append(row)
+        if rows:
+            self.table(headers, rows, "Tooling matrix")
+        for c in self.p.classes:
+            cells = [(fn, label, c.tooling.get(fn)) for fn, label, _ in TOOL_FUNCTIONS]
+            real = [(fn, label, x) for fn, label, x in cells if isinstance(x, ToolCell)]
+            if not real:
+                continue
+            self.h(2, f"Tooling detail: {c.name} ({c.id})", f"tool-{c.id}")
+            self.table(
+                ["Function", "Tool or process", "Mode", "Schedule", "Evidence"],
+                [
+                    [
+                        label,
+                        x.tool + (f" ({x.note})" if x.note else ""),
+                        x.mode,
+                        x.schedule
+                        or (
+                            self.gap(
+                                "tooling", f"Key class {c.id} / {label}", "schedule not stated"
+                            )
+                            if x.mode == "scheduled"
+                            else "-"
+                        ),
+                        "; ".join(x.evidence) or "-",
+                    ]
+                    for _, label, x in real
+                ],
+            )
+
+    def tool_cell(
+        self,
+        cell: ToolCell | Answer | None,
+        c: KeyClass,
+        fn: str,
+        label: str,
+        lifefield: str,
+        where: str,
+    ) -> str:
+        if isinstance(cell, ToolCell):
+            if cell.mode == "scheduled" and not cell.schedule:
+                self.gap("tooling", f"{where} / {label}", "scheduled but no schedule stated")
+            return f"{cell.tool} [{cell.mode}{': ' + cell.schedule if cell.schedule else ''}]"
+        if isinstance(cell, Answer):
+            if cell.negative:
+                self.weak.append((f"Key class {c.id} / {label}", cell.text, cell.fix))
+                return f"Not done: {cell.text}"
+            return f"N/A: {cell.text}"
+        life = c.answers.get(lifefield)
+        if life is not None and (life.na or life.negative):
+            return "see lifecycle table"
+        return self.gap("tooling", f"{where} / {label}", "tool or process not stated")
+
+    def weaknesses_head(self) -> None:
+        self.h(1, "Weaknesses and planned improvements", "weak")
+        self.para(
+            "Honest negatives: things the profile states are not done, or mechanical findings "
+            "such as the lack of separation of duties. These are answers, not gaps: nobody "
+            "failed to answer. Each is a candidate for a risk acceptance or a fix; the owner "
+            "decides which.",
+        )
+        self.weak_table = Table(["Where", "Weakness", "Suggested or planned improvement"], [])
+        self.weak_para = Para("")
+        self.blocks.append(self.weak_para)
+        self.blocks.append(self.weak_table)
+
+    def weaknesses_fill(self) -> None:
+        seen: set[tuple[str, str]] = set()
+        for where, text, fix in self.weak:
+            if (where, text) in seen:
+                continue
+            seen.add((where, text))
+            self.weak_table.rows.append([where, text, fix or "None stated"])
+        if not self.weak_table.rows:
+            self.weak_para.text = "No stated negatives. This does not mean the system has none."
+            self.blocks.remove(self.weak_table)
+
     def trust(self) -> None:
         self.h(1, "Trust anchors", "trust")
+        if self.inv.ca_certs:
+            self.para(
+                f"{len(self.inv.ca_certs)} distinct CA certificate(s) appear in the certificate "
+                "chains the CBOM records. Their keys belong to the issuing CAs, so they are not "
+                "inventoried as keys this system manages (a CA the operator owns can be kept in "
+                "the inventory with `own_ca_subjects`). Provenance: CBOM."
+            )
+            self.table(
+                ["CA certificate (subject)", "Issuer", "Valid"],
+                [
+                    [c.subject, c.issuer, f"{_d(c.not_before)} to {_d(c.not_after)}"]
+                    for c in self.inv.ca_certs
+                ],
+                "CA certificates in presented chains",
+            )
         if not self.inv.trust_stores:
             self.para("No CA trust stores were identified in the CBOM.")
             return
@@ -954,11 +1100,19 @@ class Builder:
         sec = self.p.sections
         complete = self.lifecycle_complete()
         nclass = len(self.p.classes)
+        nneg = sum(
+            1 for c in self.p.classes for x in c.answers.values() if x is not None and x.negative
+        )
 
         def have(x: Answer | None) -> bool:
             return x is not None
 
-        def doc_status(ok: bool, text: str) -> str:
+        def neg(x: Answer | None) -> bool:
+            return x is not None and x.negative
+
+        def doc_status(ok: bool, text: str, negative: bool = False) -> str:
+            if ok and negative:
+                return f"Addressed as a stated negative (see weaknesses): {text}"
             return f"Addressed: {text}" if ok else gap(f"{text} (see the gap register)")
 
         specs: list[tuple[str, str, str]] = [
@@ -968,32 +1122,51 @@ class Builder:
                 doc_status(
                     nclass > 0 and complete == nclass and not self.unmapped,
                     f"{complete} of {nclass} key class(es) have every lifecycle topic answered; "
-                    f"{len(self.unmapped)} CBOM item(s) unmapped",
+                    f"{len(self.unmapped)} CBOM item(s) unmapped"
+                    + (f"; {nneg} stated negative(s), see weaknesses" if nneg else ""),
                 ),
             ),
             (
                 "ism-0142",
                 "compromise",
-                doc_status(have(sec["compromise"]["reporting"]), "reporting route"),
+                doc_status(
+                    have(sec["compromise"]["reporting"]),
+                    "reporting route",
+                    neg(sec["compromise"]["reporting"]),
+                ),
             ),
             (
                 "ism-1091",
                 "compromise",
-                doc_status(have(sec["compromise"]["rekey"]), "rekeying procedure"),
+                doc_status(
+                    have(sec["compromise"]["rekey"]),
+                    "rekeying procedure",
+                    neg(sec["compromise"]["rekey"]),
+                ),
             ),
             (
                 "ism-0455",
                 "compromise",
-                doc_status(have(sec["recovery"]["data_recovery"]), "data recovery means"),
+                doc_status(
+                    have(sec["recovery"]["data_recovery"]),
+                    "data recovery means",
+                    neg(sec["recovery"]["data_recovery"]),
+                ),
             ),
             (
                 "ism-0501",
                 "compromise",
                 doc_status(
-                    have(sec["transport"]["keyed_equipment"]), "transport of keyed equipment"
+                    have(sec["transport"]["keyed_equipment"]),
+                    "transport of keyed equipment",
+                    neg(sec["transport"]["keyed_equipment"]),
                 ),
             ),
-            ("ism-2073", "pqc", doc_status(have(sec["pqc"]["plan"]), "transition plan")),
+            (
+                "ism-2073",
+                "pqc",
+                doc_status(have(sec["pqc"]["plan"]), "transition plan", neg(sec["pqc"]["plan"])),
+            ),
             (
                 "ism-1917",
                 "pqc",
@@ -1013,12 +1186,20 @@ class Builder:
             (
                 "ism-0457",
                 "assurance",
-                doc_status(have(sec["assurance"]["evaluation_statement"]), "evaluation statement"),
+                doc_status(
+                    have(sec["assurance"]["evaluation_statement"]),
+                    "evaluation statement",
+                    neg(sec["assurance"]["evaluation_statement"]),
+                ),
             ),
             (
                 "ism-0465",
                 "assurance",
-                doc_status(have(sec["assurance"]["evaluation_statement"]), "evaluation statement"),
+                doc_status(
+                    have(sec["assurance"]["evaluation_statement"]),
+                    "evaluation statement",
+                    neg(sec["assurance"]["evaluation_statement"]),
+                ),
             ),
             ("ism-0460", "assurance", "Out of scope: HACE"),
             ("ism-0467", "assurance", "Out of scope: HACE"),

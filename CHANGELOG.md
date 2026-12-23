@@ -6,6 +6,9 @@
   (Markdown, HTML, DOCX via the optional `docx` extra), with gap register, cryptoperiod vs
   certificate validity, control traceability, provenance, and rejection of private key
   material. See `docs/kmp.md`.
+- `kmp`: per-class tooling matrix, honest negatives (`{negative:, fix:}`) with a weaknesses
+  section, proposed cryptoperiods, third-party CA chain certificates kept out of the inventory
+  (`own_ca_subjects`), `init` splits unrelated holders into their own classes.
 - Risk-acceptance register: `cbom assess --accept FILE` turns matching findings into
   `risk-accepted` until each entry's mandatory `expires_on`; expired and unused entries warn.
   Reported in every format (OSCAL `risk`, SARIF `suppressions`, new summary count).

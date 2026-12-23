@@ -47,6 +47,8 @@ def complete_data() -> dict[str, Any]:
     d["accounting"]["review"] = "Quarterly."
     d["pqc"] = {"plan": "See PQC roadmap v1.", "owner": "ciso", "plan_reviewed": "2026-11-01"}
     for c in d["key_classes"]:
+        if c["id"] == "ssh-host":
+            c["tooling"]["destruction"] = {"tool": "Rebuild script", "mode": "manual"}
         for f in ("registration", "recovery", "destruction", "backup"):
             if not c.get(f):
                 c[f] = "Documented."
@@ -375,11 +377,11 @@ def test_complete_profile_has_no_gaps():
 
 def test_example_gaps_are_visible_and_numbered():
     doc = build_document(make_inputs(example_data()))
-    assert len(doc.gaps) == 12
-    assert [g.id for g in doc.gaps] == [f"G-{n:03d}" for n in range(1, 13)]
+    assert len(doc.gaps) == 13
+    assert [g.id for g in doc.gaps] == [f"G-{n:03d}" for n in range(1, 14)]
     text = doc_text(doc)
     assert "**GAP**: Registration not provided" in text
-    assert "Completeness at generation: 12 gap(s)" in text
+    assert "Completeness at generation: 13 gap(s)" in text
 
 
 def test_nothing_is_invented_for_an_empty_skeleton(tmp_path):
@@ -594,7 +596,7 @@ def test_docx_round_trip(tmp_path):
     render.render_docx(doc, out)
     back = docx.Document(str(out))
     headings = [p.text for p in back.paragraphs if p.style.name.startswith("Heading")]
-    assert any(h.startswith("14. Control traceability") for h in headings)
+    assert any(h.startswith("16. Control traceability") for h in headings)
     assert len(back.tables) >= 20
     assert "OFFICIAL: Sensitive" in back.sections[0].header.paragraphs[0].text
     cells = [c.text for t in back.tables for r in t.rows for c in r.cells]
@@ -622,7 +624,7 @@ def test_docx_without_dependency_gives_a_clear_error(tmp_path, monkeypatch):
 def test_headings_are_numbered_in_order():
     doc = build_document(make_inputs(complete_data()))
     tops = [b.text for b in doc.blocks if isinstance(b, Heading) and b.level == 1]
-    assert tops[0].startswith("1. ") and tops[14].startswith("15. Gap register")
+    assert tops[0].startswith("1. ") and tops[16].startswith("17. Gap register")
     assert tops[-3:] == [
         "Annex A. Key inventory (from the CBOM)",
         "Annex B. Provenance and reproduction",
@@ -675,7 +677,7 @@ def test_skeleton_round_trips_to_a_build(tmp_path):
 def test_cli_check_exit_codes(capsys, tmp_path):
     assert run("kmp", "check", *BASE) == 1
     cap = capsys.readouterr()
-    assert "G-001" in cap.out and "12 gap(s)" in cap.err
+    assert "G-001" in cap.out and "13 gap(s)" in cap.err
     p = tmp_path / "full.yaml"
     p.write_text(yaml.safe_dump(complete_data()))
     args = ["kmp", "check", "--cbom", str(EXAMPLE_CBOM), "--profile", str(p), *CAT, *FIXED]
@@ -866,3 +868,121 @@ def test_skeleton_class_ids_are_unique(monkeypatch):
     text = render_skeleton(load_cbom(EXAMPLE_CBOM))
     ids = [c["id"] for c in yaml.safe_load(text)["key_classes"]]
     assert len(ids) == len(set(ids)) and len(ids) > 1
+
+
+# -- tooling, negatives, proposals, CA chains -------------------------------------------------
+def test_negative_answer_is_not_a_gap_and_is_listed_as_a_weakness():
+    data = complete_data()
+    data["key_classes"][0]["backup"] = {"negative": "no backup exists", "fix": "Add one."}
+    doc = build_document(make_inputs(data))
+    assert doc.gaps == []
+    text = doc_text(doc)
+    assert "Not done: no backup exists" in text
+    assert "Weaknesses and planned improvements" in text and "Add one." in text
+    assert "stated negative" in text
+
+
+def test_tooling_cell_rules():
+    data = complete_data()
+    data["key_classes"][0]["tooling"]["rotation"] = {"tool": "cron job", "mode": "scheduled"}
+    data["key_classes"][0]["tooling"]["backup"] = {"negative": "not backed up"}
+    data["key_classes"][1]["tooling"]["revocation"] = None
+    doc = build_document(make_inputs(data))
+    texts = [g.text for g in doc.gaps]
+    assert any("scheduled but no schedule" in t for t in texts)
+    assert any("tool or process not stated" in t for t in texts)
+    assert "Not done: not backed up" in doc_text(doc)
+
+
+def test_class_without_tooling_matrix_is_one_visible_gap():
+    data = complete_data()
+    del data["key_classes"][0]["tooling"]
+    doc = build_document(make_inputs(data))
+    assert [g.category for g in doc.gaps] == ["tooling"]
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        {"tool": "x", "mode": "sometimes"},
+        {"tool": "x", "mode": "manual", "extra": 1},
+        "free text",
+        {"negative": "x", "unknown": "y"},
+    ],
+)
+def test_bad_tooling_cells_are_rejected(cell):
+    data = complete_data()
+    data["key_classes"][0]["tooling"]["rotation"] = cell
+    with pytest.raises(ProfileError):
+        parse_profile(data)
+
+
+def test_unknown_tooling_function_and_bad_proposal_rejected():
+    data = complete_data()
+    data["key_classes"][0]["tooling"]["teleport"] = {"tool": "x", "mode": "manual"}
+    with pytest.raises(ProfileError):
+        parse_profile(data)
+    data = complete_data()
+    data["key_classes"][0]["proposed_cryptoperiod"] = {"days": -1}
+    with pytest.raises(ProfileError):
+        parse_profile(data)
+
+
+def test_proposed_cryptoperiod_is_marked_not_adopted():
+    data = complete_data()
+    data["key_classes"][0]["proposed_cryptoperiod"] = {"days": 90, "source": "NIST SP 800-57"}
+    text = doc_text(build_document(make_inputs(data)))
+    assert "Proposed cryptoperiod (not adopted)" in text and "90 days" in text
+
+
+def test_single_person_holding_every_role_is_reported():
+    data = complete_data()
+    for r in data["roles"]:
+        r["holder"] = "Sam Sample"
+    text = doc_text(build_document(make_inputs(data)))
+    assert "no separation of duties" in text
+
+
+def _chain_cbom():
+    def cert(ref, subj, issuer):
+        return {
+            "type": "cryptographic-asset",
+            "name": subj,
+            "bom-ref": ref,
+            "cryptoProperties": {
+                "assetType": "certificate",
+                "certificateProperties": {
+                    "subjectName": subj,
+                    "issuerName": issuer,
+                    "notValidBefore": "2026-01-01T00:00:00Z",
+                    "notValidAfter": "2027-01-01T00:00:00Z",
+                },
+            },
+        }
+
+    comp = {
+        "type": "application",
+        "name": "web",
+        "bom-ref": "tls:web",
+        "components": [
+            cert("c1", "CN=leaf", "CN=Public CA"),
+            cert("c2", "CN=Public CA", "CN=Public Root"),
+            cert("c3", "CN=Public Root", "CN=Public Root"),
+            cert("c4", "CN=self-signed device", "CN=self-signed device"),
+        ],
+    }
+    return parse_cbom(fx.bom([comp]))
+
+
+def test_third_party_ca_certificates_leave_the_inventory():
+    inv = build_inventory(_chain_cbom())
+    assert sorted(i.subject for i in inv.items) == ["CN=leaf", "CN=self-signed device"]
+    assert sorted(c.subject for c in inv.ca_certs) == ["CN=Public CA", "CN=Public Root"]
+    own = build_inventory(_chain_cbom(), ["CN=Public CA"])
+    assert "CN=Public CA" in [i.subject for i in own.items]
+
+
+def test_skeleton_splits_unrelated_holders():
+    text = render_skeleton(load_cbom(EXAMPLE_CBOM))
+    ids = [c["id"] for c in yaml.safe_load(text)["key_classes"]]
+    assert "unclassified-keys" not in ids
