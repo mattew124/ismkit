@@ -99,7 +99,14 @@ def render_skeleton(cbom: Cbom) -> str:
     ]
     if not groups:
         out.append("  []  # the CBOM lists no key-bearing assets; add classes by hand")
+    used: set[str] = set()
     for (cid, atype, name), its in sorted(groups.items()):
+        if cid in used:  # same hint for another asset type or name: keep class ids unique
+            cid = f"{cid}-{atype}"
+            n = 2
+            while cid in used:
+                cid, n = f"{cid.rsplit('-', 1)[0]}-{n}" if n > 2 else f"{cid}-{n}", n + 1
+        used.add(cid)
         holders = sorted({it.holder for it in its})
         out += [
             f"  - id: {cid}",

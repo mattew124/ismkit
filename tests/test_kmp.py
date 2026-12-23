@@ -850,3 +850,19 @@ def test_source_date_epoch_sets_the_timestamp(monkeypatch, tmp_path):
         str(out),
     )
     assert "2025-12-21T00:00:00Z" in out.read_text()
+
+
+def test_skeleton_class_ids_are_unique(monkeypatch):
+    """Holder items and key material with the same protocol hint must not share an id."""
+    from ismkit.kmp import skeleton
+
+    real = skeleton._hint
+
+    def hint(it):
+        _, atype, name = real(it)
+        return ("ssh-keys", atype, name)
+
+    monkeypatch.setattr(skeleton, "_hint", hint)
+    text = render_skeleton(load_cbom(EXAMPLE_CBOM))
+    ids = [c["id"] for c in yaml.safe_load(text)["key_classes"]]
+    assert len(ids) == len(set(ids)) and len(ids) > 1
