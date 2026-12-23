@@ -126,6 +126,11 @@ def _protocol_kind(declared: str, name: str) -> str:
     return "unknown"
 
 
+def protocol_kind(declared: str, name: str) -> str:
+    """Normalised protocol kind (``tls``, ``ssh``, ``snmp`` ...) for a CBOM protocol asset."""
+    return _protocol_kind(declared, name)
+
+
 def _tls_version(text: str) -> str:
     t = text.lower().replace("tlsv", "tls ").replace("v", " ")
     m = re.search(r"(\d+(?:\.\d+)?)", t)

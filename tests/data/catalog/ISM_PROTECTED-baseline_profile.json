@@ -77,6 +77,8 @@
     "include-controls": [
      {
       "with-ids": [
+       "ism-2082",
+       "ism-2083",
        "ism-1321",
        "ism-1311",
        "ism-1312",

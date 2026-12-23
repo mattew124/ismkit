@@ -29,6 +29,8 @@ class Asset:
     line: int | None = None  # 1-based line of the bom-ref in the source file, if known
     occurrences: list[str] = field(default_factory=list)  # evidence.occurrences[].location
     related: list[str] = field(default_factory=list)  # bom-refs of the assets this one points at
+    holder_ref: str = ""  # bom-ref of the component that contains this asset ("" if top level)
+    holder_props: dict[str, str] = field(default_factory=dict)  # that component's properties
 
 
 @dataclass
@@ -79,18 +81,18 @@ def _related(crypto: dict[str, Any]) -> list[str]:
 
 
 def _walk(
-    comps: list[dict[str, Any]], pointer: str, owner: str
-) -> list[tuple[dict[str, Any], str, str]]:
-    found: list[tuple[dict[str, Any], str, str]] = []
+    comps: list[dict[str, Any]], pointer: str, owner: str, holder: dict[str, Any] | None = None
+) -> list[tuple[dict[str, Any], str, str, dict[str, Any] | None]]:
+    found: list[tuple[dict[str, Any], str, str, dict[str, Any] | None]] = []
     for i, comp in enumerate(comps):
         if not isinstance(comp, dict):
             continue
         here = f"{pointer}/{i}"
-        found.append((comp, here, owner))
+        found.append((comp, here, owner, holder))
         nested = comp.get("components")
         if isinstance(nested, list):
             name = str(comp.get("name", owner))
-            found.extend(_walk(nested, f"{here}/components", name))
+            found.extend(_walk(nested, f"{here}/components", name, comp))
     return found
 
 
@@ -113,7 +115,7 @@ def parse_cbom(
     assets: list[Asset] = []
     by_ref: dict[str, Asset] = {}
     other = 0
-    for comp, pointer, owner in _walk(comps, "/components", subject):
+    for comp, pointer, owner, holder in _walk(comps, "/components", subject):
         crypto = comp.get("cryptoProperties")
         if not isinstance(crypto, dict):
             other += 1
@@ -142,6 +144,8 @@ def parse_cbom(
             line=line,
             occurrences=_occurrences(comp),
             related=_related(crypto),
+            holder_ref=str(holder.get("bom-ref") or holder.get("name") or "") if holder else "",
+            holder_props=_props(holder) if holder else {},
         )
         assets.append(asset)
         by_ref[ref] = asset
