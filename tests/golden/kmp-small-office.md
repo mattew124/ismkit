@@ -296,16 +296,27 @@ For each class: what the CBOM shows is in use (CBOM), then the lifecycle stateme
 
 Which tool or process performs each lifecycle function, whether it runs automatically, on a schedule or by hand, and where the evidence is (PROFILE). A blank cell is a gap; 'Not done' is a stated negative and is listed under weaknesses; 'N/A' is not applicable for the reason given.
 
-*Tooling matrix*
+*Tooling matrix (1 of 2)*
 
-| Class | Generation | Distribution | Storage | Rotation | Backup | Recovery | Revocation | Destruction | Accounting |
-|---|---|---|---|---|---|---|---|---|---|
-| tls-server | ACME client on the proxy [automated] | ACME client writes to the proxy [automated] | Proxy certificate store, root-only directory [automated] | ACME client renewal job [scheduled: daily, renews at 60 days] | Server backup job (encrypted) [scheduled: nightly] | Re-issue by ACME; no key is restored [manual] | ACME client revoke command [manual] | Decommission checklist [manual] | Certificate transparency monitor [scheduled: hourly] |
-| ssh-host | Provisioning script ssh-keygen [automated] | Fingerprint published in the key register [manual] | Host filesystem, root-only [automated] | Rebuild or compromise only [manual] | Server backup job (encrypted) [scheduled: nightly] | Regenerate and republish fingerprint [manual] | Remove from known_hosts distribution [manual] | **GAP**: tool or process not stated | Key register [manual] |
-| snmpv3 | Password manager generator [manual] | Configuration management push [automated] | Password manager and device configuration [manual] | Configuration management push [scheduled: annually] | Password manager export, encrypted [scheduled: monthly] | N/A: credentials are reset on the device | Remove user on each switch [manual] | Remove from password manager [manual] | Key register [manual] |
-| vpn | VPN gateway key generation [manual] | Out-of-band to each peer [manual] | Gateway and peer devices [manual] | Replace peer keys [scheduled: six-monthly] | Gateway configuration backup [scheduled: weekly] | Re-generate and redistribute [manual] | Remove peer from gateway [manual] | Factory reset of retired devices [manual] | Key register [manual] |
-| wifi | Password manager generator [manual] | Shown to staff on the intranet [manual] | Controller and password manager [manual] | Change on the controller [scheduled: annually] | Controller backup [scheduled: weekly] | Reset on the controller [manual] | Change the passphrase [manual] | Remove from password manager [manual] | Key register [manual] |
-| app-data | HSM key ceremony [manual] | N/A: the key never leaves the HSM | HSM [automated] | Not done: no scheduled rotation is performed; the key is replaced only on compromise | HSM backup to a second device [scheduled: quarterly] | Restore HSM backup under dual control [manual] | Disable key in the HSM [manual] | HSM key deletion [manual] | HSM audit log [automated] |
+| Class | Generation | Distribution | Storage | Rotation |
+|---|---|---|---|---|
+| tls-server | ACME client on the proxy [automated] | ACME client writes to the proxy [automated] | Proxy certificate store, root-only directory [automated] | ACME client renewal job [scheduled: daily, renews at 60 days] |
+| ssh-host | Provisioning script ssh-keygen [automated] | Fingerprint published in the key register [manual] | Host filesystem, root-only [automated] | Rebuild or compromise only [manual] |
+| snmpv3 | Password manager generator [manual] | Configuration management push [automated] | Password manager and device configuration [manual] | Configuration management push [scheduled: annually] |
+| vpn | VPN gateway key generation [manual] | Out-of-band to each peer [manual] | Gateway and peer devices [manual] | Replace peer keys [scheduled: six-monthly] |
+| wifi | Password manager generator [manual] | Shown to staff on the intranet [manual] | Controller and password manager [manual] | Change on the controller [scheduled: annually] |
+| app-data | HSM key ceremony [manual] | N/A: the key never leaves the HSM | HSM [automated] | Not done: no scheduled rotation is performed; the key is replaced only on compromise |
+
+*Tooling matrix (2 of 2)*
+
+| Class | Backup | Recovery | Revocation | Destruction | Accounting |
+|---|---|---|---|---|---|
+| tls-server | Server backup job (encrypted) [scheduled: nightly] | Re-issue by ACME; no key is restored [manual] | ACME client revoke command [manual] | Decommission checklist [manual] | Certificate transparency monitor [scheduled: hourly] |
+| ssh-host | Server backup job (encrypted) [scheduled: nightly] | Regenerate and republish fingerprint [manual] | Remove from known_hosts distribution [manual] | **GAP**: tool or process not stated | Key register [manual] |
+| snmpv3 | Password manager export, encrypted [scheduled: monthly] | N/A: credentials are reset on the device | Remove user on each switch [manual] | Remove from password manager [manual] | Key register [manual] |
+| vpn | Gateway configuration backup [scheduled: weekly] | Re-generate and redistribute [manual] | Remove peer from gateway [manual] | Factory reset of retired devices [manual] | Key register [manual] |
+| wifi | Controller backup [scheduled: weekly] | Reset on the controller [manual] | Change the passphrase [manual] | Remove from password manager [manual] | Key register [manual] |
+| app-data | HSM backup to a second device [scheduled: quarterly] | Restore HSM backup under dual control [manual] | Disable key in the HSM [manual] | HSM key deletion [manual] | HSM audit log [automated] |
 
 ### 7.1 Tooling detail: TLS server certificates (tls-server)
 

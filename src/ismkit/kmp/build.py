@@ -850,21 +850,30 @@ class Builder:
             "A blank cell is a gap; 'Not done' is a stated negative and is listed under "
             "weaknesses; 'N/A' is not applicable for the reason given."
         )
-        headers = ["Class"] + [label for _, label, _ in TOOL_FUNCTIONS]
-        rows: list[list[str]] = []
+        # Two narrower tables: ten columns do not fit a printed page.
+        halves = (TOOL_FUNCTIONS[:4], TOOL_FUNCTIONS[4:])
+        rows_by_half: list[list[list[str]]] = [[], []]
         for c in self.p.classes:
             w = f"Key class {c.id} / tooling"
             if not c.has_tooling:
-                rows.append([c.id] + [""] * len(TOOL_FUNCTIONS))
-                rows[-1][1] = self.gap("tooling", w, "tooling matrix not provided")
+                for k, half in enumerate(halves):
+                    row = [c.id] + [""] * len(half)
+                    if k == 0:
+                        row[1] = self.gap("tooling", w, "tooling matrix not provided")
+                    rows_by_half[k].append(row)
                 continue
-            row = [c.id]
-            for fn, label, lifefield in TOOL_FUNCTIONS:
-                cell = c.tooling.get(fn)
-                row.append(self.tool_cell(cell, c, fn, label, lifefield, w))
-            rows.append(row)
-        if rows:
-            self.table(headers, rows, "Tooling matrix")
+            for k, half in enumerate(halves):
+                row = [c.id]
+                for fn, label, lifefield in half:
+                    row.append(self.tool_cell(c.tooling.get(fn), c, fn, label, lifefield, w))
+                rows_by_half[k].append(row)
+        if self.p.classes:
+            for k, half in enumerate(halves):
+                self.table(
+                    ["Class"] + [label for _, label, _ in half],
+                    rows_by_half[k],
+                    f"Tooling matrix ({k + 1} of 2)",
+                )
         for c in self.p.classes:
             cells = [(fn, label, c.tooling.get(fn)) for fn, label, _ in TOOL_FUNCTIONS]
             real = [(fn, label, x) for fn, label, x in cells if isinstance(x, ToolCell)]
@@ -879,13 +888,7 @@ class Builder:
                         x.tool + (f" ({x.note})" if x.note else ""),
                         x.mode,
                         x.schedule
-                        or (
-                            self.gap(
-                                "tooling", f"Key class {c.id} / {label}", "schedule not stated"
-                            )
-                            if x.mode == "scheduled"
-                            else "-"
-                        ),
+                        or (gap("schedule not stated") if x.mode == "scheduled" else "-"),
                         "; ".join(x.evidence) or "-",
                     ]
                     for _, label, x in real
