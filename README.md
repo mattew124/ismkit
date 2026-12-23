@@ -78,6 +78,14 @@ store, such as a service's own leaf certificate, is still assessed on its own.
 `cbom assess` exits 0 normally, 1 when anything is not satisfied (or manual-review with
 `--fail-on manual-review`) and 2 on errors.
 
+### Key management plan
+
+`ismkit kmp` turns a CBOM plus a human-written YAML profile into an ISM-aligned key management
+plan (Markdown, print-ready HTML, DOCX with `pip install 'ismkit[docx]'`). The CBOM says what
+cryptography exists; the profile says who owns each key and how it is managed; anything missing
+is a visible gap. `kmp init` writes a skeleton, `kmp check` exits 1 on gaps. See `docs/kmp.md`
+and `examples/small-office.kmp.yaml`.
+
 ## Example
 
 `examples/` holds a synthetic small-office CBOM and its reports. At SECRET it gives 14 not

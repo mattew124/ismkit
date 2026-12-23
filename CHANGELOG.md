@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- `ismkit kmp init|build|check`: key management plan from a CBOM and a YAML profile
+  (Markdown, HTML, DOCX via the optional `docx` extra), with gap register, cryptoperiod vs
+  certificate validity, control traceability, provenance, and rejection of private key
+  material. See `docs/kmp.md`.
 - Risk-acceptance register: `cbom assess --accept FILE` turns matching findings into
   `risk-accepted` until each entry's mandatory `expires_on`; expired and unused entries warn.
   Reported in every format (OSCAL `risk`, SARIF `suppressions`, new summary count).

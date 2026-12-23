@@ -118,3 +118,10 @@ Others are partly checked and fall back to manual review when the CBOM lacks the
 `modules.py` lists modules with status. A future module (SBOM vulnerabilities, configuration
 hardening, Essential Eight, SSP generation) provides facts plus a rule pack and reuses the catalog,
 `Assessment` model and report writers. See `ROADMAP.md`.
+
+## Key management plan
+
+`ismkit.kmp` is a separate pipeline from the assessment: profile (human statements) and CBOM
+(mechanical facts) are combined into a neutral document model (`kmp.doc`), which three
+renderers write out. Every statement carries an origin (CBOM, PROFILE or GAP); gaps are never
+filled. See `docs/kmp.md`.
