@@ -135,3 +135,16 @@ scope: HACE*, or the assessment result.
 - **Reproducibility.** The provenance annex gives hashes of the CBOM, profile, catalogue and
   any assessment or register, the tool version and timestamp; `--as-of` and `--generated-at`
   fix dates so an assessor can regenerate the same bytes.
+
+## Known limitations
+
+- **CA certificates in served chains.** A CBOM scan of a TLS endpoint lists the intermediate and
+  root certificates the server sends as well as its own leaf. Outside a recognised trust store
+  these are inventoried and compared with the cryptoperiod like any certificate, although the
+  operator does not own those CA keys. Treat them as noise in Section 7 and Annex A, or
+  exclude them with a more specific class `match` rule. Separating "own" from "third-party" CA
+  certificates is not yet automated.
+- **Staleness is not detected.** The tool reports what the CBOM says. A host removed from the
+  system but still in the CBOM is still inventoried; compare the CBOM's date with the system.
+- **Release cache.** `--ism-release` and the default cache lookup need a release fetched by
+  `ismkit catalog fetch`; a hand-copied cache directory can be used with `--catalog-dir`.
