@@ -487,7 +487,6 @@ Honest negatives: things the profile states are not done, or mechanical findings
 | Where | Weakness | Suggested or planned improvement |
 |---|---|---|
 | Key class app-data / Rollover (routine and unplanned) | No scheduled rotation is performed; the key is replaced only after a compromise. | Re-encrypt data under a new key every two years. |
-| Key class app-data / Rotation | no scheduled rotation is performed; the key is replaced only on compromise | Schedule re-encryption under a new key every two years. |
 
 ## 15. Risk acceptances
 
