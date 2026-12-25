@@ -2,7 +2,7 @@
 
 ismkit assesses an organisation's declared cryptography against the Australian Information
 Security Manual (ISM). The first module, `cbom-crypto`, checks a CycloneDX CBOM against the
-ISM cryptography controls for a chosen classification. Python 3.11+, typed (mypy strict),
+ISM cryptography controls for a chosen classification. Python 3.13+, typed (mypy strict),
 runtime dependency PyYAML only.
 
 ## Layers

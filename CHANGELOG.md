@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Python 3.13 or newer; tested on 3.13 and 3.15.
 - `ismkit kmp init|build|check`: key management plan from a CBOM and a YAML profile
   (Markdown, and self-contained HTML that prints to PDF), with gap register, cryptoperiod vs
   certificate validity, control traceability, provenance, and rejection of private key
