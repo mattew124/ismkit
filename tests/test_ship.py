@@ -11,17 +11,20 @@ SHIP = Path(__file__).resolve().parent.parent / "scripts/ship.sh"
 GREEN = [{"name": "test", "status": "COMPLETED", "conclusion": "SUCCESS"}]
 
 
-def ship(tmp_path, *args, **over):
+def ship(tmp_path, *args, children="", **over):
     pr = {"state": "OPEN", "isDraft": False, "baseRefName": "main", "headRefOid": "abc123"}
+    pr |= {"headRefName": "topic"}
     pr |= {"statusCheckRollup": GREEN} | over
     (tmp_path / "pr.json").write_text(json.dumps(pr))
     gh = tmp_path / "gh"
     gh.write_text(
         '#!/bin/bash\necho "$*" >> "$LOG"\n[ "$2" != view ] || cat "$(dirname "$LOG")/pr.json"\n'
+        '[ "$2" != list ] || echo "$CHILDREN"\n'
     )
     gh.chmod(0o755)
     log = tmp_path / "log"
     env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "LOG": str(log)}
+    env["CHILDREN"] = children
     r = subprocess.run([SHIP, *(args or ("7",))], env=env, capture_output=True, text=True)
     calls = log.read_text().splitlines() if log.exists() else []
     return r, [c for c in calls if c.startswith("pr merge")]
@@ -49,6 +52,14 @@ def test_a_green_pull_request_is_squash_merged_at_the_checked_commit(tmp_path):
 def test_anything_else_is_refused(tmp_path, over):
     r, merges = ship(tmp_path, **over)
     assert r.returncode == 1 and not merges
+
+
+def test_a_stacked_pull_request_is_pointed_at_main_before_its_base_branch_goes(tmp_path):
+    r, _ = ship(tmp_path, children="8")
+    assert r.returncode == 0 and "#8 was stacked" in r.stdout
+    calls = (tmp_path / "log").read_text().splitlines()
+    merge = next(i for i, c in enumerate(calls) if c.startswith("pr merge"))
+    assert calls.index("pr edit 8 --base main") < merge
 
 
 def test_bad_arguments_never_reach_github(tmp_path):
