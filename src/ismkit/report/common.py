@@ -12,7 +12,13 @@ DISCLAIMER = (
     "Systems handling SECRET and above need ASD-evaluated HACE and a real IRAP assessment."
 )
 
-ORDER = [Status.NOT_SATISFIED, Status.MANUAL_REVIEW, Status.SATISFIED, Status.NOT_APPLICABLE]
+ORDER = [
+    Status.NOT_SATISFIED,
+    Status.MANUAL_REVIEW,
+    Status.RISK_ACCEPTED,
+    Status.SATISFIED,
+    Status.NOT_APPLICABLE,
+]
 
 
 def by_status(a: Assessment) -> dict[Status, list[ControlResult]]:
@@ -37,8 +43,32 @@ def evidence_dict(e: Evidence) -> dict[str, Any]:
     }
 
 
-def finding_dict(f: Finding) -> dict[str, Any]:
+def acceptance_dict(f: Finding) -> dict[str, Any] | None:
+    a = f.acceptance
+    if a is None:
+        return None
     return {
+        "justification": a.justification,
+        "owner": a.owner,
+        "accepted_on": a.accepted_on,
+        "expires_on": a.expires_on,
+        "original_status": a.original_status.value,
+    }
+
+
+def acceptance_note(f: Finding) -> str:
+    """One-line human text for an accepted finding ('' for any other)."""
+    a = f.acceptance
+    if a is None:
+        return ""
+    return (
+        f"Risk accepted by {a.owner} until {a.expires_on} "
+        f"(was {a.original_status.value}): {a.justification}"
+    )
+
+
+def finding_dict(f: Finding) -> dict[str, Any]:
+    out: dict[str, Any] = {
         "rule": f.rule_id,
         "status": f.status.value,
         "message": f.message,
@@ -46,6 +76,10 @@ def finding_dict(f: Finding) -> dict[str, Any]:
         "sunset": f.sunset,
         "evidence": evidence_dict(f.evidence),
     }
+    accepted = acceptance_dict(f)
+    if accepted:
+        out["acceptance"] = accepted
+    return out
 
 
 def one_line(text: str, limit: int = 400) -> str:

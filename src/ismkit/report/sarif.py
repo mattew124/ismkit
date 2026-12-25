@@ -17,7 +17,8 @@ def to_dict(a: Assessment) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     for c in a.controls:
         for f in c.findings:
-            if f.status not in LEVEL:
+            shown = f.acceptance.original_status if f.acceptance else f.status
+            if shown not in LEVEL:
                 continue
             rules.setdefault(
                 c.control_id,
@@ -31,36 +32,49 @@ def to_dict(a: Assessment) -> dict[str, Any]:
                 },
             )
             region = {"startLine": f.evidence.line or 1}
-            results.append(
-                {
-                    "ruleId": c.control_id.upper(),
-                    "level": LEVEL[f.status],
-                    "message": {"text": f"{f.message} [{a.classification.label}]"},
-                    "locations": [
-                        {
-                            "physicalLocation": {
-                                "artifactLocation": {"uri": uri},
-                                "region": region,
-                            },
-                            "logicalLocations": [
-                                {
-                                    "name": f.evidence.name,
-                                    "fullyQualifiedName": f.evidence.asset_id,
-                                    "kind": f.evidence.asset_kind,
-                                }
-                            ],
-                        }
-                    ],
-                    "partialFingerprints": {
-                        "ismkit/v1": f"{c.control_id}:{f.rule_id}:{f.evidence.asset_id}"
-                    },
-                    "properties": {
-                        "status": f.status.value,
-                        "classification": a.classification.value,
-                        "advisories": f.advisories,
-                    },
-                }
-            )
+            result: dict[str, Any] = {
+                "ruleId": c.control_id.upper(),
+                "level": LEVEL[shown],
+                "message": {"text": f"{f.message} [{a.classification.label}]"},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri},
+                            "region": region,
+                        },
+                        "logicalLocations": [
+                            {
+                                "name": f.evidence.name,
+                                "fullyQualifiedName": f.evidence.asset_id,
+                                "kind": f.evidence.asset_kind,
+                            }
+                        ],
+                    }
+                ],
+                "partialFingerprints": {
+                    "ismkit/v1": f"{c.control_id}:{f.rule_id}:{f.evidence.asset_id}"
+                },
+                "properties": {
+                    "status": f.status.value,
+                    "classification": a.classification.value,
+                    "advisories": f.advisories,
+                },
+            }
+            if f.acceptance:
+                a_ = f.acceptance
+                result["suppressions"] = [
+                    {
+                        "kind": "external",
+                        "status": "accepted",
+                        "justification": a_.justification,
+                        "properties": {
+                            "owner": a_.owner,
+                            "acceptedOn": a_.accepted_on,
+                            "expiresOn": a_.expires_on,
+                        },
+                    }
+                ]
+            results.append(result)
     return {
         "$schema": SCHEMA,
         "version": "2.1.0",

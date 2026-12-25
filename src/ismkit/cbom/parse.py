@@ -27,6 +27,8 @@ class Asset:
     oid: str = ""
     version: str = ""
     line: int | None = None  # 1-based line of the bom-ref in the source file, if known
+    occurrences: list[str] = field(default_factory=list)  # evidence.occurrences[].location
+    related: list[str] = field(default_factory=list)  # bom-refs of the assets this one points at
 
 
 @dataclass
@@ -45,6 +47,34 @@ def _props(comp: dict[str, Any]) -> dict[str, str]:
     for p in comp.get("properties", []) or []:
         if isinstance(p, dict) and "name" in p:
             out[str(p["name"])] = str(p.get("value", ""))
+    return out
+
+
+def _occurrences(comp: dict[str, Any]) -> list[str]:
+    evidence = comp.get("evidence")
+    found = evidence.get("occurrences") if isinstance(evidence, dict) else None
+    out: list[str] = []
+    for occ in found if isinstance(found, list) else []:
+        if isinstance(occ, dict) and occ.get("location"):
+            out.append(str(occ["location"]))
+    return out
+
+
+_REF_KEYS = ("signatureAlgorithmRef", "subjectPublicKeyRef", "algorithmRef")
+_PROPS_KEYS = ("certificateProperties", "relatedCryptoMaterialProperties")
+
+
+def _related(crypto: dict[str, Any]) -> list[str]:
+    """Every bom-ref an asset points at, whichever CycloneDX field carries it."""
+    out: list[str] = []
+    for key in _PROPS_KEYS:
+        props = crypto.get(key)
+        if not isinstance(props, dict):
+            continue
+        out += [str(props[k]) for k in _REF_KEYS if props.get(k)]
+        for rel in props.get("relatedCryptographicAssets") or []:
+            if isinstance(rel, dict) and rel.get("ref"):
+                out.append(str(rel["ref"]))
     return out
 
 
@@ -110,6 +140,8 @@ def parse_cbom(
             oid=str(crypto.get("oid", "")),
             version=str(comp.get("version", "")),
             line=line,
+            occurrences=_occurrences(comp),
+            related=_related(crypto),
         )
         assets.append(asset)
         by_ref[ref] = asset
