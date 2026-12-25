@@ -77,6 +77,157 @@
   },
   "groups": [
    {
+    "title": "Guidelines for software development",
+    "props": [
+     {
+      "name": "sort-id",
+      "value": "catalog[1].group[19]"
+     }
+    ],
+    "groups": [
+     {
+      "title": "Software development fundamentals",
+      "props": [
+       {
+        "name": "sort-id",
+        "value": "catalog[1].group[19].group[1]"
+       }
+      ],
+      "parts": [
+       {
+        "name": "overview",
+        "prose": "# Context\n\nThis section applies to human, artificial intelligence (AI)-assisted, AI-powered and AI-driven software development activities for traditional applications (including user applications and server applications), AI applications, mobile applications and web applications. Additional sections of these guidelines should also be consulted depending on the type of software development being undertaken. For example, the \u2018Web application development\u2019 section of these guidelines should be consulted for additional security controls applicable to web applications. Where references are made to software developers, they apply to humans and AI.\n\n# Further information\n\nFurther information on a secure software development framework can be found in National Institute of Standards and Technology Special Publication 800-218, [Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities](#6f1f2f2b-abe6-46e4-9c9d-8339f1d9dab7).\n\nFurther information on Secure by Design and Secure by Default principles and practices can be found in the following publications:\n\n- ASD\u2019s [Secure by Design foundations](#6494bba4-bdb5-4b19-8f6c-8d5506a8bb09)\n- ASD\u2019s [IoT Secure by Design guidance for manufacturers](#0d9d5f12-3519-4585-82d9-bc0f42abcd3c)\n- United Kingdom\u2019s National Cyber Security Centre\u2019s [Secure development and deployment guidance](#c74c6e7a-2209-4337-bb3a-715ce6e792a4)\n- United Kingdom\u2019s Central Digital and Data Office\u2019s [Secure by Design Principles](#89a4e4d7-0075-40f1-ae05-dff0a19183f9) and [Secure by Design Activities](#9898653e-fc87-4b42-a1fa-f7e323902841)\n- United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [Safe Software Deployment: How Software Manufacturers Can Ensure Reliability for Customers](#94d9fbcb-e8d1-4ef2-b543-5938f4387fee)\n- United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [Shifting the Balance of Cybersecurity Risk: Principles and Approaches for Secure by Design Software](#b794a062-2339-48ed-89ac-14aa4c3a61db).\n\nFurther information on [secure programming practices](#672e85cc-2d40-46ba-9e94-c604b9731c75) is available from the Carnegie Mellon University\u2019s Software Engineering Institute.\n\nFurther information on the need for memory-safe programming languages can be found the following publications:\n\n- United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [The Case for Memory Safe Roadmaps: Why Both C-Suite Executives and Technical Experts Need to Take Memory Safe Coding Seriously](#bdb9d443-a877-4197-b9ad-ec5853f081c7)\n- United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [Exploring Memory Safety in Critical Open Source Projects](#a9307fb2-8003-4e6e-9d64-2c00ea8b0ec8)\n- United States\u2019 National Security Agency\u2019s [Software Memory Safety](#26137381-dc34-485c-8331-3bc9876ed48c)\n- United States\u2019 National Security Agency and Cybersecurity \\& Infrastructure Security Agency\u2019s [Memory Safe Languages: Reducing Vulnerabilities in Modern Software Development](#afe3656f-2a78-488f-9eae-3cb9af69b018).\n\nFurther information on CI/CD pipeline security risks can be found in the [OWASP Top 10 CI/CD Security Risks](#93403003-40ad-4506-9a67-b85f648f7e82) publication.\n\nFurther information on the management of keys and secrets can be found in ASD\u2019s [Managing cryptographic keys and secrets](#58589044-8b34-4d46-bf70-103ee8d10bc9) publication.\n\nFurther information on [cyber supply chain transparency](#d0ace151-3c21-49af-bde7-eda58ab18a82), and recommended content for a software bill of materials, can be found in the United States\u2019 National Telecommunications and Information Administration\u2019s [2026 Minimum Elements for a Software Bill of Materials (SBOM)](#4da9c9bd-48a5-48dc-81e6-e005c037e998) publication.\n\nFurther information on software bill of materials can also be found in the United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [A Shared Vision of Software Bill of Materials (SBOM) for Cybersecurity](#ea6f8148-55ea-4540-8b39-f35cc3411eb2) publication.\n\nFurther information on strong authentication can be found in the \u2018Identity and access management\u2019 section of the [Guidelines for system access](#76d68682-44dd-4e97-98c8-66db2cce1fda).\n\nFurther information on software security testing can be found on the Open Worldwide Application Security Project\u2019s (OWASP) [DevSecOps Guidelines](#5516125f-d0eb-4196-8dc4-f8db55fca032) and [Source Code Analysis Tools](#cc618df8-757e-4d6c-9ad2-405554cb487d) websites.\n\nFurther information on using AI models for software security testing activities can be found in ASD\u2019s [Opportunities for AI in cyber defence](#aff92212-4cd2-459a-9ba1-d4dd1815ebec) publication.\n\nFurther information on vulnerability identification success rates using frontier AI models is available from the [CyberGym](#c81898f4-ae8b-486f-b175-ae8e4dd5e60f) website.\n\nFurther information on implementing a vulnerability disclosure program can be found in the following publications:\n\n- ASD\u2019s [Vulnerability disclosure programs explained](#332a65d2-2836-47fa-85fd-1ec2f28edacc)\n- United States\u2019 Cybersecurity \\& Infrastructure Security Agency\u2019s [Establishing a Coordinated Vulnerability Disclosure Program to Work With Security Researchers](#14ef2c5e-67a1-4fef-9264-e86e2a078ffa)\n- Google\u2019s [Starting a Vulnerability Disclosure Program](#78a48231-9963-4f78-962a-861c96c58ead)\n- Carnegie Mellon University\u2019s Software Engineering Institute\u2019s [The CERT Guide to Coordinated Vulnerability Disclosure](#7ffd20ed-4f40-43be-a37b-97e7a1b31e2f)\n- International Organization for Standardization/International Electrotechnical Commission 29147:2018, [Information technology \u2013 Security techniques \u2013 Vulnerability disclosure](#8f1965a9-a6a1-4342-bfb8-797ea358db30)\n- International Organization for Standardization/International Electrotechnical Commission 30111:2019, [Information technology \u2013 Security techniques \u2013 Vulnerability handling processes](#99c117f0-78e0-4196-adc8-705405d996bc).\n\nFurther information on [developing a vulnerability disclosure policy](#aab0523a-513e-48c9-978e-32d5b9adeea6) is available from the disclose.io project to assist an organisation with their implementation.\n\nFurther information on [recommended contents for a \u2018security.txt\u2019 file](#24eb9af8-fb43-4772-a461-2c36dd0f6d7e) is available to assist an organisation with their implementation.\n\nFurther information on [reporting vulnerabilities](#03f761fa-7014-459c-aa16-02c303d50abb) to ASD as an independent coordinator, including ASD\u2019s [limited use obligation](#cae0ac6b-e69b-4359-bfd7-5ee5eff1049d), is available from ASD.\n\nFurther information on event logging can be found in the \u2018Security monitoring\u2019 section of the [Guidelines for security assurance](#ef60c0e4-acfb-4a8b-b5ed-25675c6e117c)."
+       }
+      ],
+      "groups": [
+       {
+        "title": "Cryptographic bill of materials",
+        "props": [
+         {
+          "name": "sort-id",
+          "value": "catalog[1].group[19].group[1].group[10]"
+         }
+        ],
+        "parts": [
+         {
+          "name": "overview",
+          "prose": "A cryptographic bill of materials acts as an extension of a software bill of materials by communicating information about relevant cryptographic dependencies and implementations that are relied upon by software. At a high level, a cryptographic bill of materials will map the use of cryptography to the security function it performs and where it performs it. In practice, a cryptographic bill of materials will capture details on cryptographic libraries, algorithms, protocols, parameters and configurations. This can be used to ensure software components are providing support for standardised implementations of cryptographic algorithms that are approved by the Australian Signals Directorate (ASD).\n\nWhile the format for a cryptographic bill of materials is not yet subject to formal standardisation, there are emerging tools to assist with their generation and management. This is particularly important for software developers in managing their migration to post-quantum cryptographic standards as part of software development activities."
+         }
+        ],
+        "controls": [
+         {
+          "id": "ism-2082",
+          "class": "ISM-control",
+          "title": "Control: ism-2082",
+          "props": [
+           {
+            "name": "sort-id",
+            "value": "catalog[1].group[19].group[1].group[10].control[1]"
+           },
+           {
+            "name": "revision",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "0"
+           },
+           {
+            "name": "updated",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "Dec-25"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "NC"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "OS"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "P"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "S"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "TS"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ism-2082_smt",
+            "name": "statement",
+            "prose": "If a cryptographic bill of materials is available for imported third-party software components, it is used during software development to ensure such software components provide support for standardised implementations of ASD-Approved Cryptographic Algorithms."
+           }
+          ]
+         },
+         {
+          "id": "ism-2083",
+          "class": "ISM-control",
+          "title": "Control: ism-2083",
+          "props": [
+           {
+            "name": "sort-id",
+            "value": "catalog[1].group[19].group[1].group[10].control[2]"
+           },
+           {
+            "name": "revision",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "0"
+           },
+           {
+            "name": "updated",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "Dec-25"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "NC"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "OS"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "P"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "S"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "TS"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ism-2083_smt",
+            "name": "statement",
+            "prose": "A cryptographic bill of materials is produced and made available to consumers of software."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
     "title": "Guidelines for networking",
     "props": [
      {

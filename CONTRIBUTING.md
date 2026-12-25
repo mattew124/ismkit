@@ -1,10 +1,13 @@
 # Contributing
 
 ```
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-ruff check . && ruff format --check . && mypy && pytest
+make setup     # virtual environment, and the pre-commit hook that scans for secrets (gitleaks)
+make check     # everything CI runs: secrets, style, types, tests
+make ship PR=7 # squash-merge, only when every check passed
 ```
+
+Python 3.13 (Debian 13) and 3.15 (current) are supported and tested. The secret scan needs
+gitleaks at the pinned version, or docker.
 
 - Tests use synthetic fixtures only. Never commit a real CBOM or other organisation's data.
 - Golden outputs: `UPDATE_GOLDEN=1 pytest tests/test_assess.py` and review the diff.

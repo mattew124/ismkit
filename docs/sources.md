@@ -50,3 +50,9 @@ chosen baseline profile.
 NIST OSCAL 1.1.2 assessment-results model:
 <https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/>.
 The JSON schema is vendored in `tests/data/` for the validation test.
+
+## Key management
+
+ISM-0507 and related controls are quoted from the OSCAL release. Non-ISM structure sources:
+ASD, *Managing cryptographic keys and secrets* (2025); NIST SP 800-57 Parts 1 and 2, SP 800-130.
+Links and the status of the historical "key management plan" wording are in `docs/kmp.md`.

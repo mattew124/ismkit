@@ -15,6 +15,7 @@ from ismkit.catalog import store
 from ismkit.catalog.diff import CatalogDiff, diff_catalogs
 from ismkit.catalog.oscal import Catalog, CatalogError, load_catalog
 from ismkit.cbom import CbomError, load_cbom
+from ismkit.kmp import cli as kmp_cli
 from ismkit.model import Classification, Status
 from ismkit.modules import REGISTRY
 from ismkit.report import EXTENSIONS, WRITERS, render
@@ -300,6 +301,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     a.set_defaults(func=cmd_cbom_assess)
 
+    kmp_cli.add_parser(sub)
+
     mod = sub.add_parser("modules", help="assessment modules")
     msub = mod.add_subparsers(dest="cmd", required=True)
     ml = msub.add_parser("list")
@@ -312,5 +315,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
-    except (store.FetchError, CatalogError, CbomError, RulePackError, ValueError, OSError) as exc:
+    except (
+        store.FetchError,
+        CatalogError,
+        CbomError,
+        RulePackError,
+        kmp_cli.KmpError,
+        ValueError,
+        OSError,
+    ) as exc:
         return _err(str(exc))

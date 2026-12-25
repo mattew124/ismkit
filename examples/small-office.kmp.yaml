@@ -1,0 +1,312 @@
+# Example key management profile for the fictional "small office" in small-office.cbom.json.
+# Everything here is invented. A few topics are deliberately left empty to show that gaps are
+# reported rather than filled in (see the final report of `ismkit kmp check`).
+schema: ismkit-kmp-profile/1
+
+document:
+  title: "Key Management Plan"
+  system_name: "Example Pty Ltd office network (fictional)"
+  version: "0.3"
+  status: "Draft for assessor review"
+  marking: "OFFICIAL: Sensitive"      # supplied by the owner; ismkit never decides markings
+  system_classification: PROTECTED     # selects the ISM baseline
+  owner: {name: "Jane Citizen", role: "System owner"}
+  author: {name: "Alex Example", role: "Security engineer"}
+  approver: {name: "Sam Sample", role: "Chief Information Security Officer", date: ""}
+  last_reviewed: 2026-11-30
+  next_review: 2027-05-31
+  review_interval_months: 6
+  change_history:
+    - {version: "0.1", date: "2026-10-01", author: "Alex Example", summary: "First draft"}
+    - {version: "0.3", date: "2026-11-30", author: "Alex Example", summary: "Added SNMPv3 and VPN"}
+  distribution: ["System owner", "Assessor"]
+
+system:
+  description: >-
+    A single-site office network: a TLS reverse proxy publishing an internal web application,
+    SSH administration of servers and a storage appliance, managed switches (SNMPv3), a VPN
+    gateway for remote staff, wireless access points and an inventory application that encrypts
+    its own records.
+  boundary: >-
+    The office LAN and the VPN gateway. Cloud services and staff laptops are outside the
+    boundary and are covered by their own plans.
+  in_scope: ["Office servers", "Network equipment", "VPN gateway", "Inventory application"]
+  out_of_scope: ["Staff laptops", "Software-as-a-service accounts"]
+  key_stores:
+    - name: "Offline key vault"
+      kind: "Hardware security module, offline"
+      location: "Locked cabinet, server room"
+      protection: "Two-person access; module PIN held by the custodian"
+    - name: "Proxy certificate store"
+      kind: "Files on the proxy host"
+      location: "Proxy host, root-only directory"
+      protection: "File permissions; host disk encrypted"
+  cryptographic_equipment:
+    - name: "OpenSSL 3.x (proxy, VPN gateway)"
+      purpose: "TLS and key generation"
+      assurance: "Supplier statement only; no Common Criteria evaluation recorded"
+    - name: "Offline HSM"
+      purpose: "Root of the internal key hierarchy"
+      assurance: ""
+
+roles:
+  - id: system-owner
+    title: "System owner"
+    holder: "Jane Citizen"
+    responsibilities: ["Accepts residual risk", "Approves changes to this plan"]
+  - id: key-custodian
+    title: "Key custodian"
+    holder: "Alex Example"
+    responsibilities: ["Generates and installs keys", "Operates the key register", "Runs rollover"]
+  - id: ciso
+    title: "Chief Information Security Officer"
+    holder: "Sam Sample"
+    responsibilities: ["Receives compromise reports", "Directs rekeying"]
+
+compromise:
+  reporting: >-
+    Anyone suspecting compromise of a key or keyed equipment reports it to the CISO (or a
+    delegate) immediately by phone, then in the incident register.
+  rekey: >-
+    The custodian replaces the affected keying material the same day, revokes or removes the old
+    key, and records the change in the key register. Related keys are reviewed.
+  exercises: "A rollover is rehearsed once a year."
+
+recovery:
+  data_recovery: >-
+    Inventory application records are recoverable from an encrypted backup whose key is held
+    offline in the key vault.
+  key_backup: "Only the inventory data key is backed up (offline vault). Other keys are regenerated."
+  last_tested: "2026-09-12"
+
+transport:
+  keyed_equipment: {na: "No keyed cryptographic equipment leaves the premises."}
+
+accounting:
+  register: "A spreadsheet key register kept by the custodian, reviewed quarterly."
+  logging: "Key generation, installation and removal are written to the change log."
+  retention: "Seven years."
+  review: ""
+
+trust_anchors:
+  management: "Only the operating system roots are trusted; additions need CISO approval."
+
+pqc:
+  plan: ""
+  owner: ""
+  plan_reviewed: ""
+
+assurance:
+  evaluation_statement: >-
+    The TLS and SSH implementations are supplier-maintained open-source libraries. No Common
+    Criteria evaluation against an ASD-endorsed Protection Profile has been recorded.
+
+risk_acceptances: []
+
+control_notes:
+  ism-0507: {evidence: ["Key register spreadsheet", "Change log"]}
+
+key_classes:
+  - id: tls-server
+    name: "TLS server certificates"
+    purpose: "Authenticate the internal web application to staff browsers."
+    match:
+      - {asset_type: certificate, protocol: tls}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: 90
+    generation: "Generated on the proxy host with the system random number generator."
+    registration: "Entered in the key register with subject, serial and expiry."
+    distribution: "Public certificate only is distributed, via the internal certificate authority."
+    installation: "Installed by the custodian by change ticket."
+    usage: "Server authentication only."
+    protection: "Private key readable by the proxy service account only."
+    storage: "Proxy certificate store."
+    access: "Custodian and the proxy service account."
+    backup: {na: "Keys are regenerated rather than restored."}
+    recovery: "Reissue a certificate."
+    rollover: "Renewed at 60 days by an automated job; unplanned rollover follows the rekey procedure."
+    revocation: "Revoke at the issuing authority and remove the key."
+    destruction: "Key file deleted and storage overwritten when decommissioned."
+    accounting: "Register entry updated on each renewal."
+    compromise: "Revoke, reissue, review related hosts."
+    tooling:
+      generation: {tool: "ACME client on the proxy", mode: automated, evidence: ["config/acme.yml"]}
+      distribution: {tool: "ACME client writes to the proxy", mode: automated, evidence: ["config/acme.yml"]}
+      storage: {tool: "Proxy certificate store, root-only directory", mode: automated, evidence: ["config/proxy.yml"]}
+      rotation: {tool: "ACME client renewal job", mode: scheduled, schedule: "daily, renews at 60 days", evidence: ["config/acme.yml"]}
+      backup: {tool: "Server backup job (encrypted)", mode: scheduled, schedule: "nightly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Re-issue by ACME; no key is restored", mode: manual, evidence: ["runbook/tls.md"]}
+      revocation: {tool: "ACME client revoke command", mode: manual, evidence: ["runbook/tls.md"]}
+      destruction: {tool: "Decommission checklist", mode: manual, evidence: ["runbook/decommission.md"]}
+      accounting: {tool: "Certificate transparency monitor", mode: scheduled, schedule: "hourly", evidence: ["monitoring/ct.md"]}
+    evidence: ["Change tickets", "Renewal job log"]
+
+  - id: ssh-host
+    name: "SSH host keys"
+    purpose: "Authenticate servers and appliances to administrators."
+    match:
+      - {asset_type: holder, protocol: ssh}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: {na: "Host keys are changed on rebuild or compromise, not on a timer."}
+    generation: "Generated by the operating system at install."
+    registration: ""
+    distribution: "Fingerprints are given to administrators out of band."
+    installation: "Created in place."
+    usage: "Server authentication."
+    protection: "Root-only files."
+    storage: "On each host."
+    access: "Root."
+    backup: {na: "Regenerated on rebuild."}
+    recovery: ""
+    rollover: "On rebuild or compromise."
+    revocation: "Administrators remove the old fingerprint from known-hosts files."
+    destruction: ""
+    accounting: "Fingerprints are in the key register."
+    compromise: "Regenerate the host key and redistribute the fingerprint."
+    tooling:
+      generation: {tool: "Provisioning script ssh-keygen", mode: automated, evidence: ["provision/ssh.sh"]}
+      distribution: {tool: "Fingerprint published in the key register", mode: manual, evidence: ["register.csv"]}
+      storage: {tool: "Host filesystem, root-only", mode: automated, evidence: ["provision/ssh.sh"]}
+      rotation: {tool: "Rebuild or compromise only", mode: manual, evidence: ["runbook/ssh.md"]}
+      backup: {tool: "Server backup job (encrypted)", mode: scheduled, schedule: "nightly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Regenerate and republish fingerprint", mode: manual, evidence: ["runbook/ssh.md"]}
+      revocation: {tool: "Remove from known_hosts distribution", mode: manual, evidence: ["runbook/ssh.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
+
+  - id: snmpv3
+    name: "SNMPv3 authentication and privacy keys"
+    purpose: "Authenticate and encrypt monitoring of switches."
+    match:
+      - {holder: switch-mgmt}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: 365
+    generation: "Passphrases are generated by the password manager."
+    registration: "Register entry per switch."
+    distribution: "Entered on the switch and the monitor by the custodian."
+    installation: "By change ticket."
+    usage: "Monitoring only (read-only view)."
+    protection: "Stored in the password manager."
+    storage: "Password manager and device configuration."
+    access: "Custodian."
+    backup: "Password manager backup."
+    recovery: "Reset on the device console."
+    rollover: "Annually."
+    revocation: "Remove the SNMP user."
+    destruction: "Remove from password manager."
+    accounting: "Register."
+    compromise: "Change the credentials on all switches."
+    tooling:
+      generation: {tool: "Password manager generator", mode: manual, evidence: ["runbook/snmp.md"]}
+      distribution: {tool: "Configuration management push", mode: automated, evidence: ["config/switches.yml"]}
+      storage: {tool: "Password manager and device configuration", mode: manual, evidence: ["runbook/snmp.md"]}
+      rotation: {tool: "Configuration management push", mode: scheduled, schedule: "annually", evidence: ["config/switches.yml"]}
+      backup: {tool: "Password manager export, encrypted", mode: scheduled, schedule: "monthly", evidence: ["backup/policy.md"]}
+      recovery: {na: "credentials are reset on the device"}
+      revocation: {tool: "Remove user on each switch", mode: manual, evidence: ["runbook/snmp.md"]}
+      destruction: {tool: "Remove from password manager", mode: manual, evidence: ["runbook/snmp.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
+
+  - id: vpn
+    name: "VPN keys"
+    purpose: "Remote staff access."
+    match:
+      - {holder: [vpn-gw, strongswan]}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: 180
+    generation: "On the gateway."
+    registration: "Register."
+    distribution: "Public keys exchanged by the custodian."
+    installation: "On the gateway."
+    usage: "Remote access."
+    protection: "Gateway file permissions."
+    storage: "Gateway."
+    access: "Custodian."
+    backup: ""
+    recovery: ""
+    rollover: "Six-monthly."
+    revocation: "Remove the peer."
+    destruction: ""
+    accounting: "Register."
+    compromise: "Replace the gateway and peer keys."
+    tooling:
+      generation: {tool: "VPN gateway key generation", mode: manual, evidence: ["runbook/vpn.md"]}
+      distribution: {tool: "Out-of-band to each peer", mode: manual, evidence: ["runbook/vpn.md"]}
+      storage: {tool: "Gateway and peer devices", mode: manual, evidence: ["runbook/vpn.md"]}
+      rotation: {tool: "Replace peer keys", mode: scheduled, schedule: "six-monthly", evidence: ["runbook/vpn.md"]}
+      backup: {tool: "Gateway configuration backup", mode: scheduled, schedule: "weekly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Re-generate and redistribute", mode: manual, evidence: ["runbook/vpn.md"]}
+      revocation: {tool: "Remove peer from gateway", mode: manual, evidence: ["runbook/vpn.md"]}
+      destruction: {tool: "Factory reset of retired devices", mode: manual, evidence: ["runbook/decommission.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
+
+  - id: wifi
+    name: "Wireless network credentials"
+    purpose: "Pre-shared keys for the guest and IoT networks."
+    match:
+      - {holder: access-points}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: 365
+    generation: "Password manager generator."
+    registration: "Register."
+    distribution: "Given to authorised users."
+    installation: "On the controller."
+    usage: "Network access."
+    protection: "Controller."
+    storage: "Controller and password manager."
+    access: "Custodian."
+    backup: "Controller backup."
+    recovery: "Reset and reissue."
+    rollover: "Annually."
+    revocation: "Change the passphrase."
+    destruction: "Remove from password manager."
+    accounting: "Register."
+    compromise: "Change the passphrase."
+    tooling:
+      generation: {tool: "Password manager generator", mode: manual, evidence: ["runbook/wifi.md"]}
+      distribution: {tool: "Shown to staff on the intranet", mode: manual, evidence: ["runbook/wifi.md"]}
+      storage: {tool: "Controller and password manager", mode: manual, evidence: ["runbook/wifi.md"]}
+      rotation: {tool: "Change on the controller", mode: scheduled, schedule: "annually", evidence: ["runbook/wifi.md"]}
+      backup: {tool: "Controller backup", mode: scheduled, schedule: "weekly", evidence: ["backup/policy.md"]}
+      recovery: {tool: "Reset on the controller", mode: manual, evidence: ["runbook/wifi.md"]}
+      revocation: {tool: "Change the passphrase", mode: manual, evidence: ["runbook/wifi.md"]}
+      destruction: {tool: "Remove from password manager", mode: manual, evidence: ["runbook/wifi.md"]}
+      accounting: {tool: "Key register", mode: manual, evidence: ["register.csv"]}
+
+  - id: app-data
+    name: "Inventory application data-encryption key"
+    purpose: "Encrypt the inventory records at rest."
+    match:
+      - {holder: inventory-app}
+    owner: system-owner
+    custodian: key-custodian
+    cryptoperiod_days: 730
+    generation: "Generated in the offline HSM."
+    registration: "Register."
+    distribution: "Wrapped key file to the application server."
+    installation: "By the custodian."
+    usage: "Encrypting inventory records only."
+    protection: "Wrapped by the HSM key."
+    storage: "Wrapped copy on the server; master in the HSM."
+    access: "Custodian with a second person for HSM access."
+    backup: "Wrapped copy to the offline vault."
+    recovery: "Restore the wrapped copy and unwrap in the HSM."
+    rollover: {negative: "No scheduled rotation is performed; the key is replaced only after a compromise.", fix: "Re-encrypt data under a new key every two years."}
+    revocation: "Destroy the wrapped key after re-encryption."
+    destruction: "HSM key deleted; paper record destroyed."
+    accounting: "Register and HSM audit log."
+    compromise: "Generate a new key and re-encrypt all records."
+    tooling:
+      generation: {tool: "HSM key ceremony", mode: manual, evidence: ["runbook/hsm.md"]}
+      distribution: {na: "the key never leaves the HSM"}
+      storage: {tool: "HSM", mode: automated, evidence: ["runbook/hsm.md"]}
+      rotation: {negative: "no scheduled rotation is performed; the key is replaced only on compromise", fix: "Schedule re-encryption under a new key every two years."}
+      backup: {tool: "HSM backup to a second device", mode: scheduled, schedule: "quarterly", evidence: ["runbook/hsm.md"]}
+      recovery: {tool: "Restore HSM backup under dual control", mode: manual, evidence: ["runbook/hsm.md"]}
+      revocation: {tool: "Disable key in the HSM", mode: manual, evidence: ["runbook/hsm.md"]}
+      destruction: {tool: "HSM key deletion", mode: manual, evidence: ["runbook/hsm.md"]}
+      accounting: {tool: "HSM audit log", mode: automated, evidence: ["runbook/hsm.md"]}

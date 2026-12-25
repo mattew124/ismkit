@@ -156,3 +156,14 @@ def aggregate(findings: list[Finding], info: dict[str, TrustInfo]) -> list[Findi
         msg = f"CA trust-store root: {parts}; prune the trust store or accept ({store})."
         out.append(Finding(rule_id, control_id, Status.MANUAL_REVIEW, msg, ev))
     return out
+
+
+def trust_anchor_stores(cbom: Cbom) -> dict[str, str]:
+    """Map asset id -> trust-store description for every asset that sits wholly in a store."""
+    graph = _Graph(cbom)
+    out: dict[str, str] = {}
+    for asset in cbom.assets:
+        anchors = graph.anchors(asset.id)
+        if anchors:
+            out[asset.id] = graph.store(anchors)
+    return out

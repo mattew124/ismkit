@@ -2,7 +2,7 @@
 
 ismkit assesses an organisation's declared cryptography against the Australian Information
 Security Manual (ISM). The first module, `cbom-crypto`, checks a CycloneDX CBOM against the
-ISM cryptography controls for a chosen classification. Python 3.11+, typed (mypy strict),
+ISM cryptography controls for a chosen classification. Python 3.13+, typed (mypy strict),
 runtime dependency PyYAML only.
 
 ## Layers
@@ -118,3 +118,10 @@ Others are partly checked and fall back to manual review when the CBOM lacks the
 `modules.py` lists modules with status. A future module (SBOM vulnerabilities, configuration
 hardening, Essential Eight, SSP generation) provides facts plus a rule pack and reuses the catalog,
 `Assessment` model and report writers. See `ROADMAP.md`.
+
+## Key management plan
+
+`ismkit.kmp` is a separate pipeline from the assessment: profile (human statements) and CBOM
+(mechanical facts) are combined into a neutral document model (`kmp.doc`), which three
+renderers write out. Every statement carries an origin (CBOM, PROFILE or GAP); gaps are never
+filled. See `docs/kmp.md`.
