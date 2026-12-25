@@ -32,6 +32,9 @@ STAMP = "2026-12-21T00:00:00Z"
 CAT = ["--catalog-dir", str(CATALOG_DIR)]
 FIXED = ["--as-of", "2026-12-21", "--generated-at", STAMP]
 
+# Split so that secret scanners do not take these key-less headers for a key.
+BEGIN = "-----" + "BEGIN "
+
 
 def example_data() -> dict[str, Any]:
     data: dict[str, Any] = yaml.safe_load(EXAMPLE_PROFILE.read_text("utf-8"))
@@ -120,10 +123,10 @@ def test_public_key_value_is_allowed():
 @pytest.mark.parametrize(
     "armour",
     [
-        "-----BEGIN RSA PRIVATE KEY-----\nabc",
-        "-----BEGIN PRIVATE KEY-----",
-        "-----BEGIN OPENSSH PRIVATE KEY-----",
-        "-----BEGIN PGP PRIVATE KEY BLOCK-----",
+        BEGIN + "RSA PRIVATE KEY-----\nabc",
+        BEGIN + "PRIVATE KEY-----",
+        BEGIN + "OPENSSH PRIVATE KEY-----",
+        BEGIN + "PGP PRIVATE KEY BLOCK-----",
         "PuTTY-User-Key-File-3: ssh-ed25519",
     ],
 )
@@ -138,7 +141,7 @@ def test_pem_private_key_anywhere_is_rejected(armour):
 
 def test_message_does_not_repeat_the_material():
     with pytest.raises(KeyMaterialError) as e:
-        check_profile({"notes": "-----BEGIN PRIVATE KEY-----\nSECRETBYTES"})
+        check_profile({"notes": BEGIN + "PRIVATE KEY-----\nSECRETBYTES"})
     assert "SECRETBYTES" not in str(e.value)
 
 
@@ -150,7 +153,7 @@ def test_credential_named_field_must_be_empty():
 
 def test_profile_loader_rejects_key_material(tmp_path):
     d = example_data()
-    d["system"]["description"] = "-----BEGIN EC PRIVATE KEY-----"
+    d["system"]["description"] = BEGIN + "EC PRIVATE KEY-----"
     p = tmp_path / "p.yaml"
     p.write_text(yaml.safe_dump(d))
     with pytest.raises(KeyMaterialError):
@@ -702,7 +705,7 @@ def test_cli_build_strict_and_stdout(capsys, tmp_path):
 
 def test_cli_rejects_cbom_with_key_material(tmp_path, capsys):
     doc = fx.bom([])
-    doc["metadata"]["x"] = "-----BEGIN PRIVATE KEY-----"
+    doc["metadata"]["x"] = BEGIN + "PRIVATE KEY-----"
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps(doc))
     rc = run("kmp", "check", "--cbom", str(bad), "--profile", str(EXAMPLE_PROFILE), *CAT, *FIXED)
