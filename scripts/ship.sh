@@ -9,7 +9,7 @@ die() { echo "ship: $*" >&2; exit 1; }
 [ "$#" -gt 0 ] || { echo "usage: ship.sh PR [PR...]" >&2; exit 2; }
 for pr in "$@"; do [[ "$pr" =~ ^[0-9]+$ ]] || die "not a pull request number: $pr"; done
 for pr in "$@"; do
-    json="$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefOid,statusCheckRollup)" || die "could not read #$pr"
+    json="$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefName,headRefOid,statusCheckRollup)" || die "could not read #$pr"
     read -r state draft base head < <(jq -r '"\(.state) \(.isDraft) \(.baseRefName) \(.headRefOid)"' <<<"$json")
     [ "$state" = OPEN ] || die "#$pr is not open ($state)"
     [ "$draft" = false ] || die "#$pr is a draft; mark it ready first: gh pr ready $pr"
@@ -18,6 +18,12 @@ for pr in "$@"; do
     red="$(jq -r '.statusCheckRollup[] | select((.conclusion // .state) as $c | ["SUCCESS", "NEUTRAL"] | index($c) | not)
                   | "\(.name // .context) (\(if (.conclusion // "") != "" then .conclusion else .status // .state end))"' <<<"$json" | paste -sd, -)"
     [ -z "$red" ] || die "#$pr is not green: $red"
+    # Deleting a branch closes the pull requests stacked on it, so point those at main first.
+    branch="$(jq -r .headRefName <<<"$json")"
+    for child in $(gh pr list --base "$branch" --state open --json number --jq '.[].number'); do
+        gh pr edit "$child" --base main >/dev/null || die "could not point #$child, stacked on #$pr, at main"
+        echo "#$child was stacked on this one and now goes into main; merge main into it before shipping it"
+    done
     gh pr merge "$pr" --squash --delete-branch --match-head-commit "$head" || die "#$pr did not merge"
     echo "Merged #$pr"
 done
