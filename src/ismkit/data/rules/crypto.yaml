@@ -18,7 +18,7 @@ pack:
   chapters: ["Guidelines for cryptography"]
 
 # Controls ISM places outside the cryptography chapter that this pack also evaluates.
-extra_controls: [ism-1311, ism-1312, ism-1321, ism-1332, ism-1335, ism-2163, ism-2164, ism-2165,
+extra_controls: [ism-1781, ism-1311, ism-1312, ism-1321, ism-1332, ism-1335, ism-2163, ism-2164, ism-2165,
   ism-2166, ism-2167]
 
 # Controls (or parts of controls) a CBOM cannot evidence. They are reported as manual-review
@@ -27,8 +27,8 @@ manual:
   ism-0499: "Compliance with ASD communications security doctrine for HACE is a procedural matter."
   ism-1802: "ASD's Approval for Use and operation per the ACSI cannot be shown by a CBOM; verify with ASD."
   ism-0507: "Key management processes and procedures are documents, not cryptographic assets."
-  ism-0457: "Whether media encryption uses a Common Criteria evaluated product needs an at-rest annotation (ismkit:use) or manual review."
-  ism-0460: "Whether media holding SECRET/TOP SECRET data is encrypted by HACE needs an at-rest annotation (ismkit:use, ismkit:hace) or manual review."
+  ism-0457: "Whether media encryption uses a Common Criteria evaluated product needs an at-rest annotation (ismkit:use or cbom:use) on an encryption algorithm, or manual review."
+  ism-0460: "Whether media holding SECRET/TOP SECRET data is encrypted by HACE needs an at-rest annotation (ismkit:use or cbom:use) on an encryption algorithm, and ismkit:hace, or manual review."
   ism-0465: "Whether data crosses insufficiently secure networks needs a network annotation (ismkit:network) or manual review."
   ism-0467: "Whether data crosses insufficiently secure networks needs a network annotation (ismkit:network) or manual review."
   ism-0455: "Data recovery capability is an operational property."
@@ -36,7 +36,7 @@ manual:
   ism-0501: "Transport of keyed equipment is a physical procedure."
   ism-0142: "Incident reporting is a procedure."
   ism-1091: "Rekeying after compromise is a procedure."
-  ism-1080: "Which algorithms protect data at rest needs an at-rest annotation (ismkit:use) on the assets."
+  ism-1080: "Which algorithms encrypt data at rest needs an at-rest annotation (ismkit:use or cbom:use) on the encryption algorithms."
   ism-2073: "A post-quantum transition plan is a document; the CBOM only informs it."
   ism-1917: "Procurement and development practice cannot be shown by an inventory alone."
   ism-0484: "sshd_config is not part of a CBOM (a future configuration module will check it)."
@@ -97,7 +97,9 @@ rules:
   - id: aaca-at-rest
     control: ism-1080
     subject: algorithm
-    select: {use: at-rest}
+    # Only algorithms that encrypt: a hash, MAC, KDF or signature tagged at-rest is not "encrypting data
+    # at rest" (it is still held to ISM-0471, which has no such filter). encrypts is true, false or unknown.
+    select: {use: at-rest, encrypts: {ne: false}}
     excerpt: "An AACA or high assurance cryptographic algorithm is used when encrypting data at rest"
     cases: *aaca_cases
 
@@ -146,9 +148,12 @@ rules:
   - id: hace-media
     control: ism-0460
     subject: algorithm
-    select: {use: at-rest}
+    select: {use: at-rest, encrypts: {ne: false}}
     excerpt: "HACE is used when encrypting media that contains SECRET or TOP SECRET data"
     cases:
+      - when: {encrypts: unknown}
+        outcome: manual-review
+        message: "{name} is annotated as protecting data at rest, but whether it encrypts is not stated (primitive {primitive}); confirm, and if it does, whether it is HACE."
       - when: {hace: true}
         outcome: approved-with-conditions
         message: "{name} is annotated as HACE for data at rest; verify the Approval for Use."
@@ -175,9 +180,12 @@ rules:
   - id: cc-media
     control: ism-0457
     subject: algorithm
-    select: {use: at-rest}
+    select: {use: at-rest, encrypts: {ne: false}}
     excerpt: "Common Criteria evaluation against an ASD-endorsed Protection Profile"
     cases:
+      - when: {encrypts: unknown}
+        outcome: manual-review
+        message: "{name} is annotated as protecting data at rest, but whether it encrypts is not stated (primitive {primitive}); confirm, and if it does, whether it is Common Criteria evaluated."
       - when: {cc_evaluated: true}
         outcome: approved-with-conditions
         message: "{name} is annotated as Common Criteria evaluated; verify the Protection Profile is ASD-endorsed."
@@ -199,6 +207,18 @@ rules:
         message: "{name} crosses insufficiently secure networks but is not annotated as evaluated against an ASD-endorsed Protection Profile."
       - outcome: manual-review
         message: "{name}: network context and evaluation status are not stated (annotate with ismkit:network and ismkit:cc-evaluated)."
+
+  - id: transport-encrypted
+    control: ism-1781
+    subject: protocol
+    select: {transport: [plaintext, plaintext-possible]}
+    excerpt: "All data communicated over network infrastructure is encrypted using ASD-approved cryptography"
+    cases:
+      - when: {transport: plaintext}
+        outcome: not-approved
+        message: "{name} is declared to communicate without encryption (cbom:transport=plaintext)."
+      - outcome: manual-review
+        message: "{name} can be used without transport encryption (cbom:transport=plaintext-possible). A CBOM records what the code can do, not how it is configured: confirm that every deployment enforces an encrypted transport. It is never reported as satisfied."
 
   # ---------------------------------------------------------------------- Diffie-Hellman
   - id: dh-prefer-ecdh

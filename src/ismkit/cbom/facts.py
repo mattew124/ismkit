@@ -57,9 +57,68 @@ def _annotations(asset: Asset) -> dict[str, Any]:
         out["cc_evaluated"] = bool(_truthy(p["ismkit:cc-evaluated"]))
     if p.get("ismkit:network", "").lower() in ("secure", "insecure"):
         out["network"] = p["ismkit:network"].lower()
-    if p.get("ismkit:use", "").lower() in ("at-rest", "in-transit"):
-        out["use"] = p["ismkit:use"].lower()
+    use = _use(p)
+    if use:
+        out["use"] = use
+    transport = p.get("cbom:transport", "").strip().lower()
+    if transport:
+        out["transport"] = transport
     return out
+
+
+_USES = ("at-rest", "in-transit")
+
+
+def _use(props: dict[str, str]) -> str:
+    """Where the asset protects data: ``at-rest`` or ``in-transit`` (anything else is ignored).
+
+    ``ismkit:use`` is the assessor's own annotation and wins; ``cbom:use`` is what a CBOM
+    generator such as cbom-kit writes. Values such as ``identity`` or ``in-use`` say nothing the
+    rules can decide on, so they leave the asset unannotated rather than guessing.
+    """
+    for key in ("ismkit:use", "cbom:use"):
+        value = props.get(key, "").strip().lower()
+        if value in _USES:
+            return value
+    return ""
+
+
+# CycloneDX `primitive` values: which of them encrypt data.
+_ENCRYPTING = {"block-cipher", "stream-cipher", "ae", "key-wrap", "pke", "kem"}
+_NOT_ENCRYPTING = {
+    "hash", "mac", "kdf", "xof", "drbg", "signature", "key-agree", "combiner",
+}  # fmt: skip
+# When the primitive is missing, "other" or "unknown", the algorithm family decides.
+_CIPHER_FAMILIES = {
+    "aes", "3des", "des", "rc2", "rc4", "blowfish", "cast5", "idea", "seed", "camellia", "aria",
+    "sm4", "twofish", "serpent", "chacha20", "chacha20-poly1305", "elgamal", "ml-kem", "kyber",
+    "sntrup", "frodokem", "hybrid-kem",
+}  # fmt: skip
+_NON_CIPHER_FAMILIES = {
+    "sha1", "sha2", "sha3", "shake", "md2", "md4", "md5", "ripemd", "whirlpool", "blake2", "blake3",
+    "gost", "sm3", "hmac", "cmac", "gmac", "poly1305", "umac", "pbkdf2", "hkdf", "scrypt", "argon2",
+    "bcrypt", "drbg", "ecdsa", "dsa", "eddsa", "ml-dsa", "slh-dsa", "xmss", "lms", "ecdh", "dh",
+}  # fmt: skip
+
+
+def encrypts_data(primitive: str, family: str) -> bool | str:
+    """Does this algorithm encrypt data? ``True``, ``False``, or ``"unknown"``.
+
+    Hashes, MACs, KDFs and signatures never encrypt, whatever they are used for, so the controls
+    about *encrypting* data at rest (ISM-0457, ISM-0460, ISM-1080) do not apply to them. An
+    algorithm whose purpose cannot be told is ``"unknown"``, which the rules send to manual
+    review rather than assume either way.
+    """
+    prim = primitive.strip().lower()
+    if prim in _ENCRYPTING:
+        return True
+    if prim in _NOT_ENCRYPTING:
+        return False
+    if family in _CIPHER_FAMILIES:
+        return True
+    if family in _NON_CIPHER_FAMILIES:
+        return False
+    return "unknown"
 
 
 def _algo_attrs(asset: Asset) -> dict[str, Any]:
@@ -76,6 +135,7 @@ def _algo_attrs(asset: Asset) -> dict[str, Any]:
     attrs["functions"] = list(ap.get("cryptoFunctions", []) or [])
     attrs["cert_levels"] = list(ap.get("certificationLevel", []) or [])
     attrs["padding"] = ap.get("padding", "")
+    attrs["encrypts"] = encrypts_data(attrs["primitive"], attrs.get("family", ""))
     attrs["classical_security_level"] = ap.get("classicalSecurityLevel")
     attrs.update(_annotations(asset))
     return attrs
