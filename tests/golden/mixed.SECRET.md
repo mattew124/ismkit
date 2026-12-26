@@ -9,7 +9,7 @@
 
 | Not satisfied | Manual review | Risk accepted | Satisfied | Not applicable |
 |---:|---:|---:|---:|---:|
-| 14 | 35 | 0 | 19 | 2 |
+| 14 | 35 | 0 | 19 | 3 |
 
 > This is an automated aid, not an accreditation or IRAP assessment. It assesses only what is declared in the supplied CBOM; completeness of the CBOM is the user's responsibility. Systems handling SECRET and above need ASD-evaluated HACE and a real IRAP assessment.
 
@@ -206,7 +206,7 @@ Data recovery capability is an operational property.
 
 > HACE is used when encrypting media that contains SECRET or TOP SECRET data.
 
-Whether media holding SECRET/TOP SECRET data is encrypted by HACE needs an at-rest annotation (ismkit:use, ismkit:hace) or manual review.
+Whether media holding SECRET/TOP SECRET data is encrypted by HACE needs an at-rest annotation (ismkit:use or cbom:use) on an encryption algorithm, and ismkit:hace, or manual review.
 
 ### ISM-0462
 
@@ -345,7 +345,7 @@ Key management processes and procedures are documents, not cryptographic assets.
 
 > An AACA or high assurance cryptographic algorithm is used when encrypting data at rest.
 
-Which algorithms protect data at rest needs an at-rest annotation (ismkit:use) on the assets.
+Which algorithms encrypt data at rest needs an at-rest annotation (ismkit:use or cbom:use) on the encryption algorithms.
 
 ### ISM-1091
 
@@ -580,7 +580,13 @@ MACsec PSK fallback is configuration.
 
 *Advisory:* The ISM states this will not be approved beyond 2030; plan the transition (ISM-1917, ISM-2073).
 
-## Not applicable (no matching assets in the CBOM) (2)
+## Not applicable (no matching assets in the CBOM) (3)
+
+### ISM-1781
+
+> All data communicated over network infrastructure is encrypted using ASD-approved cryptography.
+
+No assets governed by this control were found in the CBOM.
 
 ### ISM-1994
 

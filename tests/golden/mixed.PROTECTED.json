@@ -16,7 +16,7 @@
     "not-satisfied": 12,
     "manual-review": 35,
     "risk-accepted": 0,
-    "not-applicable": 2
+    "not-applicable": 3
   },
   "warnings": [],
   "disclaimer": "This is an automated aid, not an accreditation or IRAP assessment. It assesses only what is declared in the supplied CBOM; completeness of the CBOM is the user's responsibility. Systems handling SECRET and above need ASD-evaluated HACE and a real IRAP assessment.",
@@ -45,7 +45,7 @@
       "group": "Guidelines for cryptography / Cryptographic fundamentals / Cryptographic implementation assurance",
       "revision": "11",
       "statement": "Cryptographic equipment, applications or libraries that have completed a Common Criteria evaluation against an ASD-endorsed Protection Profile are used when encrypting media that contains OFFICIAL: Sensitive or PROTECTED data.",
-      "reason": "Whether media encryption uses a Common Criteria evaluated product needs an at-rest annotation (ismkit:use) or manual review.",
+      "reason": "Whether media encryption uses a Common Criteria evaluated product needs an at-rest annotation (ismkit:use or cbom:use) on an encryption algorithm, or manual review.",
       "findings": []
     },
     {
@@ -2610,7 +2610,7 @@
       "group": "Guidelines for cryptography / Cryptographic algorithms / Using cryptographic algorithms",
       "revision": "6",
       "statement": "An AACA or high assurance cryptographic algorithm is used when encrypting data at rest.",
-      "reason": "Which algorithms protect data at rest needs an at-rest annotation (ismkit:use) on the assets.",
+      "reason": "Which algorithms encrypt data at rest needs an at-rest annotation (ismkit:use or cbom:use) on the encryption algorithms.",
       "findings": []
     },
     {
@@ -4441,6 +4441,15 @@
           }
         }
       ]
+    },
+    {
+      "id": "ism-1781",
+      "status": "not-applicable",
+      "group": "Guidelines for networking / Network design and configuration / Network encryption",
+      "revision": "1",
+      "statement": "All data communicated over network infrastructure is encrypted using ASD-approved cryptography.",
+      "reason": "No assets governed by this control were found in the CBOM.",
+      "findings": []
     },
     {
       "id": "ism-1917",

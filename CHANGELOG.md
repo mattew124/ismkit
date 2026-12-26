@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+- Reads `cbom:use` (`at-rest`, `in-transit`) natively, alongside `ismkit:use`, which wins when both
+  are present; other values such as `identity` are ignored.
+- Fix: ISM-0460, ISM-0457 and ISM-1080 no longer fire on hashes, MACs, KDFs, signatures and other
+  algorithms that do not encrypt, just because they are tagged at-rest. The three controls say
+  "encrypting media" / "encrypting data at rest"; only block and stream ciphers, AEAD, key wrap,
+  PKE and KEM encrypt. An algorithm whose purpose cannot be told goes to manual review. ISM-0471
+  is unchanged, so an unapproved hash or KDF protecting data still fails there. Reasoning, with
+  the control wording, in `docs/design.md` ("Data at rest: only encryption encrypts").
+- New rule `transport-encrypted` (ISM-1781, now in scope): `cbom:transport=plaintext-possible` is
+  manual review and can never be satisfied; `plaintext` is not satisfied.
+
 - Python 3.13 or newer; tested on 3.13 and 3.15.
 - `ismkit kmp init|build|check`: key management plan from a CBOM and a YAML profile
   (Markdown, and self-contained HTML that prints to PDF), with gap register, cryptoperiod vs

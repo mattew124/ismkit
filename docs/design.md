@@ -87,6 +87,42 @@ CBOMs cannot express everything the ISM asks. Optional CycloneDX component prope
 | `ismkit:network` | secure/insecure | Whether traffic leaves appropriately secure areas |
 | `ismkit:use` | at-rest/in-transit | What the asset protects |
 | `ismkit:trust-anchor` | true/false | The asset is a CA trust-store root (see Trust anchors) |
+| `cbom:use` | at-rest/in-transit (others ignored) | What the asset protects, as a CBOM generator such as cbom-kit writes it. `ismkit:use` wins when both are present. |
+| `cbom:transport` | `plaintext-possible`, `plaintext`, or anything else | Whether a protocol can run without encryption (see below) |
+
+### Data at rest: only encryption encrypts
+
+Rules for ISM-0457, ISM-0460 and ISM-1080 select assets annotated `at-rest` **and** whose
+`encrypts` attribute is not `false`. `encrypts` is derived in `cbom/facts.py` from the CycloneDX
+`primitive` (block-cipher, stream-cipher, ae, key-wrap, pke, kem encrypt; hash, mac, kdf, xof, drbg,
+signature, key-agree, combiner do not) and, when the primitive is missing or `other`, from the
+algorithm family. If neither says, `encrypts` is `unknown` and the rule gives manual review
+(ISM-0457, ISM-0460) or applies its algorithm cases (ISM-1080, which already reports an unrecognised
+algorithm as manual review). Nothing unknown is passed silently.
+
+Reasoning, in the ISM's own words:
+
+- ISM-0460: "HACE is used when encrypting media that contains SECRET or TOP SECRET data."
+- ISM-0457: "... Common Criteria evaluation against an ASD-endorsed Protection Profile are used when
+  encrypting media that contains OFFICIAL: Sensitive or PROTECTED data."
+- ISM-1080: "An AACA or high assurance cryptographic algorithm is used when encrypting data at rest."
+
+All three are about *encrypting*. A hash, MAC or KDF tagged at-rest (for example the HMAC that
+authenticates a backup, or scrypt deriving its key) is part of how encrypted data is protected but
+does not itself encrypt, so a finding "HMAC-SHA-1 encrypts data at rest but is not HACE" was a false
+statement. It is not exempt from scrutiny: ISM-0471 ("Only AACAs or high assurance cryptographic
+algorithms are used") has no use filter and still fails an unapproved hash, MAC or KDF wherever it
+sits, so an MD5- or SHA-1-based construction protecting data is still reported there. Only the
+"you said this encrypts media" controls stop firing on things that do not encrypt.
+
+### Transport
+
+`cbom:transport=plaintext-possible` (the code can talk to the service without encryption, depending on
+configuration) maps to ISM-1781, "All data communicated over network infrastructure is encrypted
+using ASD-approved cryptography", as **manual review, never satisfied**: a CBOM records capability,
+not deployment configuration, so only the operator can confirm the encrypted transport is enforced.
+`cbom:transport=plaintext` (declared as only ever unencrypted) is not satisfied. Any other value
+(`tls`, ...) raises nothing under this rule; the protocol rules judge the protocol itself.
 
 ## Outputs
 

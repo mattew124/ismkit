@@ -252,6 +252,76 @@
       ],
       "groups": [
        {
+        "title": "Network encryption",
+        "props": [
+         {
+          "name": "sort-id",
+          "value": "catalog[1].group[22].group[1].group[07]"
+         }
+        ],
+        "parts": [
+         {
+          "name": "overview",
+          "prose": "While physical security can provide a degree of protection against unauthorised physical access to network infrastructure, unauthorised access to unencrypted data can still be gained via other means, such as compromised network devices. For this reason, all data communicated over network infrastructure should be suitably encrypted, even within appropriately secure areas. As such, it is critical that Australian Signals Directorate (ASD)-approved cryptography is used. However, where protocols do not have encrypted equivalents, an organisation should consider transitioning to alternative protocols that support suitable encryption where practical and feasible."
+         }
+        ],
+        "controls": [
+         {
+          "id": "ism-1781",
+          "class": "ISM-control",
+          "title": "Control: ism-1781",
+          "props": [
+           {
+            "name": "sort-id",
+            "value": "catalog[1].group[22].group[1].group[07].control[1]"
+           },
+           {
+            "name": "revision",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "1"
+           },
+           {
+            "name": "updated",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "Jun-26"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "NC"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "OS"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "P"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "S"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "TS"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ism-1781_smt",
+            "name": "statement",
+            "prose": "All data communicated over network infrastructure is encrypted using ASD-approved cryptography."
+           }
+          ]
+         }
+        ]
+       },
+       {
         "title": "802.1X authentication and key exchange",
         "props": [
          {
