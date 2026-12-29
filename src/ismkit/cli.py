@@ -20,6 +20,7 @@ from ismkit.model import Classification, Status
 from ismkit.modules import REGISTRY
 from ismkit.report import EXTENSIONS, WRITERS, render
 from ismkit.rules import RulePack, RulePackError, load_builtin_pack, load_pack
+from ismkit.rules.policy import load_policy
 from ismkit.rules.review import check_pack, dump_pins, make_pins
 
 EXIT_UPDATE_AVAILABLE = 10
@@ -171,7 +172,13 @@ def cmd_cbom_assess(args: argparse.Namespace) -> int:
     as_of = dt.date.fromisoformat(args.as_of) if args.as_of else dt.date.today()
     entries = [e for path in args.accept or [] for e in load_register(Path(path))]
     assessment = assess_cbom(
-        cbom, catalog, _pack(args), args.classification, as_of=as_of, acceptances=entries
+        cbom,
+        catalog,
+        _pack(args),
+        args.classification,
+        as_of=as_of,
+        acceptances=entries,
+        policies=[load_policy(Path(p)) for p in args.policy or []],
     )
     formats = args.format or ["markdown"]
     if args.output_dir:
@@ -290,6 +297,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="risk-acceptance register (YAML); repeatable. Matching findings become "
         "risk-accepted until each entry's expires_on date",
+    )
+    a.add_argument(
+        "--policy",
+        action="append",
+        metavar="FILE",
+        help="requirements stricter than the ISM, in the rule pack format; repeatable "
+        "(docs/policy.md)",
     )
     a.add_argument("--output", help="write to this file instead of stdout")
     a.add_argument("--output-dir", help="write one file per --format into this directory")

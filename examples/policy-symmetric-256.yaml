@@ -1,0 +1,26 @@
+# Stricter than the ISM: symmetric encryption is at least 256-bit at every classification.
+# ISM-1769 still permits AES-128 (until the end of 2030); this policy does not.
+# Use: ismkit cbom assess ... --policy examples/policy-symmetric-256.yaml
+pack:
+  id: symmetric-256
+  title: Symmetric encryption of at least 256 bits
+  version: "1"
+
+rules:
+  - id: aes-algorithm
+    control: ism-1769
+    subject: [algorithm, ike-transform]
+    select: {family: aes}
+    cases:
+      - when: {key_bits: {lt: 256}}
+        outcome: not-approved
+        message: "{name}: AES-{key_bits} is below the 256-bit minimum."
+
+  - id: aes-in-suite
+    control: ism-1769
+    subject: cipher-suite
+    select: {enc_family: aes}
+    cases:
+      - when: {enc_bits: {lt: 256}}
+        outcome: not-approved
+        message: "{name}: AES-{enc_bits} is below the 256-bit minimum."

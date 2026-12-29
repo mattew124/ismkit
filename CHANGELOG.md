@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- `cbom assess --policy FILE`: organisation requirements stricter than the ISM, tighten-only
+  (`docs/policy.md`; example: 256-bit minimum for symmetric encryption).
 - Reads `cbom:use` (`at-rest`, `in-transit`) natively, alongside `ismkit:use`, which wins when both
   are present; other values such as `identity` are ignored.
 - Fix: ISM-0460, ISM-0457 and ISM-1080 no longer fire on hashes, MACs, KDFs, signatures and other
