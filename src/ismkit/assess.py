@@ -45,6 +45,7 @@ def assess_cbom(
     *,
     as_of: dt.date | None = None,
     acceptances: list[Entry] | None = None,
+    policies: list[RulePack] | None = None,
 ) -> Assessment:
     as_of = as_of or dt.date.today()
     baseline = catalog.baseline(classification)
@@ -60,6 +61,14 @@ def assess_cbom(
     findings = evaluate(
         pack, facts, in_baseline=baseline, as_of=as_of, inventory=inv, inventory_evidence=inv_ev
     )
+    policy_controls: set[str] = set()
+    for policy in policies or []:
+        warnings += [w for w in check_pack(policy, catalog) if w not in warnings]
+        policy_controls |= {r.control for r in policy.rules}
+        for f in evaluate(policy, facts, in_baseline=policy.control_ids, as_of=as_of):
+            f.rule_id = f"policy.{policy.id}.{f.rule_id}"
+            f.message = f"Stricter than the ISM ({policy.title}): {f.message}"
+            findings.append(f)
     findings = aggregate(findings, trust_info(cbom, facts))
     if acceptances:
         findings, accept_warnings = apply_acceptances(findings, acceptances, as_of)
@@ -77,10 +86,11 @@ def assess_cbom(
             f"entry in the rule pack and are reported as manual-review: {', '.join(uncovered)}"
         )
     results: list[ControlResult] = []
-    for cid in sorted((scope | set(uncovered)) & baseline & set(catalog.controls)):
+    reported = ((scope | set(uncovered)) & baseline) | policy_controls
+    for cid in sorted(reported & set(catalog.controls)):
         control = catalog.controls[cid]
         fs = by_control.get(cid, [])
-        has_rules = any(r.control == cid for r in pack.rules)
+        has_rules = cid in policy_controls or any(r.control == cid for r in pack.rules)
         if fs:
             status = max((f.status for f in fs), key=lambda s: s.severity)
             reason = ""
@@ -113,5 +123,5 @@ def assess_cbom(
         unassessed=unassessed,
         tool_version=__version__,
         source=cbom.source_path,
-        rule_packs=[f"{pack.id} {pack.version}"],
+        rule_packs=[f"{p.id} {p.version}" for p in [pack, *(policies or [])]],
     )
