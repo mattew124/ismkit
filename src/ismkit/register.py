@@ -7,9 +7,10 @@ Sources are combined in a fixed order of trust (docs/ssp.md):
 3. audits of documents and practice (``ismkit.findings/1`` files);
 4. dated statements by a person in the system profile, which fill what 2 and 3 leave open.
 
-A failing automated check is never hidden by a statement that the control is effective, and a
-control nobody has looked at stays "Not Assessed". Statuses are those of ASD's system security
-plan annex template; "risk accepted" is carried beside the status, because ASD has no such value.
+A failing automated check is never hidden by a statement that the control is effective. A control
+nobody has looked at stays "Not Assessed"; one that an audit could not decide is "No Visibility".
+Statuses are those of ASD's system security plan annex template; "risk accepted" is carried beside
+the status, because ASD has no such value.
 """
 
 from __future__ import annotations
@@ -172,8 +173,7 @@ def _from_audit(row: Row, f: DocFinding) -> str:
     row.details += [Detail("audit", "evidence", f.source, e) for e in f.evidence]
     if f.recommendation:
         row.advice.append(f.recommendation)
-    if status:
-        row.status = status
+    row.status = status or "No Visibility"  # looked at, and could not be decided
     return status
 
 

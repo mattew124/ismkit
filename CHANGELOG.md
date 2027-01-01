@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+- The whole ISM: every control classified as technical or procedural, with how it is verified, the
+  document that covers it and the technologies it assumes (`controls list|check|pin`).
+- `facts collect` (Linux and Docker collectors) and `config assess`: 143 rules over 135 technical
+  controls.
+- `docs`: templates, checks and verified audit findings for 27 kinds of plan, policy and procedure.
+- `register build`, `ssp annex` (XLSX, CSV, OSCAL SSP), `ssp import`, `ssp poam`, `fixes check` and
+  `dashboard build` (`docs/ssp.md`).
+- Claude Code skills in `skills/`.
+- `catalog update` now reports every changed control, not only the cryptography ones; exit code 11
+  keeps its number.
+
 - `cbom assess --policy FILE`: organisation requirements stricter than the ISM, tighten-only
   (`docs/policy.md`; example: 256-bit minimum for symmetric encryption).
 - Reads `cbom:use` (`at-rest`, `in-transit`) natively, alongside `ismkit:use`, which wins when both

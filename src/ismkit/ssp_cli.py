@@ -224,6 +224,13 @@ def cmd_docs_findings(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_docs_stamp(args: argparse.Namespace) -> int:
+    for name in args.findings:
+        for doc in documents.stamp(Path(name), Path(args.root)):
+            print(f"{name}: {doc} stamped")
+    return 0
+
+
 def cmd_docs_verify(args: argparse.Namespace) -> int:
     problems = []
     for name in args.findings:
@@ -367,6 +374,9 @@ def add_parser(sub: Any) -> None:
     p.add_argument("file")
     p.add_argument("--document", help="document type (default: from the front matter)")
     _scope(p)
+    p = command(g, "stamp", cmd_docs_stamp, "record the SHA-256 of the documents just audited")
+    p.add_argument("findings", nargs="+")
+    p.add_argument("--root", default=".", help="directory the document paths are relative to")
     p = command(g, "verify", cmd_docs_verify, "check audit findings against the document")
     p.add_argument("findings", nargs="+")
     p.add_argument("--root", default=".", help="directory the document paths are relative to")

@@ -17,7 +17,9 @@ findings file (`ismkit.findings/1`) that `ismkit register build` combines with t
 3. Start the findings file with every document you used:
    `ismkit docs findings-template <type> --system system.yaml --file a.md --file b.md --output f.yaml`.
 4. Judge each control (below), then check the practice behind it with read-only evidence.
-5. `ismkit docs verify f.yaml --system system.yaml --root .` must report nothing. It proves the
+5. `ismkit docs stamp f.yaml --root .` records the SHA-256 of documents you added to the file or
+   read again. Never stamp one that changed without rereading it.
+6. `ismkit docs verify f.yaml --system system.yaml --root .` must report nothing. It proves the
    quotes exist; it cannot prove the judgement, so reread every `met` once more.
 
 ## Judging
@@ -34,7 +36,7 @@ findings file (`ismkit.findings/1`) that `ismkit register build` combines with t
 | | `not-checked` | you did not or could not look |
 
 - `quote` is copied exactly from an audited document. Quote the words that meet the control, not a
-  heading. No quote, no `met` or `partly`.
+  heading. Line breaks and Markdown marks do not matter. No quote, no `met` or `partly`.
 - `evidence` names what you looked at so somebody else can repeat it: a file and line, a command and
   the date, a log query. An intention, a template or a TODO is not evidence of practice.
 - Read each word of the control. "At least annually", "independent", "authorising officer", "before

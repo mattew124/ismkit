@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ismkit"
 dynamic = ["version"]
-description = "Australian ISM compliance toolkit: assess a CycloneDX CBOM against the ISM cryptography controls using the official ISM OSCAL release."
+description = "Australian ISM compliance toolkit built on the official ISM OSCAL release: CBOM and configuration checks, document audits, SSP annex and fix dashboard."
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Apache-2.0"

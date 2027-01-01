@@ -2,15 +2,20 @@
 
 An open-source toolkit for assessing systems against the Australian Government
 **Information Security Manual (ISM)**, built on the ISM's own machine-readable **OSCAL**
-release. Version 0.1 ships one module: **`cbom-crypto`**, which checks a
-[CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/) against the ISM cryptography
-controls for a chosen classification (OFFICIAL:Sensitive to TOP SECRET).
+release. It
+
+- checks a [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/) against the cryptography
+  controls for a chosen classification (OFFICIAL:Sensitive to TOP SECRET);
+- classifies **every ISM control** as technical or procedural, checks technical ones against collected
+  configuration, and records audits of documents and practice for the rest;
+- produces a **system security plan annex** in the column layout of ASD's template, a fix plan, and a
+  dashboard that shows how to close each gap.
 
 > **Not an accreditation.** ismkit is an automated aid. It is not an IRAP assessment and does
 > not replace one. Systems at SECRET and above need ASD-evaluated High Assurance Cryptographic
 > Equipment (HACE) and a real IRAP assessment.
-> **Completeness of the CBOM is the user's responsibility.** ismkit assesses only what is
-> declared; an algorithm missing from the CBOM is invisible to it. Anything it cannot decide is
+> **Completeness of the input is the user's responsibility.** ismkit assesses only what is
+> declared; an algorithm missing from the CBOM, or a host missing from the facts, is invisible to it. Anything it cannot decide is
 > reported as `manual-review`, never as a pass.
 
 ## Quick start
@@ -35,10 +40,22 @@ Writes `reports/ism-cbom-crypto-secret.{json,sarif,oscal.json,md}`.
 |---|---|
 | `catalog fetch [release]` | Download, verify and cache a release |
 | `catalog list [--remote]` / `catalog show ISM-0471` | Inspect |
-| `catalog update [--check]` | Compare the newest release with the one the rules were reviewed against. Exit 0 up to date, 10 newer, 11 newer with changed cryptography controls |
+| `catalog update [--check]` | Compare the newest release with the one the rules were reviewed against. Exit 0 up to date, 10 newer, 11 newer with changed controls |
 | `cbom assess` | Assess a CBOM (`--ism-release`, `--catalog-dir` for offline use, `--as-of`, `--fail-on`) |
-| `rules check` / `rules pin` | Rule pack maintenance |
+| `controls list` | Every control with its type, how it is verified and the document that covers it |
+| `facts collect` / `config assess` | Read configuration from a machine and assess it (`docs/config.md`) |
+| `docs list`, `template`, `check`, `verify` | Write and audit plans, policies and procedures |
+| `register build` | One status for every control, from scans, audits and statements (`docs/ssp.md`) |
+| `ssp annex`, `ssp import`, `ssp poam` | Annex (XLSX, CSV, OSCAL), and a plan of action and milestones |
+| `fixes check` / `dashboard build` | Check the fix plan; build the dashboard |
+| `rules check` / `controls check` | Compare the rule packs and the control index with a release |
 | `modules list` | Available and planned modules |
+
+### The whole ISM
+
+`docs/ssp.md` explains the steps, and `examples/system/` is a small synthetic system to try them on.
+Spreadsheets need an extra: `pip install 'ismkit[xlsx]'`. `skills/` has Claude Code skills that build
+documents, audit them against the controls and the actual practice, and run a whole assessment.
 
 ### Accepting a risk
 
@@ -95,7 +112,7 @@ satisfied, 35 manual review, 19 satisfied, 2 not applicable; at PROTECTED 12 not
 
 The ISM text and baselines come from the ISM OSCAL release, not from rules baked into code, so
 the control set follows the classification baseline and new releases are noticed (weekly CI
-opens an issue when cryptography controls change). The assessment rules are YAML data reviewed
+opens an issue when controls change). The assessment rules are YAML data reviewed
 against a stated ISM release; ismkit warns when the catalog is newer or the wording of a covered
 control has changed. See `docs/design.md` and `docs/sources.md`.
 

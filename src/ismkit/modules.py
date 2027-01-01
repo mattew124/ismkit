@@ -1,7 +1,7 @@
 """Module registry: the extension point for future ISM assessment modules.
 
-A module turns an input (a CBOM today; an SBOM, a configuration snapshot or an Essential Eight
-questionnaire later) into an :class:`ismkit.model.Assessment`, which every report writer
+A module turns an input (a CBOM or configuration facts; an SBOM or an Essential Eight questionnaire
+later) into an :class:`ismkit.model.Assessment`, which every report writer
 (JSON, SARIF, OSCAL assessment-results, Markdown, HTML) already understands.
 """
 

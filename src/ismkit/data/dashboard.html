@@ -41,7 +41,10 @@ ol,ul{margin:.3rem 0;padding-left:1.4rem}li{margin:.45rem 0}
 pre{background:var(--code);border-radius:6px;padding:.6rem .7rem;margin:.35rem 0;overflow-x:auto;font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmd{position:relative}.cmd .btn{position:absolute;top:.3rem;right:.3rem;padding:.05rem .5rem;font-size:.78rem}.cmd pre{padding-right:4.5rem}
 table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}.text{white-space:pre-line}
+summary::before{content:"\25b8";color:var(--soft);width:.8rem}details[open]>summary::before{content:"\25be"}summary::-webkit-details-marker{display:none}
+select{text-overflow:ellipsis;max-width:20rem}
+@media (max-width:40rem){.bars{grid-template-columns:1fr auto;grid-auto-flow:dense}.bars .bar{grid-column:1/-1}select{max-width:100%}}
 @media print{.filters,nav,.btn{display:none}}
 </style>
 </head>
@@ -68,7 +71,7 @@ const D=JSON.parse(document.getElementById("data").textContent);
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const add=(p,...c)=>{c.forEach(x=>x&&p.append(x));return p};
-const STATES={fail:"Needs fixing",accepted:"Risk accepted",unknown:"Not assessed",ok:"In place",na:"Not applicable"};
+const STATES={fail:"Needs fixing",accepted:"Risk accepted",unknown:"Not known",ok:"In place",na:"Not applicable"};
 const byId=new Map(D.rows.map(r=>[r.id,r]));
 const fixesFor=new Map();D.fixes.forEach(f=>f.controls.forEach(c=>{if(!fixesFor.has(c))fixesFor.set(c,[]);fixesFor.get(c).push(f)}));
 const count=rows=>{const o={fail:0,accepted:0,unknown:0,ok:0,na:0};rows.forEach(r=>o[r.state]++);return o};
@@ -93,7 +96,7 @@ function command(text){const w=el("div","cmd"),b=el("button","btn","Copy");b.typ
  b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent="Copied"}catch{const r=document.createRange();r.selectNodeContents(w.firstChild);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Selected"}setTimeout(()=>b.textContent="Copy",1500)};
  return add(w,el("pre","",text),b)}
 function steps(items,tag){const l=el(tag);items.forEach(s=>{const li=el("li","",s.do);const where=[s.host&&"On "+s.host,s.file&&"File: "+s.file].filter(Boolean).join(". ");if(where)li.append(el("div","small soft",where));if(s.run)li.append(command(s.run));l.append(li)});return l}
-function controlLink(id){const r=byId.get(id),a=el("a","",(r?r.label:id.toUpperCase()));a.href="#"+id;a.onclick=e=>{e.preventDefault();jump({});$("cq").value=r?r.label:id;drawControls();const d=$("list").querySelector("details");if(d)d.open=true};const li=el("li","small");add(li,a,r?" ("+(r.state==="ok"?"in place":r.status.toLowerCase())+"): "+r.text:"");return li}
+function controlLink(id){const r=byId.get(id),a=el("a","",(r?r.label:id.toUpperCase()));a.href="#"+id;a.onclick=e=>{e.preventDefault();jump({});$("cq").value=r?r.label:id;drawControls();const d=$("list").querySelector("details");if(d)d.open=true};const li=el("li","small");add(li,a,r?" ("+(r.state==="ok"?"in place":r.status.toLowerCase())+"): "+r.text.replace(/\s+/g," "):"");return li}
 function fixCard(f,n){const d=el("details","item");d.id="fix-"+f.id;const failing=f.controls.filter(c=>byId.get(c)?.state==="fail").length;
  add(d,add(el("summary"),el("span","t",n+". "+f.title),el("span","tag",f.risk+" risk"),el("span","tag",f.effort),f.decision&&el("span","tag","needs a decision"),f.status!=="open"&&el("span","tag",f.status),el("span","small soft","closes "+plural(failing,"control"))));
  const b=el("div","body");add(b,el("p","",f.why));
@@ -117,8 +120,8 @@ $("fixnote").textContent=D.fixes.length?plural(todo.length,"fix").replace("fixs"
 const un=Object.entries(D.unfixed);if(un.length){const d=el("details","item"),ul=el("ul");un.forEach(([c,why])=>{const li=controlLink(c);li.append(el("div","soft",why));ul.append(li)});add(d,add(el("summary"),el("span","t",plural(un.length,"control")+" with no fix planned")),add(el("div","body"),ul));$("unfixed").append(d)}
 options($("cstate"),"Every state",Object.entries(STATES));options($("cguide"),"Every guideline",guides.map(g=>[g,g]));options($("cdoc"),"Every document",Object.entries(D.documents));
 let shown=50;
-function controlCard(r){const d=el("details","item");add(d,add(el("summary"),el("span","dot s-"+r.state),el("span","","") ,el("span","t",r.label+(r.topic?": "+r.topic:"")),el("span","tag",r.type),el("span","small soft",r.status)));
- d.addEventListener("toggle",()=>{if(!d.open||d.children.length>1)return;const b=el("div","body");add(b,el("p","",r.text));
+function controlCard(r){const d=el("details","item");add(d,add(el("summary"),el("span","dot s-"+r.state),el("span","t",r.label+(r.topic?": "+r.topic:"")),el("span","tag",r.type),el("span","small soft",r.status)));
+ d.addEventListener("toggle",()=>{if(!d.open||d.children.length>1)return;const b=el("div","body");add(b,el("p","text",r.text));
  if(r.conflict)add(b,add(el("div","decide"),el("p","",r.conflict)));
  if(r.comment)add(b,el("h3","","Status"),el("p","",r.comment));
  const fs=fixesFor.get(r.id)||[];if(fs.length){const ul=el("ul");fs.forEach(f=>{const a=el("a","",f.title);a.href="#fix-"+f.id;a.onclick=()=>{["fq","frisk","feffort","fready","fstatus"].forEach(i=>$(i).value="");drawFixes();const t=$("fix-"+f.id);if(t)t.open=true};ul.append(add(el("li"),a))});add(b,el("h3","","Fix"),ul)}

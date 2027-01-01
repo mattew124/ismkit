@@ -8,6 +8,7 @@ that the quotes an audit relies on really are in the document that was audited.
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import hashlib
 import re
@@ -187,6 +188,35 @@ def file_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def stamp(path: Path, root: Path) -> list[str]:
+    """Write the documents' current SHA-256 into a findings file, as text so that its layout and
+    comments stay. Only for the auditor, who has just read them; returns the changed documents."""
+    text = path.read_text("utf-8")
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise DocumentError(f"{path} is not valid YAML: {exc}") from exc
+    if not isinstance(data, dict) or data.get("schema") != FINDINGS_SCHEMA:
+        raise DocumentError(f"{path}: not an {FINDINGS_SCHEMA} document")
+    changed = []
+    for doc in data.get("documents") or []:
+        name, target = str(doc["path"]), root / str(doc["path"])
+        if not target.is_file():
+            raise DocumentError(f"audited document {name} not found under {root}")
+        digest = file_digest(target)
+        if doc.get("sha256") == digest:
+            continue
+        entry = re.compile(
+            rf"^([ ]*- path: (['\"]?){re.escape(name)}\2[ ]*\n[ ]+sha256:)[^\n]*$", re.M
+        )
+        text, n = entry.subn(lambda m, d=digest: f"{m[1]} {d}", text)  # type: ignore[misc]
+        if n != 1:
+            raise DocumentError(f"{path}: write {name} as a 'path:' line followed by 'sha256:'")
+        changed.append(name)
+    path.write_text(text, "utf-8")
+    return changed
+
+
 def findings_template(
     document: str, paths: list[Path], rows: list[tuple[Control, ControlInfo]]
 ) -> str:
@@ -249,6 +279,9 @@ def load_findings(path: Path) -> Findings:
     if not isinstance(data, dict) or data.get("schema") != FINDINGS_SCHEMA:
         raise DocumentError(f"{path}: not an {FINDINGS_SCHEMA} document")
     on = data.get("audited_on")
+    if isinstance(on, str):
+        with contextlib.suppress(ValueError):
+            on = dt.date.fromisoformat(on)
     if not isinstance(on, dt.date) or not data.get("auditor") or data["auditor"] == "TODO":
         raise DocumentError(f"{path}: needs an auditor and an audited_on date")
     docs = {str(d["path"]): str(d.get("sha256") or "") for d in data.get("documents") or []}

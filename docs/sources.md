@@ -51,6 +51,16 @@ NIST OSCAL 1.1.2 assessment-results model:
 <https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/>.
 The JSON schema is vendored in `tests/data/` for the validation test.
 
+## System security plan annex
+
+ASD, *System security plan annex template* (June 2026), from
+<https://blueprint.asd.gov.au/security-and-governance/annex/>. ismkit uses its column names, order and
+list of values, and none of its text. The OSCAL output follows the OSCAL 1.1.2 system security plan
+model; its schema is in `tests/data/` for the validation test.
+
+The technical or procedural classification is ismkit's own. It was compared with the template's
+"Technology addressed" column and the differences were reviewed.
+
 ## Key management
 
 ISM-0507 and related controls are quoted from the OSCAL release. Non-ISM structure sources:

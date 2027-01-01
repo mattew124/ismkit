@@ -19,7 +19,7 @@ from ismkit.register import FAILED, Register, Row
 MAX_DETAILS = 40
 DISCLAIMER = (
     "An automated aid and a self-assessment, not an accreditation or IRAP assessment. Controls "
-    "marked not assessed have not been looked at; that is not a pass."
+    "marked not known have not been looked at or could not be decided; that is not a pass."
 )
 
 
@@ -35,11 +35,12 @@ def state(r: Row) -> str:
 def _row(r: Row) -> dict[str, Any]:
     shown = [d for d in r.details if d.result != "satisfied"]
     passed = len(r.details) - len(shown)
+    name = r.guideline.removeprefix("Guidelines for ")
     return {
         "id": r.id,
         "label": label(r.id),
-        "text": " ".join(r.statement.split()),
-        "guideline": r.guideline.removeprefix("Guidelines for "),
+        "text": r.statement.strip(),
+        "guideline": name[:1].upper() + name[1:],
         "topic": r.topic,
         "type": r.type,
         "verify": r.verify,

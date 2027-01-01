@@ -550,6 +550,35 @@ def test_cli_docs(capsys):
     assert "sha256: " in made and "practised: not-checked" in made
 
 
+def test_stamp_records_digests_and_keeps_the_layout(tmp_path: Path, capsys):
+    (tmp_path / "a.md").write_text("Logs are kept\nfor a year.\n")
+    (tmp_path / "b.md").write_text("b")
+    found = tmp_path / "f.yaml"
+    body = (
+        "# note\nschema: ismkit.findings/1\nauditor: Jo\naudited_on: '2026-11-02'\ndocuments:\n"
+        "- path: a.md\n  sha256: TODO\n- path: 'b.md'\n  sha256:\nfindings:\n"
+        "  - {control: ism-0859, documented: met, quote: logs are kept for a year}\n"
+    )
+    found.write_text(body)
+    verify = ("docs", "verify", found, "--partial", "--root", tmp_path)
+    scope = ("--classification", "SECRET", *CAT)
+    assert run(*verify, *scope) == 1
+    capsys.readouterr()
+    assert run("docs", "stamp", found, "--root", tmp_path) == 0
+    assert capsys.readouterr().out.count("stamped") == 2
+    assert found.read_text().startswith("# note\n")
+    assert run(*verify, *scope) == 0
+    assert run("docs", "stamp", found, "--root", tmp_path) == 0
+    capsys.readouterr()
+    found.write_text(body.replace("- path: a.md\n  sha256: TODO", "- {path: a.md, sha256: x}"))
+    assert run("docs", "stamp", found, "--root", tmp_path) == 2
+    (tmp_path / "b.md").unlink()
+    assert run("docs", "stamp", found, "--root", tmp_path) == 2
+    for bad in ("schema: other", "a: [", "- 1"):
+        found.write_text(bad)
+        assert run("docs", "stamp", found, "--root", tmp_path) == 2
+
+
 def test_cli_facts(tmp_path: Path, capsys):
     assert run("facts", "script", "linux") == 0
     assert "ismkit.facts/1" in capsys.readouterr().out
