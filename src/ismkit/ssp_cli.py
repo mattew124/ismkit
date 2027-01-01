@@ -219,8 +219,8 @@ def cmd_docs_check(args: argparse.Namespace) -> int:
 
 
 def cmd_docs_findings(args: argparse.Namespace) -> int:
-    path = Path(args.file) if args.file else None
-    _emit(documents.findings_template(args.document, path, _rows(args)), args.output)
+    paths = [Path(f) for f in args.file or []]
+    _emit(documents.findings_template(args.document, paths, _rows(args)), args.output)
     return 0
 
 
@@ -362,7 +362,7 @@ def add_parser(sub: Any) -> None:
         p.add_argument("document", help="document type, see `docs list`")
         _scope(p)
         if name == "findings-template":
-            p.add_argument("--file", help="the document being audited")
+            p.add_argument("--file", action="append", help="audited document; repeatable")
     p = command(g, "check", cmd_docs_check, "completeness, approval, currency, traceability")
     p.add_argument("file")
     p.add_argument("--document", help="document type (default: from the front matter)")

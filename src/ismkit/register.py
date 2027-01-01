@@ -231,7 +231,7 @@ def build_register(
         sources.append(
             {
                 "kind": "audit",
-                "name": audit.path or audit.document_type,
+                "name": audit.document_type or ", ".join(audit.documents),
                 "date": audit.audited_on.isoformat(),
             }
         )

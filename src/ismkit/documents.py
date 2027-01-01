@@ -50,8 +50,8 @@ class DocFinding:
 @dataclass
 class Findings:
     document_type: str
-    path: str
-    sha256: str
+    documents: dict[str, str]
+    """Path of each audited document and its SHA-256 at the time."""
     auditor: str
     audited_on: dt.date
     findings: list[DocFinding] = field(default_factory=list)
@@ -188,12 +188,12 @@ def file_digest(path: Path) -> str:
 
 
 def findings_template(
-    document: str, path: Path | None, rows: list[tuple[Control, ControlInfo]]
+    document: str, paths: list[Path], rows: list[tuple[Control, ControlInfo]]
 ) -> str:
     data: dict[str, Any] = {
         "schema": FINDINGS_SCHEMA,
         "document_type": document,
-        "document": {"path": str(path or ""), "sha256": file_digest(path) if path else ""},
+        "documents": [{"path": str(p), "sha256": file_digest(p)} for p in paths],
         "auditor": "TODO",
         "audited_on": "TODO",
         "findings": [
@@ -251,12 +251,11 @@ def load_findings(path: Path) -> Findings:
     on = data.get("audited_on")
     if not isinstance(on, dt.date) or not data.get("auditor") or data["auditor"] == "TODO":
         raise DocumentError(f"{path}: needs an auditor and an audited_on date")
-    doc = data.get("document") or {}
-    source = str(doc.get("path") or path.name)
+    docs = {str(d["path"]): str(d.get("sha256") or "") for d in data.get("documents") or []}
+    source = next(iter(docs)) if len(docs) == 1 else path.name
     out = Findings(
         str(data.get("document_type") or ""),
-        str(doc.get("path") or ""),
-        str(doc.get("sha256") or ""),
+        docs,
         str(data["auditor"]),
         on,
     )
@@ -280,20 +279,19 @@ def verify_findings(
     rows: list[tuple[Control, ControlInfo]],
     root: Path,
 ) -> list[str]:
-    """Problems with an audit: a changed document, a quote that is not in it, a control missed."""
-    problems = []
-    if findings.path:
-        path = root / findings.path
+    """Problems with an audit: a changed document, a quote that is not in any, a control missed."""
+    problems, texts = [], []
+    for name, digest in findings.documents.items():
+        path = root / name
         if not path.is_file():
-            return [f"audited document {findings.path} not found under {root}"]
-        if file_digest(path) != findings.sha256:
-            problems.append(f"{findings.path} has changed since it was audited; audit it again")
-        text = _squash(path.read_text("utf-8"))
-        for f in findings.findings:
-            if f.quote and _squash(f.quote) not in text:
-                problems.append(f"{f.control.upper()}: the quote is not in {findings.path}")
-    elif any(f.quote for f in findings.findings):
-        problems.append("there are quotes but no document path")
+            problems.append(f"audited document {name} not found under {root}")
+            continue
+        if file_digest(path) != digest:
+            problems.append(f"{name} has changed since it was audited; audit it again")
+        texts.append(_squash(path.read_text("utf-8")))
+    for f in findings.findings:
+        if f.quote and not any(_squash(f.quote) in t for t in texts):
+            problems.append(f"{f.control.upper()}: the quote is not in an audited document")
     covered = {f.control for f in findings.findings}
     problems += [f"{c.id.upper()}: no finding" for c, _ in rows if c.id not in covered]
     return problems
