@@ -162,8 +162,8 @@ def _reviewed(monkeypatch, tag: str):
 
     real = loader.load_builtin_pack
 
-    def patched():
-        pack = real()
+    def patched(name="crypto"):
+        pack = real(name)
         pack.reviewed_against[:] = [tag]
         return pack
 
@@ -210,7 +210,7 @@ def test_update_newer_with_crypto_change(fake_net, monkeypatch, tmp_path: Path, 
     fake_net["t"] = Two(tags=("v2030.01.1", "v2030.04.2"))
     out = tmp_path / "diff.json"
     rc = run("catalog", "update", "--check", "--format", "json", "--output", str(out))
-    assert rc == cli.EXIT_UPDATE_CRYPTO_CHANGED
+    assert rc == cli.EXIT_UPDATE_CONTROLS_CHANGED
     assert json.loads(out.read_text())["modified"]
 
 

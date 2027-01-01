@@ -3,9 +3,9 @@
 Usage: python scripts/make_catalog_fixture.py <release-dir> <out-dir>
 
 Keeps the cryptography chapter plus every control the built-in rule pack and the key
-management plan traceability table name, prunes
-empty groups, and rewrites the baseline profiles to the surviving ids. The extract is
-(c) Commonwealth of Australia, licensed CC BY 4.0 (see NOTICE).
+management plan traceability table name, every control the config rule pack checks, and the
+controls of a few document types, prunes empty groups, and rewrites the baseline profiles to
+the surviving ids. The extract is (c) Commonwealth of Australia, licensed CC BY 4.0 (see NOTICE).
 """
 
 from __future__ import annotations
@@ -16,9 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from ismkit.catalog.oscal import parse_catalog
+from ismkit.controls import load_index
 from ismkit.kmp.build import KMP_CONTROLS
 from ismkit.model import Classification
 from ismkit.rules.loader import load_builtin_pack
+
+DOCUMENTS = ("incident-response", "ssp")
 
 
 def prune(groups: list[dict[str, Any]], keep: set[str]) -> list[dict[str, Any]]:
@@ -43,6 +46,8 @@ def main(src: Path, dst: Path) -> None:
     pack = load_builtin_pack()
     keep = {c.id for ch in pack.chapters for c in cat.chapter_controls(ch)}
     keep |= pack.control_ids | set(pack.extra_controls) | set(KMP_CONTROLS)
+    keep |= load_builtin_pack("config").control_ids
+    keep |= {i.id for i in load_index().controls.values() if i.document in DOCUMENTS}
     keep = {k for k in keep if k in cat.controls}
     cat_raw = raw["catalog"]
     cat_raw["groups"] = prune(cat_raw["groups"], keep)

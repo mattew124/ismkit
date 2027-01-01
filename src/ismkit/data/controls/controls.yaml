@@ -1,0 +1,1727 @@
+# ismkit control index: what kind of control each ISM control is, and how it is evidenced.
+#
+# The ISM does not publish this; every line is a human judgement, reviewed against the release
+# below. `ismkit controls check` fails when a release adds, removes or rewords a control.
+#
+# type      technical:  met by the state of a system (configuration, software, architecture), so it
+#                       can be examined on the system.
+#           procedural: met by people, documents, agreements, decisions or physical arrangements.
+#                       Physical and cabling controls count as procedural: no system state shows them.
+# verify    configuration (examine the system) | document (examine the document) |
+#           record (examine evidence that it was done) | inspection (go and look)
+# document  the document type that plans or describes the control (documents.yaml)
+# assumes   technologies or circumstances without which the control has nothing to apply to
+#           (technologies.yaml); a system profile that declares one absent makes it not applicable
+index:
+  version: 1
+  reviewed_against: ["2026.12.18"]
+controls:
+  # Cyber security principles / The cyber security principles / Govern cyber security principles
+  ism-principle-gov-01: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-08: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-02: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-04: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-09: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-03: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-05: {type: procedural, verify: record, document: risk-assessment}
+  ism-principle-gov-06: {type: procedural, verify: record, document: risk-assessment}
+  ism-principle-gov-10: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-11: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-12: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-13: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-14: {type: procedural, verify: record, document: strategy}
+  ism-principle-gov-07: {type: procedural, verify: record, document: strategy}
+  # Cyber security principles / The cyber security principles / Identify cyber security principles
+  ism-principle-ide-01: {type: procedural, verify: record, document: ssp}
+  ism-principle-ide-05: {type: procedural, verify: record, document: ssp}
+  ism-principle-ide-02: {type: procedural, verify: record, document: ssp}
+  ism-principle-ide-03: {type: procedural, verify: record, document: ssp}
+  ism-principle-ide-06: {type: procedural, verify: record, document: ssp}
+  ism-principle-ide-04: {type: procedural, verify: record, document: risk-assessment}
+  # Cyber security principles / The cyber security principles / Protect cyber security principles
+  ism-principle-pro-01: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-16: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-13: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-12: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-05: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-04: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-06: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-07: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-08: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-17: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-10: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-18: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-19: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-20: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-09: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-14: {type: procedural, verify: record, document: ssp}
+  ism-principle-pro-15: {type: procedural, verify: record, document: ssp}
+  # Cyber security principles / The cyber security principles / Detect cyber security principles
+  ism-principle-det-01: {type: procedural, verify: record, document: security-monitoring}
+  ism-principle-det-04: {type: procedural, verify: record, document: security-monitoring}
+  ism-principle-det-02: {type: procedural, verify: record, document: security-monitoring}
+  ism-principle-det-03: {type: procedural, verify: record, document: security-monitoring}
+  ism-principle-det-05: {type: procedural, verify: record, document: security-monitoring}
+  # Cyber security principles / The cyber security principles / Respond cyber security principles
+  ism-principle-res-01: {type: procedural, verify: record, document: incident-response}
+  ism-principle-res-05: {type: procedural, verify: record, document: incident-response}
+  ism-principle-res-03: {type: procedural, verify: record, document: incident-response}
+  ism-principle-res-02: {type: procedural, verify: record, document: incident-response}
+  ism-principle-res-04: {type: procedural, verify: record, document: incident-response}
+  # Cyber security principles / The cyber security principles / Recover cyber security principles
+  ism-principle-rec-02: {type: procedural, verify: record, document: incident-response}
+  ism-principle-rec-01: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security roles / Board of directors and executive committee / Embedding cyb
+  ism-1997: {type: procedural, verify: record, document: strategy}
+  ism-1998: {type: procedural, verify: record, document: strategy}
+  ism-1999: {type: procedural, verify: record, document: strategy}
+  ism-2000: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Board of directors and executive committee / Championing a
+  ism-2001: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Board of directors and executive committee / Building cybe
+  ism-2002: {type: procedural, verify: record, document: strategy}
+  ism-2003: {type: procedural, verify: record, document: strategy}
+  ism-2004: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for cyber security roles / Board of directors and executive committee / Identifying c
+  ism-2005: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Board of directors and executive committee / Planning for 
+  ism-2006: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security roles / Chief information security officer / Providing cyber secur
+  ism-0714: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Overseeing the cyber 
+  ism-1478: {type: procedural, verify: record, document: strategy}
+  ism-1617: {type: procedural, verify: record, document: strategy}
+  ism-1966: {type: procedural, verify: record, document: strategy}
+  ism-0724: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Coordinating cyber se
+  ism-0725: {type: procedural, verify: record, document: strategy}
+  ism-0726: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Reporting on cyber se
+  ism-0718: {type: procedural, verify: record, document: strategy}
+  ism-1918: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Overseeing cyber secu
+  ism-0733: {type: procedural, verify: record, document: incident-response}
+  ism-1618: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security roles / Chief information security officer / Contributing to busin
+  ism-0734: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security roles / Chief information security officer / Communicating a cyber
+  ism-0720: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Working with supplier
+  ism-0731: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for cyber security roles / Chief information security officer / Receiving and managin
+  ism-0732: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Overseeing cyber secu
+  ism-0717: {type: procedural, verify: record, document: strategy}
+  ism-2020: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security roles / Chief information security officer / Overseeing cyber secu
+  ism-0735: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for cyber security roles / System owners / System ownership and oversight
+  ism-1071: {type: procedural, verify: record, document: ssp}
+  ism-1525: {type: procedural, verify: record, document: ssp}
+  # Guidelines for cyber security roles / System owners / Protecting systems and their resources
+  ism-1633: {type: procedural, verify: record, document: risk-assessment}
+  ism-1203: {type: procedural, verify: record, document: risk-assessment}
+  ism-1634: {type: procedural, verify: record, document: risk-assessment}
+  ism-0009: {type: procedural, verify: record, document: risk-assessment}
+  ism-1635: {type: procedural, verify: record, document: ssp}
+  ism-1636: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-1967: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-0027: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-1968: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-1526: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-2021: {type: procedural, verify: record, document: ssp}
+  # Guidelines for cyber security roles / System owners / Annual reporting of system security status
+  ism-1587: {type: procedural, verify: record, document: continuous-monitoring}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Cyber security inc
+  ism-0576: {type: procedural, verify: document, document: incident-response}
+  ism-1784: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Cyber security inc
+  ism-0125: {type: procedural, verify: document, document: incident-response}
+  ism-1803: {type: procedural, verify: document, document: incident-response}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Insider threat mit
+  ism-1625: {type: procedural, verify: document, document: incident-response}
+  ism-1626: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Reporting cyber se
+  ism-0123: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Reporting cyber se
+  ism-0140: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Managing cyber security incidents / Reporting cyber se
+  ism-1880: {type: procedural, verify: record, document: incident-response}
+  ism-1881: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Responding to cyber security incidents / Enacting cybe
+  ism-1819: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Responding to cyber security incidents / Handling and 
+  ism-0133: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Responding to cyber security incidents / Handling and 
+  ism-0917: {type: procedural, verify: record, document: incident-response}
+  ism-1969: {type: procedural, verify: record, document: incident-response}
+  ism-1970: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Responding to cyber security incidents / Handling and 
+  ism-0137: {type: procedural, verify: record, document: incident-response}
+  ism-1609: {type: procedural, verify: record, document: incident-response}
+  ism-1731: {type: procedural, verify: record, document: incident-response}
+  ism-1732: {type: procedural, verify: record, document: incident-response}
+  ism-1213: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for cyber security incidents / Responding to cyber security incidents / Maintaining t
+  ism-0138: {type: procedural, verify: record, document: incident-response}
+  # Guidelines for procurement and outsourcing / Cyber supply chain risk management / Cyber supply c
+  ism-1631: {type: procedural, verify: record, document: supply-chain}
+  ism-1452: {type: procedural, verify: record, document: supply-chain}
+  ism-1567: {type: procedural, verify: record, document: supply-chain}
+  ism-1568: {type: procedural, verify: record, document: supply-chain}
+  ism-1882: {type: procedural, verify: record, document: supply-chain}
+  ism-1632: {type: procedural, verify: record, document: supply-chain}
+  ism-1569: {type: procedural, verify: document, document: supply-chain}
+  # Guidelines for procurement and outsourcing / Cyber supply chain risk management / Supplier relat
+  ism-1785: {type: procedural, verify: document, document: supply-chain}
+  ism-1786: {type: procedural, verify: document, document: supply-chain}
+  # Guidelines for procurement and outsourcing / Cyber supply chain risk management / Sourcing opera
+  ism-1787: {type: procedural, verify: record, document: supply-chain}
+  ism-1788: {type: procedural, verify: record, document: supply-chain}
+  ism-1789: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for procurement and outsourcing / Cyber supply chain risk management / Delivery of op
+  ism-1790: {type: procedural, verify: record, document: supply-chain}
+  ism-1791: {type: procedural, verify: record, document: supply-chain}
+  ism-1792: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Managed servi
+  ism-1736: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1737: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Assessment of
+  ism-1793: {type: procedural, verify: record, document: supply-chain, assumes: [service-providers]}
+  ism-1971: {type: procedural, verify: record, document: supply-chain, assumes: [service-providers]}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Outsourced cl
+  ism-1637: {type: procedural, verify: document, document: supply-chain, assumes: [outsourced-cloud]}
+  ism-1638: {type: procedural, verify: document, document: supply-chain, assumes: [outsourced-cloud]}
+  ism-1529: {type: procedural, verify: record, document: supply-chain, assumes: [outsourced-cloud]}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Assessment of
+  ism-1570: {type: procedural, verify: record, document: supply-chain, assumes: [outsourced-cloud]}
+  ism-1972: {type: procedural, verify: record, document: supply-chain, assumes: [outsourced-cloud]}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Contractual s
+  ism-1395: {type: procedural, verify: record, document: supply-chain, assumes: [service-providers]}
+  ism-0072: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1571: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1738: {type: procedural, verify: record, document: supply-chain, assumes: [service-providers]}
+  ism-1804: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-0141: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1794: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1451: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1572: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-2168: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1573: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1574: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-1575: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  # Guidelines for procurement and outsourcing / Managed services and cloud services / Access to sys
+  ism-1073: {type: procedural, verify: document, document: supply-chain, assumes: [service-providers]}
+  ism-2124: {type: technical, verify: configuration, document: supply-chain, assumes: [service-providers]}
+  ism-1576: {type: procedural, verify: record, document: supply-chain, assumes: [service-providers]}
+  ism-2125: {type: technical, verify: configuration, document: supply-chain, assumes: [service-providers]}
+  # Guidelines for cyber security documentation / Development and maintenance of cyber security docu
+  ism-0039: {type: procedural, verify: document, document: strategy}
+  # Guidelines for cyber security documentation / Development and maintenance of cyber security docu
+  ism-0047: {type: procedural, verify: record, document: strategy}
+  ism-1739: {type: procedural, verify: record, document: ssp}
+  # Guidelines for cyber security documentation / Development and maintenance of cyber security docu
+  ism-0888: {type: procedural, verify: document, document: strategy}
+  # Guidelines for cyber security documentation / Development and maintenance of cyber security docu
+  ism-1602: {type: procedural, verify: record, document: strategy}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Sys
+  ism-0041: {type: procedural, verify: document, document: ssp}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Cyb
+  ism-0043: {type: procedural, verify: document, document: incident-response}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Cha
+  ism-0912: {type: procedural, verify: document, document: change-configuration}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Con
+  ism-1163: {type: procedural, verify: document, document: continuous-monitoring}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Sec
+  ism-1563: {type: procedural, verify: document, document: continuous-monitoring}
+  # Guidelines for cyber security documentation / System-specific cyber security documentation / Pla
+  ism-1564: {type: procedural, verify: document, document: continuous-monitoring}
+  # Guidelines for physical security / Facilities and systems / Physical access to systems
+  ism-1973: {type: procedural, verify: inspection, document: physical-security}
+  ism-0810: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / Facilities and systems / Physical access to servers, network 
+  ism-1974: {type: procedural, verify: inspection, document: physical-security}
+  ism-1053: {type: procedural, verify: inspection, document: physical-security}
+  ism-1975: {type: procedural, verify: inspection, document: physical-security}
+  ism-1530: {type: procedural, verify: inspection, document: physical-security}
+  ism-0813: {type: procedural, verify: inspection, document: physical-security}
+  ism-1074: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / Facilities and systems / Physical access to network devices i
+  ism-1296: {type: procedural, verify: inspection, document: physical-security, assumes: [public-areas]}
+  # Guidelines for physical security / Facilities and systems / Bringing radio frequency and infrare
+  ism-1543: {type: procedural, verify: document, document: physical-security}
+  ism-0225: {type: procedural, verify: inspection, document: physical-security}
+  ism-0829: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / Facilities and systems / Bringing photographic and video reco
+  ism-2069: {type: procedural, verify: document, document: physical-security}
+  ism-2070: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / Facilities and systems / Bringing medical devices into facili
+  ism-2007: {type: procedural, verify: document, document: physical-security}
+  ism-2008: {type: procedural, verify: inspection, document: physical-security}
+  ism-2009: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / Facilities and systems / Preventing observation by unauthoris
+  ism-0164: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for physical security / IT equipment and media / Securing IT equipment and media
+  ism-0161: {type: procedural, verify: inspection, document: physical-security}
+  # Guidelines for personnel security / Cyber security awareness training / Providing cyber security
+  ism-0252: {type: procedural, verify: record, document: awareness-training}
+  ism-1565: {type: procedural, verify: record, document: awareness-training}
+  ism-2022: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / General-purpose artifici
+  ism-2074: {type: procedural, verify: document, document: ai-usage}
+  # Guidelines for personnel security / Cyber security awareness training / Web usage policy
+  ism-0258: {type: procedural, verify: document, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Managing requests to cha
+  ism-1740: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Managing requests to mod
+  ism-2071: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Synthetic impersonation
+  ism-2126: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Reporting suspicious con
+  ism-0817: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Posting work-related inf
+  ism-0820: {type: procedural, verify: record, document: awareness-training}
+  ism-2104: {type: procedural, verify: record, document: awareness-training}
+  ism-2105: {type: procedural, verify: record, document: awareness-training}
+  ism-2106: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Posting personal informa
+  ism-0821: {type: procedural, verify: record, document: awareness-training}
+  ism-1146: {type: procedural, verify: record, document: awareness-training}
+  ism-2107: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for personnel security / Cyber security awareness training / Sending and receiving fi
+  ism-0824: {type: procedural, verify: record, document: awareness-training}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cabling infrastructure s
+  ism-0181: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Use of fibre-optic cable
+  ism-1111: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cable register
+  ism-0211: {type: procedural, verify: document, document: cabling}
+  ism-0208: {type: procedural, verify: document, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Floor plan diagrams
+  ism-1645: {type: procedural, verify: document, document: cabling}
+  ism-1646: {type: procedural, verify: document, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cable labelling processe
+  ism-0206: {type: procedural, verify: document, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Labelling cables
+  ism-1096: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Labelling building manag
+  ism-1639: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Labelling cables for for
+  ism-1640: {type: procedural, verify: inspection, document: cabling, assumes: [foreign-systems]}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cable colours
+  ism-1820: {type: procedural, verify: inspection, document: cabling}
+  ism-0926: {type: procedural, verify: inspection, document: cabling}
+  ism-1718: {type: procedural, verify: inspection, document: cabling}
+  ism-1719: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cable colour non-conform
+  ism-1216: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cable inspectability
+  ism-1112: {type: procedural, verify: inspection, document: cabling}
+  ism-1119: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Common cable bundles and
+  ism-0187: {type: procedural, verify: inspection, document: cabling}
+  ism-1821: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Common cable reticulatio
+  ism-1114: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Enclosed cable reticulat
+  ism-1130: {type: procedural, verify: inspection, document: cabling, assumes: [shared-facility]}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Covers for enclosed cabl
+  ism-1164: {type: procedural, verify: inspection, document: cabling, assumes: [shared-facility]}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Sealing cable reticulati
+  ism-0195: {type: procedural, verify: inspection, document: cabling, assumes: [shared-facility]}
+  ism-0194: {type: procedural, verify: inspection, document: cabling, assumes: [shared-facility]}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Labelling conduits
+  ism-0201: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cables in walls
+  ism-1115: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Cables in party walls
+  ism-1133: {type: procedural, verify: inspection, document: cabling, assumes: [shared-facility]}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Wall penetrations
+  ism-1122: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Wall outlet boxes
+  ism-1105: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Labelling wall outlet bo
+  ism-1095: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Wall outlet box colours
+  ism-1822: {type: procedural, verify: inspection, document: cabling}
+  ism-1107: {type: procedural, verify: inspection, document: cabling}
+  ism-1720: {type: procedural, verify: inspection, document: cabling}
+  ism-1721: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Wall outlet box covers
+  ism-1109: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Fly lead installation
+  ism-0218: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Connecting cable reticul
+  ism-1102: {type: procedural, verify: inspection, document: cabling}
+  ism-1101: {type: procedural, verify: inspection, document: cabling}
+  ism-1103: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Terminating cables in ca
+  ism-1098: {type: procedural, verify: inspection, document: cabling}
+  ism-1100: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Terminating cables on pa
+  ism-0213: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Physical separation of c
+  ism-0216: {type: procedural, verify: inspection, document: cabling}
+  ism-0217: {type: procedural, verify: inspection, document: cabling}
+  ism-1116: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Audio secure rooms
+  ism-0198: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Cabling infrastructure / Power reticulation
+  ism-1123: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Emanation security / Electromagnetic interference
+  ism-0250: {type: procedural, verify: inspection, document: cabling}
+  # Guidelines for communications infrastructure / Emanation security / Emanation security doctrine
+  ism-1884: {type: procedural, verify: record, document: cabling}
+  # Guidelines for communications infrastructure / Emanation security / Emanation security risk asse
+  ism-1137: {type: procedural, verify: record, document: cabling}
+  ism-0249: {type: procedural, verify: record, document: cabling, assumes: [mobile-platforms]}
+  ism-0246: {type: procedural, verify: record, document: cabling}
+  ism-1885: {type: procedural, verify: record, document: cabling}
+  # Guidelines for communications systems / Telephone systems / Telephone system usage policy
+  ism-1078: {type: procedural, verify: document, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Telephone systems / Personnel awareness
+  ism-0229: {type: procedural, verify: record, document: communications, assumes: [telephone-system]}
+  ism-0230: {type: procedural, verify: record, document: communications, assumes: [telephone-system]}
+  ism-0231: {type: technical, verify: configuration, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Telephone systems / Protecting conversations
+  ism-0232: {type: technical, verify: configuration, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Telephone systems / Cordless telephone systems
+  ism-0233: {type: procedural, verify: record, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Telephone systems / Speakerphones
+  ism-0235: {type: procedural, verify: record, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Telephone systems / Off-hook audio protection
+  ism-0236: {type: technical, verify: configuration, document: communications, assumes: [telephone-system]}
+  ism-0931: {type: procedural, verify: inspection, document: communications, assumes: [telephone-system]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Vid
+  ism-1562: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Vid
+  ism-0546: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Pro
+  ism-0548: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-0547: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Vid
+  ism-0554: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-0553: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-0555: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-0551: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-1014: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Tra
+  ism-0549: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  ism-0556: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Int
+  ism-0558: {type: technical, verify: configuration, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Mic
+  ism-0559: {type: procedural, verify: inspection, document: communications, assumes: [video-or-ip-telephony]}
+  ism-1450: {type: procedural, verify: inspection, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Video conferencing and Internet Protocol telephony / Den
+  ism-1019: {type: procedural, verify: document, document: communications, assumes: [video-or-ip-telephony]}
+  ism-1805: {type: procedural, verify: document, document: communications, assumes: [video-or-ip-telephony]}
+  # Guidelines for communications systems / Multifunction devices / Multifunction device usage polic
+  ism-0588: {type: procedural, verify: document, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Multifunction devices / Connecting multifunction devices
+  ism-0245: {type: procedural, verify: inspection, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Multifunction devices / Authenticating to multifunction 
+  ism-1854: {type: technical, verify: configuration, document: communications, assumes: [multifunction-device]}
+  ism-0590: {type: technical, verify: configuration, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Multifunction devices / Scanning and copying documents o
+  ism-0589: {type: procedural, verify: record, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Multifunction devices / Logging multifunction device use
+  ism-1855: {type: technical, verify: configuration, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Multifunction devices / Observing multifunction device u
+  ism-1036: {type: procedural, verify: inspection, document: communications, assumes: [multifunction-device]}
+  # Guidelines for communications systems / Fax machines and services / Sending and receiving fax me
+  ism-2075: {type: procedural, verify: record, document: communications}
+  # Guidelines for enterprise mobility / Enterprise mobility / Privately owned mobile devices and de
+  ism-1297: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1400: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1866: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2095: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0694: {type: technical, verify: configuration, document: mobile-devices}
+  # Guidelines for enterprise mobility / Enterprise mobility / Organisation-owned mobile devices and
+  ism-1482: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Enterprise mobility / Mobile devices and desktop computers 
+  ism-0874: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0705: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device management / Mobile device management policy
+  ism-1533: {type: procedural, verify: document, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1195: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device management / Approved mobile platforms
+  ism-1867: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0687: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device management / Encrypted storage
+  ism-0869: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1868: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device management / Encrypted communications
+  ism-1085: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2108: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device management / Maintaining mobile device securi
+  ism-1886: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2096: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2097: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1887: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1888: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2098: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0863: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0864: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1366: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Mobile device usage policy
+  ism-1082: {type: procedural, verify: document, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Personnel awareness
+  ism-1083: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1299: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Using paging, message services and me
+  ism-0240: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Using Bluetooth functionality
+  ism-1196: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1200: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1198: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1199: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0682: {type: technical, verify: configuration, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Connecting mobile devices to connecte
+  ism-2099: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Using mobile devices within or near c
+  ism-2100: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-2101: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Using mobile devices in public spaces
+  ism-0866: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1145: {type: procedural, verify: inspection, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1644: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Maintaining control of mobile devices
+  ism-0871: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0870: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  ism-1084: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Mobile device emergency sanitisation 
+  ism-0701: {type: procedural, verify: document, document: mobile-devices, assumes: [mobile-devices]}
+  ism-0702: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices]}
+  # Guidelines for enterprise mobility / Mobile device usage / Before travelling overseas with mobil
+  ism-1298: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  ism-1554: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  ism-1555: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  # Guidelines for enterprise mobility / Mobile device usage / While travelling overseas with mobile
+  ism-1088: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  # Guidelines for enterprise mobility / Mobile device usage / After travelling overseas with mobile
+  ism-1300: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  ism-1556: {type: procedural, verify: record, document: mobile-devices, assumes: [mobile-devices, overseas-travel]}
+  # Guidelines for evaluated products / Evaluated product procurement / Evaluated product selection
+  ism-0280: {type: procedural, verify: record, document: supply-chain, assumes: [evaluated-products]}
+  # Guidelines for evaluated products / Evaluated product procurement / Delivery of evaluated produc
+  ism-0285: {type: procedural, verify: record, document: supply-chain, assumes: [evaluated-products]}
+  ism-0286: {type: procedural, verify: record, document: supply-chain, assumes: [high-assurance-equipment]}
+  # Guidelines for evaluated products / Evaluated product usage / Using evaluated products
+  ism-0289: {type: technical, verify: configuration, document: supply-chain, assumes: [evaluated-products]}
+  ism-0290: {type: technical, verify: configuration, document: supply-chain, assumes: [high-assurance-equipment]}
+  # Guidelines for information technology equipment / IT equipment usage / IT equipment management p
+  ism-1551: {type: procedural, verify: document, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment usage / Hardening IT equipment co
+  ism-1913: {type: procedural, verify: document, document: change-configuration}
+  ism-1858: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for information technology equipment / IT equipment usage / IT equipment registers
+  ism-0336: {type: procedural, verify: document, document: it-equipment}
+  ism-1869: {type: procedural, verify: document, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment usage / Labelling IT equipment
+  ism-0294: {type: procedural, verify: inspection, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment usage / Labelling high assurance 
+  ism-0296: {type: procedural, verify: record, document: it-equipment, assumes: [high-assurance-equipment]}
+  # Guidelines for information technology equipment / IT equipment usage / Classifying IT equipment
+  ism-0293: {type: procedural, verify: inspection, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment usage / Handling IT equipment
+  ism-1599: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment maintenance or repairs / Maintena
+  ism-1079: {type: procedural, verify: record, document: it-equipment, assumes: [high-assurance-equipment]}
+  # Guidelines for information technology equipment / IT equipment maintenance or repairs / On-site 
+  ism-0305: {type: procedural, verify: record, document: it-equipment}
+  ism-0307: {type: procedural, verify: record, document: it-equipment}
+  ism-0306: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment maintenance or repairs / Off-site
+  ism-0310: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment maintenance or repairs / Inspecti
+  ism-1598: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / IT
+  ism-0313: {type: procedural, verify: document, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / IT
+  ism-1741: {type: procedural, verify: document, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / Sa
+  ism-0311: {type: procedural, verify: record, document: it-equipment}
+  ism-1742: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / Sa
+  ism-1218: {type: procedural, verify: record, document: it-equipment, assumes: [caveated-data]}
+  ism-0312: {type: procedural, verify: record, document: it-equipment, assumes: [caveated-data]}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / De
+  ism-0315: {type: procedural, verify: record, document: it-equipment, assumes: [high-assurance-equipment]}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / Sa
+  ism-0317: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  ism-1219: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  ism-1220: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  ism-1221: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  ism-0318: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  ism-1534: {type: procedural, verify: record, document: it-equipment, assumes: [printer]}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / Sa
+  ism-1076: {type: procedural, verify: record, document: it-equipment}
+  ism-1222: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment sanitisation and destruction / Sa
+  ism-1223: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment disposal / IT equipment disposal 
+  ism-1550: {type: procedural, verify: document, document: it-equipment}
+  # Guidelines for information technology equipment / IT equipment disposal / Disposal of IT equipme
+  ism-1217: {type: procedural, verify: record, document: it-equipment}
+  ism-0321: {type: procedural, verify: record, document: it-equipment, assumes: [emanation-rated-equipment]}
+  ism-0316: {type: procedural, verify: record, document: it-equipment}
+  # Guidelines for media / Media usage / Media management policy
+  ism-1549: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media usage / Removable media usage policy
+  ism-1359: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media usage / Removable media register
+  ism-1713: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media usage / Labelling media
+  ism-0332: {type: procedural, verify: inspection, document: media}
+  # Guidelines for media / Media usage / Classifying media
+  ism-0323: {type: procedural, verify: record, document: media}
+  ism-0337: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media usage / Reclassifying media
+  ism-0325: {type: procedural, verify: record, document: media}
+  ism-0330: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media usage / Encrypting media
+  ism-1059: {type: technical, verify: configuration, document: media}
+  ism-0459: {type: technical, verify: configuration, document: media}
+  ism-2109: {type: technical, verify: configuration, document: media}
+  # Guidelines for media / Media usage / Handling media
+  ism-0831: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media usage / Sanitising media before first use
+  ism-1600: {type: procedural, verify: record, document: media}
+  ism-1642: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media usage / Using media for data transfers
+  ism-0347: {type: procedural, verify: record, document: media}
+  ism-0947: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Media sanitisation processes and procedures
+  ism-0348: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media sanitisation / Volatile media sanitisation
+  ism-0351: {type: procedural, verify: record, document: media}
+  ism-0352: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Treatment of volatile media following sanitisation
+  ism-0835: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Non-volatile magnetic media sanitisation
+  ism-0354: {type: procedural, verify: record, document: media}
+  ism-1065: {type: procedural, verify: record, document: media}
+  ism-1067: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Treatment of non-volatile magnetic media following s
+  ism-0356: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Non-volatile erasable programmable read-only memory 
+  ism-0357: {type: procedural, verify: record, document: media, assumes: [eprom-or-eeprom-media]}
+  # Guidelines for media / Media sanitisation / Non-volatile electrically erasable programmable read
+  ism-0836: {type: procedural, verify: record, document: media, assumes: [eprom-or-eeprom-media]}
+  # Guidelines for media / Media sanitisation / Treatment of non-volatile erasable and electrically 
+  ism-0358: {type: procedural, verify: record, document: media, assumes: [eprom-or-eeprom-media]}
+  # Guidelines for media / Media sanitisation / Non-volatile flash memory media sanitisation
+  ism-0359: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Treatment of non-volatile flash memory media followi
+  ism-0360: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media sanitisation / Media that cannot be successfully sanitised
+  ism-1735: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media destruction / Media destruction processes and procedures
+  ism-0363: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media destruction / Media that cannot be sanitised
+  ism-0350: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media destruction / Media destruction equipment
+  ism-1361: {type: procedural, verify: record, document: media}
+  ism-1160: {type: procedural, verify: record, document: media, assumes: [degausser]}
+  # Guidelines for media / Media destruction / Media destruction methods
+  ism-1517: {type: procedural, verify: record, document: media, assumes: [microform-media]}
+  ism-1722: {type: procedural, verify: record, document: media}
+  ism-1723: {type: procedural, verify: record, document: media, assumes: [floppy-disks]}
+  ism-1724: {type: procedural, verify: record, document: media}
+  ism-1725: {type: procedural, verify: record, document: media, assumes: [magnetic-tape]}
+  ism-1726: {type: procedural, verify: record, document: media}
+  ism-1727: {type: procedural, verify: record, document: media}
+  ism-0368: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media destruction / Treatment of media waste particles
+  ism-1728: {type: procedural, verify: record, document: media}
+  ism-1729: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media destruction / Degaussing magnetic media
+  ism-0361: {type: procedural, verify: record, document: media, assumes: [degausser]}
+  ism-0362: {type: procedural, verify: record, document: media, assumes: [degausser]}
+  ism-1641: {type: procedural, verify: record, document: media, assumes: [degausser]}
+  # Guidelines for media / Media destruction / Supervision of destruction
+  ism-0370: {type: procedural, verify: record, document: media}
+  ism-0371: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media destruction / Supervision of accountable material destruction
+  ism-0372: {type: procedural, verify: record, document: media, assumes: [accountable-material]}
+  ism-0373: {type: procedural, verify: record, document: media, assumes: [accountable-material]}
+  # Guidelines for media / Media destruction / Outsourcing media destruction
+  ism-0839: {type: procedural, verify: record, document: media, assumes: [accountable-material]}
+  ism-0840: {type: procedural, verify: record, document: media}
+  # Guidelines for media / Media disposal / Media disposal processes and procedures
+  ism-0374: {type: procedural, verify: document, document: media}
+  # Guidelines for media / Media disposal / Disposal of media
+  ism-0378: {type: procedural, verify: record, document: media}
+  ism-0375: {type: procedural, verify: record, document: media}
+  # Guidelines for system hardening / Operating system hardening / Operating system selection
+  ism-1743: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for system hardening / Operating system hardening / Operating system releases and ver
+  ism-1407: {type: technical, verify: configuration, document: change-configuration}
+  ism-1408: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Standard operating environments
+  ism-1406: {type: technical, verify: configuration, document: change-configuration}
+  ism-1608: {type: procedural, verify: record, document: change-configuration}
+  ism-1588: {type: procedural, verify: record, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Hardening operating system config
+  ism-1914: {type: procedural, verify: document, document: change-configuration}
+  ism-1409: {type: technical, verify: configuration, document: change-configuration}
+  ism-1601: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-0383: {type: technical, verify: configuration, document: change-configuration}
+  ism-0380: {type: technical, verify: configuration, document: change-configuration}
+  ism-0341: {type: technical, verify: configuration, document: change-configuration}
+  ism-1654: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1655: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1492: {type: technical, verify: configuration, document: change-configuration}
+  ism-1745: {type: technical, verify: configuration, document: change-configuration}
+  ism-2127: {type: technical, verify: configuration, document: change-configuration}
+  ism-1896: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-2128: {type: technical, verify: configuration, document: change-configuration}
+  ism-1584: {type: technical, verify: configuration, document: change-configuration}
+  ism-1491: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  # Guidelines for system hardening / Operating system hardening / Application management
+  ism-1592: {type: technical, verify: configuration, document: change-configuration}
+  ism-0382: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Application control
+  ism-0843: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1490: {type: technical, verify: configuration, document: change-configuration}
+  ism-1656: {type: technical, verify: configuration, document: change-configuration}
+  ism-1657: {type: technical, verify: configuration, document: change-configuration}
+  ism-1658: {type: technical, verify: configuration, document: change-configuration}
+  ism-0955: {type: technical, verify: configuration, document: change-configuration}
+  ism-1471: {type: technical, verify: configuration, document: change-configuration}
+  ism-1392: {type: technical, verify: configuration, document: change-configuration}
+  ism-1746: {type: technical, verify: configuration, document: change-configuration}
+  ism-1544: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1659: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1582: {type: procedural, verify: record, document: change-configuration}
+  ism-0846: {type: technical, verify: configuration, document: change-configuration}
+  ism-1660: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system hardening / Operating system hardening / Command Shell
+  ism-1889: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system hardening / Operating system hardening / PowerShell
+  ism-1621: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1622: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  ism-1623: {type: technical, verify: configuration, document: security-monitoring, assumes: [microsoft-windows]}
+  ism-1624: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-windows]}
+  # Guidelines for system hardening / Operating system hardening / Windows Management Instrumentatio
+  ism-2129: {type: technical, verify: configuration, document: security-monitoring, assumes: [microsoft-windows]}
+  # Guidelines for system hardening / Operating system hardening / Host-based intrusion detection an
+  ism-1341: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1034: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Software firewall
+  ism-1416: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Antivirus application
+  ism-1417: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Device access control
+  ism-1418: {type: technical, verify: configuration, document: change-configuration}
+  ism-0343: {type: technical, verify: configuration, document: change-configuration}
+  ism-0345: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Operating system hardening / Operating system event logging
+  ism-1976: {type: technical, verify: configuration, document: security-monitoring, assumes: [apple-macos]}
+  ism-1977: {type: technical, verify: configuration, document: security-monitoring, assumes: [linux]}
+  ism-0582: {type: technical, verify: configuration, document: security-monitoring, assumes: [microsoft-windows]}
+  # Guidelines for system hardening / User application hardening / User application selection
+  ism-0938: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for system hardening / User application hardening / User application releases
+  ism-1467: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / User application hardening / Hardening user application config
+  ism-1915: {type: procedural, verify: document, document: change-configuration}
+  ism-2110: {type: technical, verify: configuration, document: change-configuration}
+  ism-1806: {type: technical, verify: configuration, document: change-configuration}
+  ism-1470: {type: technical, verify: configuration, document: change-configuration}
+  ism-1235: {type: technical, verify: configuration, document: change-configuration}
+  ism-2111: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / User application hardening / Artificial intelligence applicati
+  ism-2112: {type: technical, verify: configuration, document: change-configuration, assumes: [ai-applications]}
+  ism-2113: {type: technical, verify: configuration, document: change-configuration, assumes: [ai-applications]}
+  ism-2114: {type: technical, verify: configuration, document: change-configuration, assumes: [ai-applications]}
+  ism-2169: {type: technical, verify: configuration, document: change-configuration, assumes: [ai-applications]}
+  # Guidelines for system hardening / User application hardening / Email clients
+  ism-1748: {type: technical, verify: configuration, document: change-configuration, assumes: [email-client]}
+  # Guidelines for system hardening / User application hardening / Office productivity suites
+  ism-1859: {type: technical, verify: configuration, document: change-configuration, assumes: [office-suite]}
+  ism-1667: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1668: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1669: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1542: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1823: {type: technical, verify: configuration, document: change-configuration, assumes: [office-suite]}
+  ism-1671: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1488: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1672: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1673: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1674: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1890: {type: procedural, verify: record, document: change-configuration, assumes: [microsoft-office]}
+  ism-1487: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1675: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1891: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  ism-1676: {type: procedural, verify: record, document: change-configuration, assumes: [microsoft-office]}
+  ism-1489: {type: technical, verify: configuration, document: change-configuration, assumes: [microsoft-office]}
+  # Guidelines for system hardening / User application hardening / Portable Document Format applicat
+  ism-1670: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1860: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1824: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  # Guidelines for system hardening / User application hardening / Security products
+  ism-1825: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / User application hardening / Web browsers
+  ism-1486: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1485: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1412: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  ism-1585: {type: technical, verify: configuration, document: change-configuration, assumes: [workstations]}
+  # Guidelines for system hardening / Server application hardening / Server application selection
+  ism-1826: {type: procedural, verify: record, document: supply-chain}
+  # Guidelines for system hardening / Server application hardening / Server application releases
+  ism-1483: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Server application hardening / Hardening server application co
+  ism-1916: {type: procedural, verify: document, document: change-configuration}
+  ism-1246: {type: technical, verify: configuration, document: change-configuration}
+  ism-1260: {type: technical, verify: configuration, document: change-configuration}
+  ism-1247: {type: technical, verify: configuration, document: change-configuration}
+  ism-2115: {type: technical, verify: configuration, document: change-configuration}
+  ism-1245: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Server application hardening / Restricting privileges for serv
+  ism-1249: {type: technical, verify: configuration, document: change-configuration}
+  ism-1250: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory serv
+  ism-1926: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1927: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1928: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1830: {type: technical, verify: configuration, document: security-monitoring, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory Doma
+  ism-1827: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1929: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1828: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1829: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1930: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1931: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory Doma
+  ism-1832: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1932: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1933: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-2010: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1834: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1833: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1934: {type: procedural, verify: record, document: change-configuration, assumes: [active-directory]}
+  ism-1835: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1935: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1836: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1838: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1936: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1937: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1839: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1840: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1841: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1842: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1843: {type: procedural, verify: record, document: change-configuration, assumes: [active-directory]}
+  ism-1844: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1938: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory Doma
+  ism-1620: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1939: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1940: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1941: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1942: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1845: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1846: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory Cert
+  ism-1943: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1944: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1945: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1946: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1947: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1948: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-2130: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-2131: {type: procedural, verify: record, document: change-configuration, assumes: [active-directory]}
+  ism-2132: {type: technical, verify: configuration, document: security-monitoring, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Active Directory Fede
+  ism-1949: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Microsoft Entra Connect
+  ism-1950: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1951: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  ism-1952: {type: technical, verify: configuration, document: change-configuration, assumes: [active-directory]}
+  # Guidelines for system hardening / Server application hardening / Server application event loggin
+  ism-1978: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1979: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system hardening / Virtualisation hardening / Functional separation between opera
+  ism-1460: {type: procedural, verify: record, document: supply-chain}
+  ism-1604: {type: technical, verify: configuration, document: change-configuration}
+  ism-1605: {type: technical, verify: configuration, document: change-configuration}
+  ism-1606: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1848: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1607: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1461: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for system access / Identity and access management / System usage policy
+  ism-1864: {type: procedural, verify: document, document: access-control}
+  # Guidelines for system access / Identity and access management / System access requirements
+  ism-0432: {type: procedural, verify: document, document: ssp}
+  ism-0434: {type: procedural, verify: record, document: access-control}
+  ism-0435: {type: procedural, verify: record, document: access-control}
+  ism-1865: {type: procedural, verify: record, document: access-control}
+  ism-0408: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / User identification
+  ism-0414: {type: technical, verify: configuration, document: access-control}
+  ism-0415: {type: technical, verify: configuration, document: access-control}
+  ism-1583: {type: procedural, verify: record, document: access-control, assumes: [contractors]}
+  ism-0420: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  # Guidelines for system access / Identity and access management / Artificial intelligence agent id
+  ism-2133: {type: technical, verify: configuration, document: access-control, assumes: [ai-agents]}
+  # Guidelines for system access / Identity and access management / Unprivileged access to systems
+  ism-0405: {type: procedural, verify: record, document: access-control}
+  ism-1852: {type: technical, verify: configuration, document: access-control}
+  ism-1566: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system access / Identity and access management / Unprivileged access to systems b
+  ism-0409: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  ism-0411: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  # Guidelines for system access / Identity and access management / Privileged access to systems
+  ism-1507: {type: procedural, verify: record, document: access-control}
+  ism-1508: {type: technical, verify: configuration, document: access-control}
+  ism-1175: {type: technical, verify: configuration, document: access-control}
+  ism-1883: {type: technical, verify: configuration, document: access-control}
+  ism-1649: {type: technical, verify: configuration, document: access-control}
+  ism-0445: {type: technical, verify: configuration, document: access-control}
+  ism-1263: {type: technical, verify: configuration, document: access-control}
+  ism-1509: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1650: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system access / Identity and access management / Privileged access to systems by 
+  ism-0446: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  ism-0447: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  # Guidelines for system access / Identity and access management / Recording authorisation for pers
+  ism-0407: {type: procedural, verify: record, document: access-control}
+  # Guidelines for system access / Identity and access management / Artificial intelligence agent re
+  ism-2134: {type: procedural, verify: record, document: access-control, assumes: [ai-agents]}
+  ism-2135: {type: procedural, verify: record, document: access-control, assumes: [ai-agents]}
+  # Guidelines for system access / Identity and access management / Suspension of access to systems
+  ism-0430: {type: procedural, verify: record, document: access-control}
+  ism-1591: {type: procedural, verify: record, document: access-control}
+  ism-1404: {type: technical, verify: configuration, document: access-control}
+  ism-1648: {type: technical, verify: configuration, document: access-control}
+  ism-1647: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Temporary access to systems
+  ism-0441: {type: procedural, verify: record, document: access-control}
+  ism-0443: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  # Guidelines for system access / Identity and access management / Emergency access to systems
+  ism-1610: {type: procedural, verify: document, document: access-control}
+  ism-1611: {type: procedural, verify: record, document: access-control}
+  ism-1612: {type: procedural, verify: record, document: access-control}
+  ism-1614: {type: procedural, verify: record, document: access-control}
+  ism-1615: {type: procedural, verify: record, document: access-control}
+  ism-1613: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system access / Identity and access management / Control of Australian systems
+  ism-0078: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  ism-0854: {type: procedural, verify: record, document: access-control, assumes: [caveated-data]}
+  # Guidelines for system access / Identity and access management / Authenticating to systems
+  ism-1546: {type: technical, verify: configuration, document: access-control}
+  ism-2136: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Insecure authentication methods
+  ism-1603: {type: technical, verify: configuration, document: access-control}
+  ism-1055: {type: technical, verify: configuration, document: access-control, assumes: [microsoft-windows]}
+  ism-2076: {type: technical, verify: configuration, document: access-control}
+  ism-2077: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Multi-factor authentication
+  ism-1504: {type: technical, verify: configuration, document: access-control}
+  ism-1679: {type: technical, verify: configuration, document: access-control}
+  ism-1680: {type: technical, verify: configuration, document: access-control}
+  ism-1892: {type: technical, verify: configuration, document: access-control, assumes: [online-customer-services]}
+  ism-1893: {type: technical, verify: configuration, document: access-control, assumes: [online-customer-services]}
+  ism-1681: {type: technical, verify: configuration, document: access-control, assumes: [online-customer-services]}
+  ism-1919: {type: technical, verify: configuration, document: access-control}
+  ism-1173: {type: technical, verify: configuration, document: access-control}
+  ism-0974: {type: technical, verify: configuration, document: access-control}
+  ism-1505: {type: technical, verify: configuration, document: access-control}
+  ism-1401: {type: technical, verify: configuration, document: access-control}
+  ism-1872: {type: technical, verify: configuration, document: access-control}
+  ism-1874: {type: technical, verify: configuration, document: access-control, assumes: [online-customer-services]}
+  ism-1682: {type: technical, verify: configuration, document: access-control}
+  ism-1894: {type: technical, verify: configuration, document: access-control}
+  ism-2011: {type: technical, verify: configuration, document: access-control}
+  ism-1920: {type: technical, verify: configuration, document: access-control}
+  ism-1683: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system access / Identity and access management / Single-factor authentication
+  ism-0417: {type: technical, verify: configuration, document: access-control}
+  ism-1895: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for system access / Identity and access management / User account lockouts
+  ism-1403: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Session locking
+  ism-0428: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Screen locking
+  ism-2012: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Session termination
+  ism-0853: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Identity and access management / Third-party application access a
+  ism-2137: {type: technical, verify: configuration, document: access-control}
+  ism-2138: {type: procedural, verify: record, document: access-control}
+  ism-2139: {type: technical, verify: configuration, document: security-monitoring}
+  ism-2140: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Credential management / Password strength
+  ism-1559: {type: technical, verify: configuration, document: access-control}
+  ism-1560: {type: technical, verify: configuration, document: access-control}
+  ism-1561: {type: technical, verify: configuration, document: access-control}
+  ism-0421: {type: technical, verify: configuration, document: access-control}
+  ism-1557: {type: technical, verify: configuration, document: access-control}
+  ism-0422: {type: technical, verify: configuration, document: access-control}
+  ism-1558: {type: procedural, verify: record, document: access-control}
+  ism-2078: {type: technical, verify: configuration, document: access-control}
+  ism-2079: {type: technical, verify: configuration, document: access-control}
+  ism-2080: {type: technical, verify: configuration, document: access-control}
+  ism-2081: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Credential management / Setting credentials for user accounts
+  ism-1593: {type: procedural, verify: record, document: access-control}
+  ism-1227: {type: technical, verify: configuration, document: access-control}
+  ism-1594: {type: procedural, verify: record, document: access-control}
+  ism-1595: {type: technical, verify: configuration, document: access-control}
+  ism-1596: {type: procedural, verify: record, document: access-control}
+  # Guidelines for system access / Credential management / Setting credentials for built-in Administ
+  ism-1953: {type: technical, verify: configuration, document: access-control, assumes: [active-directory]}
+  ism-1685: {type: technical, verify: configuration, document: access-control}
+  ism-1795: {type: technical, verify: configuration, document: access-control}
+  ism-1954: {type: technical, verify: configuration, document: access-control}
+  ism-1619: {type: technical, verify: configuration, document: access-control, assumes: [active-directory]}
+  # Guidelines for system access / Credential management / Application and workload credentials
+  ism-2141: {type: technical, verify: configuration, document: access-control}
+  ism-2142: {type: technical, verify: configuration, document: access-control}
+  ism-2143: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Credential management / Changing credentials
+  ism-1590: {type: procedural, verify: record, document: access-control}
+  ism-2144: {type: procedural, verify: record, document: access-control}
+  ism-1955: {type: technical, verify: configuration, document: access-control, assumes: [active-directory]}
+  ism-1847: {type: procedural, verify: record, document: access-control, assumes: [active-directory]}
+  ism-1956: {type: procedural, verify: record, document: access-control, assumes: [active-directory]}
+  # Guidelines for system access / Credential management / Revoking credentials
+  ism-2145: {type: procedural, verify: record, document: access-control}
+  ism-2146: {type: procedural, verify: record, document: access-control}
+  # Guidelines for system access / Credential management / Protecting credentials
+  ism-1597: {type: technical, verify: configuration, document: access-control}
+  ism-1980: {type: technical, verify: configuration, document: access-control}
+  ism-0418: {type: procedural, verify: inspection, document: access-control}
+  ism-1402: {type: technical, verify: configuration, document: access-control}
+  ism-1957: {type: technical, verify: configuration, document: access-control, assumes: [active-directory]}
+  ism-1861: {type: technical, verify: configuration, document: access-control, assumes: [microsoft-windows]}
+  ism-1686: {type: technical, verify: configuration, document: access-control, assumes: [microsoft-windows]}
+  ism-1897: {type: technical, verify: configuration, document: access-control, assumes: [microsoft-windows]}
+  ism-1749: {type: technical, verify: configuration, document: access-control, assumes: [microsoft-windows]}
+  ism-1875: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system access / Credential management / Protecting authentication artefacts
+  ism-2147: {type: technical, verify: configuration, document: access-control}
+  ism-2148: {type: technical, verify: configuration, document: access-control}
+  # Guidelines for system management / System administration / System administration processes and p
+  ism-0042: {type: procedural, verify: document, document: system-administration}
+  ism-1211: {type: procedural, verify: record, document: system-administration}
+  # Guidelines for system management / System administration / Separate privileged operating environ
+  ism-1898: {type: technical, verify: configuration, document: system-administration}
+  ism-1380: {type: technical, verify: configuration, document: system-administration}
+  ism-1687: {type: technical, verify: configuration, document: system-administration}
+  ism-1688: {type: technical, verify: configuration, document: system-administration}
+  ism-1689: {type: technical, verify: configuration, document: system-administration}
+  ism-1958: {type: technical, verify: configuration, document: system-administration, assumes: [active-directory]}
+  # Guidelines for system management / System administration / Administrative infrastructure
+  ism-1385: {type: technical, verify: configuration, document: system-administration}
+  ism-1750: {type: technical, verify: configuration, document: system-administration}
+  ism-1386: {type: technical, verify: configuration, document: system-administration}
+  ism-1387: {type: technical, verify: configuration, document: system-administration}
+  ism-1899: {type: technical, verify: configuration, document: system-administration}
+  # Guidelines for system management / System administration / Administrative tools
+  ism-2149: {type: procedural, verify: record, document: system-administration}
+  ism-2150: {type: technical, verify: configuration, document: system-administration}
+  # Guidelines for system management / System administration / Software registers
+  ism-1493: {type: procedural, verify: record, document: system-administration}
+  ism-1643: {type: procedural, verify: record, document: system-administration}
+  # Guidelines for system management / System administration / Automated asset identification
+  ism-1807: {type: technical, verify: configuration, document: system-administration}
+  ism-2170: {type: technical, verify: configuration, document: system-administration}
+  ism-2171: {type: technical, verify: configuration, document: system-administration}
+  # Guidelines for system management / Vulnerability management / Vulnerability management processes
+  ism-2172: {type: procedural, verify: document, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Determining vulnerability remediat
+  ism-2173: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2174: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2175: {type: procedural, verify: document, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Vulnerability response timeframes
+  ism-2176: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2177: {type: procedural, verify: document, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Commencement of vulnerability resp
+  ism-2178: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2179: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2180: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2181: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-2182: {type: procedural, verify: document, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Vulnerabilities being exploited ag
+  ism-2183: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2184: {type: procedural, verify: record, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Vulnerabilities with working explo
+  ism-2185: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-2186: {type: technical, verify: configuration, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Critical vulnerabilities without k
+  ism-2187: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-2188: {type: technical, verify: configuration, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Non-critical vulnerabilities witho
+  ism-2189: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-2190: {type: technical, verify: configuration, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Vulnerabilities that contribute to
+  ism-2191: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2192: {type: procedural, verify: record, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Vulnerabilities without permanent 
+  ism-2193: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2194: {type: procedural, verify: record, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Verifying vulnerability mitigation
+  ism-2195: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2196: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2197: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2198: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2199: {type: procedural, verify: record, document: vulnerability-patch}
+  ism-2200: {type: procedural, verify: record, document: vulnerability-patch}
+  # Guidelines for system management / Vulnerability management / Patch management processes and pro
+  ism-1143: {type: procedural, verify: document, document: vulnerability-patch}
+  ism-0298: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-0300: {type: procedural, verify: record, document: vulnerability-patch, assumes: [high-assurance-equipment]}
+  # Guidelines for system management / Vulnerability management / Cessation of support
+  ism-1905: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1704: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-0304: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1501: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1753: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1981: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1982: {type: technical, verify: configuration, document: vulnerability-patch}
+  ism-1809: {type: procedural, verify: record, document: vulnerability-patch}
+  # Guidelines for system management / Data backup and restoration / Digital preservation policy
+  ism-1510: {type: procedural, verify: document, document: backup-restoration}
+  # Guidelines for system management / Data backup and restoration / Data backup and restoration pro
+  ism-1547: {type: procedural, verify: document, document: backup-restoration}
+  ism-1548: {type: procedural, verify: document, document: backup-restoration}
+  # Guidelines for system management / Data backup and restoration / Performing and retaining backup
+  ism-1511: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1810: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1811: {type: technical, verify: configuration, document: backup-restoration}
+  # Guidelines for system management / Data backup and restoration / Backup access
+  ism-1812: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1813: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1705: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1706: {type: technical, verify: configuration, document: backup-restoration}
+  # Guidelines for system management / Data backup and restoration / Backup modification and deletio
+  ism-1814: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1707: {type: technical, verify: configuration, document: backup-restoration}
+  ism-1708: {type: technical, verify: configuration, document: backup-restoration}
+  ism-2151: {type: technical, verify: configuration, document: backup-restoration}
+  ism-2152: {type: technical, verify: configuration, document: backup-restoration}
+  # Guidelines for system management / Data backup and restoration / Testing restoration of backups
+  ism-1515: {type: procedural, verify: record, document: backup-restoration}
+  # Guidelines for security assurance / Security monitoring / Security monitoring policy
+  ism-0580: {type: procedural, verify: document, document: security-monitoring}
+  # Guidelines for security assurance / Security monitoring / Centralised event logging facility
+  ism-1405: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1983: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1984: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1985: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1815: {type: technical, verify: configuration, document: security-monitoring}
+  ism-0988: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for security assurance / Security monitoring / Event log details
+  ism-0585: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1959: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for security assurance / Security monitoring / Event log monitoring
+  ism-0120: {type: procedural, verify: record, document: security-monitoring}
+  ism-2116: {type: procedural, verify: record, document: security-monitoring}
+  ism-2117: {type: procedural, verify: record, document: security-monitoring}
+  ism-1986: {type: procedural, verify: record, document: security-monitoring}
+  ism-1906: {type: procedural, verify: record, document: security-monitoring}
+  ism-1907: {type: procedural, verify: record, document: security-monitoring}
+  ism-0109: {type: procedural, verify: record, document: security-monitoring, assumes: [workstations]}
+  ism-1987: {type: procedural, verify: record, document: security-monitoring}
+  ism-1960: {type: procedural, verify: record, document: security-monitoring}
+  ism-1961: {type: procedural, verify: record, document: security-monitoring}
+  ism-1228: {type: procedural, verify: record, document: security-monitoring}
+  # Guidelines for security assurance / Security monitoring / Threat hunting
+  ism-2153: {type: procedural, verify: record, document: security-monitoring}
+  # Guidelines for security assurance / Security monitoring / Event log retention
+  ism-1988: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for security assurance / Security assessments / Vulnerability scanning
+  ism-1808: {type: technical, verify: configuration, document: continuous-monitoring}
+  ism-2201: {type: technical, verify: configuration, document: continuous-monitoring}
+  ism-2202: {type: technical, verify: configuration, document: continuous-monitoring}
+  ism-2203: {type: technical, verify: configuration, document: continuous-monitoring}
+  ism-2204: {type: procedural, verify: record, document: continuous-monitoring}
+  # Guidelines for security assurance / Security assessments / Attack-path analysis
+  ism-2205: {type: technical, verify: configuration, document: continuous-monitoring}
+  ism-2206: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-2207: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-2208: {type: procedural, verify: record, document: continuous-monitoring}
+  # Guidelines for security assurance / Security assessments / Vulnerability assessments and penetra
+  ism-2118: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-2209: {type: procedural, verify: record, document: continuous-monitoring}
+  ism-2119: {type: procedural, verify: record, document: continuous-monitoring}
+  # Guidelines for software development / Software development fundamentals / Development, testing, 
+  ism-0400: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1419: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1420: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Authoritative source f
+  ism-2023: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2024: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1422: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1816: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Issue tracking
+  ism-2025: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Secure software develo
+  ism-2120: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2033: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2034: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2035: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2036: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2121: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2037: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2038: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-0401: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1238: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2039: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2040: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2041: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2042: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1780: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2043: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1796: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1797: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2044: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2045: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2046: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2047: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2048: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2049: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2050: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2051: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2052: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1798: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  ism-2053: {type: procedural, verify: document, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Continuous integration
+  ism-2210: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2211: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2212: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2213: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2214: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2215: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2216: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2217: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2218: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2219: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2220: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2221: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2222: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2223: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2224: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Continuous integration
+  ism-2225: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2226: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2227: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2228: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2229: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software artefacts
+  ism-2026: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2027: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2028: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2102: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2029: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2230: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2154: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2030: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Build solution
+  ism-2031: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2155: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2032: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software bill of mater
+  ism-2054: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1730: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Cryptographic bill of 
+  ism-2082: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2083: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software build provena
+  ism-2055: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2056: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Network application pr
+  ism-1818: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2013: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1817: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2014: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1910: {type: technical, verify: configuration, document: security-monitoring, assumes: [software-development]}
+  ism-2015: {type: technical, verify: configuration, document: security-monitoring, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software input handlin
+  ism-1240: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2016: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2057: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2058: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2059: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software interaction w
+  ism-1275: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1276: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1278: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-1536: {type: technical, verify: configuration, document: security-monitoring, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software security test
+  ism-2061: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2060: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2062: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-0402: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2122: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Vulnerability disclosu
+  ism-1616: {type: procedural, verify: record, document: software-development}
+  ism-1755: {type: procedural, verify: document, document: software-development}
+  ism-1756: {type: procedural, verify: document, document: software-development}
+  ism-1717: {type: technical, verify: configuration, document: software-development, assumes: [internet-facing-website]}
+  # Guidelines for software development / Software development fundamentals / Reporting and resolvin
+  ism-1908: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1754: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1909: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Software development fundamentals / Software event logging
+  ism-1911: {type: technical, verify: configuration, document: security-monitoring, assumes: [software-development]}
+  # Guidelines for software development / Artificial intelligence application development / Secure a
+  ism-2084: {type: procedural, verify: document, document: software-development, assumes: [ai-application-development]}
+  ism-2072: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2085: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Data col
+  ism-2103: {type: procedural, verify: record, document: software-development, assumes: [ai-application-development]}
+  ism-2123: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Artifici
+  ism-2086: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2087: {type: procedural, verify: record, document: software-development, assumes: [ai-application-development]}
+  ism-2088: {type: procedural, verify: record, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Unbounde
+  ism-2089: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2090: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2091: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Excessiv
+  ism-2092: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2093: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2156: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2157: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2158: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  ism-2159: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Prompt i
+  ism-1924: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Artificial intelligence application development / Sensitiv
+  ism-2094: {type: technical, verify: configuration, document: software-development, assumes: [ai-application-development]}
+  # Guidelines for software development / Mobile application development / Secure mobile application
+  ism-1922: {type: procedural, verify: record, document: software-development, assumes: [mobile-application-development]}
+  # Guidelines for software development / Web application development / Secure web application desig
+  ism-1239: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-0971: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1849: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-1850: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  ism-2063: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2064: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2065: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2066: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  ism-2067: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Web application development / Web security policy response
+  ism-1424: {type: technical, verify: configuration, document: software-development}
+  # Guidelines for software development / Web application development / Web application interactions
+  ism-1552: {type: technical, verify: configuration, document: software-development}
+  # Guidelines for software development / Web application development / Web application programming 
+  ism-1851: {type: procedural, verify: record, document: software-development, assumes: [software-development]}
+  # Guidelines for software development / Web application development / Web application output encod
+  ism-1241: {type: technical, verify: configuration, document: software-development, assumes: [software-development]}
+  # Guidelines for database systems / Database servers / Functional separation between database serv
+  ism-1269: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Database servers / Communications between database servers and
+  ism-1277: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Database servers / Network environment
+  ism-1270: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  ism-1271: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  ism-1272: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Database servers / Segregation of development, testing, stagin
+  ism-1273: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Databases / Database register
+  ism-1243: {type: procedural, verify: document, document: database, assumes: [databases]}
+  # Guidelines for database systems / Databases / Protecting databases
+  ism-1256: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Databases / Protecting database contents
+  ism-0393: {type: procedural, verify: record, document: database, assumes: [databases]}
+  ism-1255: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  ism-1268: {type: technical, verify: configuration, document: database, assumes: [databases]}
+  # Guidelines for database systems / Databases / Segregation of development, testing, staging and p
+  ism-1274: {type: procedural, verify: record, document: database, assumes: [databases]}
+  # Guidelines for database systems / Databases / Database event logging
+  ism-1537: {type: technical, verify: configuration, document: security-monitoring, assumes: [databases]}
+  # Guidelines for email / Email usage / Email usage policy
+  ism-0264: {type: procedural, verify: document, document: email}
+  # Guidelines for email / Email usage / Webmail services
+  ism-0267: {type: technical, verify: configuration, document: email}
+  # Guidelines for email / Email usage / Protective markings for emails
+  ism-0270: {type: procedural, verify: record, document: email, assumes: [protective-markings]}
+  # Guidelines for email / Email usage / Protective marking tools
+  ism-0271: {type: technical, verify: configuration, document: email, assumes: [protective-markings]}
+  ism-0272: {type: technical, verify: configuration, document: email, assumes: [protective-markings]}
+  ism-1089: {type: technical, verify: configuration, document: email, assumes: [protective-markings]}
+  # Guidelines for email / Email usage / Handling emails with inappropriate, invalid or missing prot
+  ism-0565: {type: technical, verify: configuration, document: email, assumes: [email-server, protective-markings]}
+  ism-1023: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email usage / Email distribution lists
+  ism-0269: {type: procedural, verify: record, document: email, assumes: [caveated-data]}
+  # Guidelines for email / Email gateways and servers / Centralised email gateways
+  ism-0569: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  ism-0571: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Email gateway maintenance activities
+  ism-0570: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Open relay email servers
+  ism-0567: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Email server transport encryption
+  ism-0572: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  ism-1589: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Sender Policy Framework
+  ism-0574: {type: technical, verify: configuration, document: email}
+  ism-1183: {type: technical, verify: configuration, document: email}
+  ism-1151: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / DomainKeys Identified Mail
+  ism-0861: {type: technical, verify: configuration, document: email}
+  ism-1026: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  ism-1027: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Domain-based Message Authentication, Reporti
+  ism-1540: {type: technical, verify: configuration, document: email}
+  ism-1799: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Email content filtering
+  ism-1234: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Blocking suspicious emails
+  ism-1502: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for email / Email gateways and servers / Notifications of undeliverable emails
+  ism-1024: {type: technical, verify: configuration, document: email, assumes: [email-server]}
+  # Guidelines for networking / Network design and configuration / Network documentation
+  ism-0518: {type: procedural, verify: document, document: network}
+  ism-0516: {type: procedural, verify: document, document: network}
+  ism-1912: {type: procedural, verify: document, document: network}
+  ism-1178: {type: procedural, verify: record, document: network}
+  # Guidelines for networking / Network design and configuration / Network segmentation and segregat
+  ism-1181: {type: technical, verify: configuration, document: network}
+  ism-1577: {type: technical, verify: configuration, document: network, assumes: [service-providers]}
+  # Guidelines for networking / Network design and configuration / Using virtual local area networks
+  ism-1532: {type: technical, verify: configuration, document: network}
+  ism-0529: {type: technical, verify: configuration, document: network}
+  ism-0530: {type: technical, verify: configuration, document: network}
+  ism-0535: {type: technical, verify: configuration, document: network}
+  ism-1364: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Functional separation between net
+  ism-2068: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Networked management interfaces
+  ism-1863: {type: technical, verify: configuration, document: network}
+  ism-2160: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Functional separation between ser
+  ism-0385: {type: technical, verify: configuration, document: network}
+  ism-1479: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Network encryption
+  ism-1781: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Using Internet Protocol version 6
+  ism-1186: {type: technical, verify: configuration, document: network}
+  ism-1428: {type: technical, verify: configuration, document: network}
+  ism-1429: {type: technical, verify: configuration, document: network}
+  ism-1430: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Network access controls
+  ism-0520: {type: technical, verify: configuration, document: network}
+  ism-1182: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / 802.1X authentication and key exc
+  ism-1321: {type: technical, verify: configuration, document: network}
+  ism-1711: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  # Guidelines for networking / Network design and configuration / Evaluation of 802.1X implementati
+  ism-1322: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  # Guidelines for networking / Network design and configuration / Generating and issuing X.509 cert
+  ism-1323: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  ism-1324: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  ism-1327: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  # Guidelines for networking / Network design and configuration / Remote Authentication Dial-In Use
+  ism-1454: {type: technical, verify: configuration, document: network, assumes: ["802.1x"]}
+  # Guidelines for networking / Network design and configuration / Network management traffic
+  ism-1006: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Using the Server Message Block pr
+  ism-1962: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Using the Simple Network Manageme
+  ism-1311: {type: technical, verify: configuration, document: network}
+  ism-1312: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Using network-based intrusion det
+  ism-1028: {type: technical, verify: configuration, document: network}
+  ism-1030: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Blocking anonymity network traffi
+  ism-1627: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  ism-1628: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Encrypted Domain Name System Serv
+  ism-2017: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Domain Name System Security Exten
+  ism-2231: {type: technical, verify: configuration, document: network}
+  ism-2232: {type: technical, verify: configuration, document: network}
+  ism-2233: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Protective Domain Name System Ser
+  ism-1782: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Network device integrity
+  ism-1800: {type: procedural, verify: record, document: network}
+  ism-2161: {type: technical, verify: configuration, document: change-configuration}
+  # Guidelines for networking / Network design and configuration / Network device hardening
+  ism-1304: {type: technical, verify: configuration, document: network}
+  ism-2162: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Disabling unused physical ports o
+  ism-0534: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Regularly restarting network devi
+  ism-1801: {type: technical, verify: configuration, document: network}
+  # Guidelines for networking / Network design and configuration / Network device event logging
+  ism-1963: {type: technical, verify: configuration, document: security-monitoring}
+  ism-1964: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for networking / Wired networks / Media Access Control Security
+  ism-2163: {type: technical, verify: configuration, document: network, assumes: [macsec]}
+  ism-2164: {type: technical, verify: configuration, document: network, assumes: [macsec]}
+  ism-2165: {type: technical, verify: configuration, document: network, assumes: [macsec]}
+  ism-2166: {type: technical, verify: configuration, document: network, assumes: [macsec]}
+  ism-2167: {type: technical, verify: configuration, document: network, assumes: [macsec]}
+  # Guidelines for networking / Wireless networks / Choosing wireless devices
+  ism-1314: {type: procedural, verify: inspection, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Public wireless networks
+  ism-0536: {type: technical, verify: configuration, document: network, assumes: [public-wireless, wireless]}
+  # Guidelines for networking / Wireless networks / Administrative interfaces for wireless access po
+  ism-1315: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Default settings
+  ism-1710: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  ism-1316: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  ism-1317: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  ism-1318: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Media Access Control address filtering
+  ism-1320: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Static addressing
+  ism-1319: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Confidentiality and integrity of wireless networ
+  ism-1332: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Caching 802.1X authentication outcomes
+  ism-1330: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Fast Basic Service Set Transition
+  ism-1712: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Interference between wireless networks
+  ism-1334: {type: procedural, verify: inspection, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Protecting management frames on wireless network
+  ism-1335: {type: technical, verify: configuration, document: network, assumes: [wireless]}
+  # Guidelines for networking / Wireless networks / Wireless network footprint
+  ism-1338: {type: procedural, verify: inspection, document: network, assumes: [wireless]}
+  ism-1013: {type: procedural, verify: inspection, document: network, assumes: [wireless]}
+  # Guidelines for networking / Service continuity for online services / Cloud-based hosting of onli
+  ism-1437: {type: procedural, verify: record, document: network, assumes: [online-services]}
+  # Guidelines for networking / Service continuity for online services / Capacity and availability p
+  ism-1579: {type: procedural, verify: record, document: network, assumes: [online-services]}
+  ism-1580: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  ism-1581: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  # Guidelines for networking / Service continuity for online services / Using content delivery netw
+  ism-1438: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  ism-1439: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  # Guidelines for networking / Service continuity for online services / Denial-of-service attack mi
+  ism-1431: {type: procedural, verify: record, document: network, assumes: [online-services]}
+  ism-1436: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  ism-1432: {type: technical, verify: configuration, document: network, assumes: [online-services]}
+  # Guidelines for cryptography / Cryptographic fundamentals / Communications security doctrine
+  ism-0499: {type: procedural, verify: record, document: key-management, assumes: [high-assurance-equipment]}
+  # Guidelines for cryptography / Cryptographic fundamentals / High Assurance Cryptographic Equipmen
+  ism-1802: {type: procedural, verify: record, document: key-management, assumes: [high-assurance-equipment]}
+  # Guidelines for cryptography / Cryptographic fundamentals / Cryptographic key management processe
+  ism-0507: {type: procedural, verify: document, document: key-management}
+  # Guidelines for cryptography / Cryptographic fundamentals / Cryptographic implementation assuranc
+  ism-0457: {type: technical, verify: configuration, document: key-management}
+  ism-0460: {type: technical, verify: configuration, document: key-management}
+  ism-0465: {type: technical, verify: configuration, document: key-management}
+  ism-0467: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic fundamentals / Data recovery
+  ism-0455: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic fundamentals / Handling encrypted IT equipment and m
+  ism-0462: {type: procedural, verify: record, document: key-management}
+  # Guidelines for cryptography / Cryptographic fundamentals / Transporting cryptographic equipment
+  ism-0501: {type: procedural, verify: record, document: key-management, assumes: [high-assurance-equipment]}
+  # Guidelines for cryptography / Cryptographic fundamentals / Reporting cryptographic-related cyber
+  ism-0142: {type: procedural, verify: record, document: key-management}
+  ism-1091: {type: procedural, verify: record, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using cryptographic algorithms
+  ism-1080: {type: technical, verify: configuration, document: key-management}
+  ism-0471: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Asymmetric cryptographic algorithms
+  ism-0994: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using Diffie-Hellman
+  ism-0472: {type: technical, verify: configuration, document: key-management}
+  ism-1759: {type: technical, verify: configuration, document: key-management}
+  ism-1629: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using Elliptic Curve Cryptography
+  ism-1446: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using Elliptic Curve Diffie-Hellman
+  ism-0474: {type: technical, verify: configuration, document: key-management}
+  ism-1761: {type: technical, verify: configuration, document: key-management}
+  ism-1762: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using the Elliptic Curve Digital Signat
+  ism-0475: {type: technical, verify: configuration, document: key-management}
+  ism-1763: {type: technical, verify: configuration, document: key-management}
+  ism-1764: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using post-quantum cryptographic algori
+  ism-1990: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using the Module-Lattice-Based Digital 
+  ism-1991: {type: technical, verify: configuration, document: key-management}
+  ism-1992: {type: technical, verify: configuration, document: key-management}
+  ism-1993: {type: technical, verify: configuration, document: key-management}
+  ism-1994: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using the Module-Lattice-Based Key Enca
+  ism-1995: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using Rivest-Shamir-Adleman
+  ism-0476: {type: technical, verify: configuration, document: key-management}
+  ism-1765: {type: technical, verify: configuration, document: key-management}
+  ism-0477: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using Secure Hashing Algorithms
+  ism-1766: {type: technical, verify: configuration, document: key-management}
+  ism-1767: {type: technical, verify: configuration, document: key-management}
+  ism-1768: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Using symmetric cryptographic algorithm
+  ism-1769: {type: technical, verify: configuration, document: key-management}
+  ism-1770: {type: technical, verify: configuration, document: key-management}
+  ism-0479: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Transitioning to post-quantum cryptogra
+  ism-2073: {type: procedural, verify: document, document: key-management}
+  ism-1917: {type: procedural, verify: record, document: key-management}
+  # Guidelines for cryptography / Cryptographic algorithms / Post-quantum traditional hybrid schemes
+  ism-1996: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Cryptographic protocols / Using cryptographic protocols
+  ism-0469: {type: technical, verify: configuration, document: key-management}
+  ism-0481: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Internet Protocol Security / Mode of operation
+  ism-0494: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Protocol selection
+  ism-0496: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Key exchange
+  ism-1233: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Encryption algorithms
+  ism-1771: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Pseudorandom function
+  ism-1772: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Integrity algorithms
+  ism-0998: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Diffie-Hellman groups
+  ism-0999: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Security association lifetimes
+  ism-0498: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Internet Protocol Security / Perfect Forward Secrecy
+  ism-1000: {type: technical, verify: configuration, document: key-management, assumes: [ipsec]}
+  # Guidelines for cryptography / Secure Shell / Configuring Secure Shell
+  ism-1506: {type: technical, verify: configuration, document: key-management}
+  ism-0484: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Secure Shell / Authentication mechanisms
+  ism-0485: {type: technical, verify: configuration, document: key-management}
+  ism-1449: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Secure Shell / Automated remote access
+  ism-0487: {type: technical, verify: configuration, document: key-management}
+  ism-0488: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Secure Shell / SSH-agent
+  ism-0489: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for cryptography / Secure/Multipurpose Internet Mail Extensions / Configuring Secure/
+  ism-0490: {type: technical, verify: configuration, document: key-management, assumes: [email-client]}
+  # Guidelines for cryptography / Transport Layer Security / Configuring Transport Layer Security
+  ism-1139: {type: technical, verify: configuration, document: key-management}
+  ism-1369: {type: technical, verify: configuration, document: key-management}
+  ism-1370: {type: technical, verify: configuration, document: key-management}
+  ism-1372: {type: technical, verify: configuration, document: key-management}
+  ism-1373: {type: technical, verify: configuration, document: key-management}
+  ism-1374: {type: technical, verify: configuration, document: key-management}
+  ism-1375: {type: technical, verify: configuration, document: key-management}
+  ism-1553: {type: technical, verify: configuration, document: key-management}
+  ism-1453: {type: technical, verify: configuration, document: key-management}
+  # Guidelines for gateways / Gateways / Implementing gateways
+  ism-0628: {type: technical, verify: configuration, document: gateway}
+  ism-0637: {type: technical, verify: configuration, document: gateway, assumes: [online-services]}
+  ism-0631: {type: technical, verify: configuration, document: gateway}
+  ism-1192: {type: technical, verify: configuration, document: gateway}
+  ism-1427: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Gateways / System administrators for gateways
+  ism-1520: {type: procedural, verify: record, document: gateway}
+  ism-0613: {type: procedural, verify: record, document: gateway, assumes: [caveated-data]}
+  ism-1773: {type: procedural, verify: record, document: gateway, assumes: [caveated-data]}
+  ism-0611: {type: technical, verify: configuration, document: gateway}
+  ism-0616: {type: procedural, verify: record, document: gateway}
+  ism-0612: {type: procedural, verify: record, document: gateway}
+  # Guidelines for gateways / Gateways / System administration of gateways
+  ism-1774: {type: technical, verify: configuration, document: gateway}
+  ism-0629: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Gateways / Authenticating to networks accessed via gateways
+  ism-0619: {type: technical, verify: configuration, document: gateway}
+  ism-0622: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Gateways / Border Gateway Protocol routing security
+  ism-1783: {type: technical, verify: configuration, document: gateway, assumes: [bgp-or-own-public-addresses]}
+  ism-2018: {type: technical, verify: configuration, document: gateway, assumes: [bgp-or-own-public-addresses]}
+  # Guidelines for gateways / Gateways / Gateway event logging
+  ism-0634: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for gateways / Gateways / Assessment of gateways
+  ism-1037: {type: procedural, verify: record, document: gateway}
+  ism-0100: {type: procedural, verify: record, document: gateway}
+  ism-2019: {type: procedural, verify: record, document: gateway}
+  # Guidelines for gateways / Cross domain solutions / Implementing cross domain solutions
+  ism-0626: {type: technical, verify: configuration, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Cross domain solutions / Consultation on cross domain solutions
+  ism-0597: {type: procedural, verify: record, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Cross domain solutions / Separation of data flows
+  ism-0635: {type: technical, verify: configuration, document: gateway, assumes: [cross-domain-solution]}
+  ism-1522: {type: technical, verify: configuration, document: gateway, assumes: [cross-domain-solution]}
+  ism-1521: {type: technical, verify: configuration, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Cross domain solutions / Cross domain solution use
+  ism-0610: {type: procedural, verify: record, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Cross domain solutions / Cross domain solution event logging
+  ism-0670: {type: technical, verify: configuration, document: security-monitoring, assumes: [cross-domain-solution]}
+  ism-1523: {type: procedural, verify: record, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Firewalls / Using firewalls
+  ism-1528: {type: technical, verify: configuration, document: gateway}
+  ism-0639: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Web application firewalls / Using web application firewalls
+  ism-1862: {type: technical, verify: configuration, document: gateway, assumes: [web-application-firewall]}
+  # Guidelines for gateways / Diodes / Using diodes
+  ism-0643: {type: technical, verify: configuration, document: gateway, assumes: [unidirectional-gateway]}
+  ism-0645: {type: technical, verify: configuration, document: gateway, assumes: [unidirectional-gateway]}
+  ism-1157: {type: technical, verify: configuration, document: gateway, assumes: [unidirectional-gateway]}
+  ism-1158: {type: technical, verify: configuration, document: gateway, assumes: [unidirectional-gateway]}
+  # Guidelines for gateways / Web proxies / Using web proxies
+  ism-0260: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Web proxies / Web proxy event logging
+  ism-0261: {type: technical, verify: configuration, document: security-monitoring}
+  # Guidelines for gateways / Web content filters / Using web content filters
+  ism-0963: {type: technical, verify: configuration, document: gateway}
+  ism-0961: {type: technical, verify: configuration, document: gateway}
+  ism-1237: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Web content filters / Transport Layer Security filtering
+  ism-0263: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Web content filters / Allowing and blocking access to domain names
+  ism-0958: {type: technical, verify: configuration, document: gateway}
+  ism-1236: {type: technical, verify: configuration, document: gateway}
+  ism-1171: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Performing content filtering
+  ism-0659: {type: technical, verify: configuration, document: gateway}
+  ism-0651: {type: technical, verify: configuration, document: gateway}
+  ism-0652: {type: technical, verify: configuration, document: gateway}
+  ism-1524: {type: procedural, verify: record, document: gateway, assumes: [cross-domain-solution]}
+  # Guidelines for gateways / Content filtering / Encrypted files
+  ism-1293: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Archive files
+  ism-1289: {type: technical, verify: configuration, document: gateway}
+  ism-1290: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Antivirus scanning
+  ism-1288: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Automated dynamic analysis
+  ism-1389: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Allowing specific content types
+  ism-0649: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Content validation
+  ism-1284: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Content checking
+  ism-1965: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Content conversion
+  ism-1286: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Content sanitisation
+  ism-1287: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Content filtering / Validating file integrity
+  ism-0677: {type: technical, verify: configuration, document: gateway}
+  # Guidelines for gateways / Peripheral switches / Using peripheral switches
+  ism-0591: {type: technical, verify: configuration, document: gateway, assumes: [peripheral-switch]}
+  ism-1457: {type: technical, verify: configuration, document: gateway, assumes: [peripheral-switch]}
+  ism-1480: {type: technical, verify: configuration, document: gateway, assumes: [peripheral-switch]}
+  # Guidelines for data transfers / Data transfers / Data transfer processes and procedures
+  ism-0663: {type: procedural, verify: document, document: data-transfer}
+  ism-1535: {type: procedural, verify: document, document: data-transfer, assumes: [caveated-data]}
+  # Guidelines for data transfers / Data transfers / Accountability for data transfers
+  ism-0661: {type: procedural, verify: record, document: data-transfer}
+  # Guidelines for data transfers / Data transfers / Manual import of data
+  ism-0657: {type: procedural, verify: record, document: data-transfer}
+  ism-1778: {type: procedural, verify: record, document: data-transfer}
+  # Guidelines for data transfers / Data transfers / Authorising export of data
+  ism-0664: {type: procedural, verify: record, document: data-transfer}
+  ism-0675: {type: technical, verify: configuration, document: data-transfer}
+  ism-0665: {type: procedural, verify: record, document: data-transfer}
+  # Guidelines for data transfers / Data transfers / Manual export of data
+  ism-1187: {type: procedural, verify: record, document: data-transfer}
+  ism-0669: {type: procedural, verify: record, document: data-transfer}
+  ism-1779: {type: procedural, verify: record, document: data-transfer}
+  # Guidelines for data transfers / Data transfers / Monitoring data import and export
+  ism-1586: {type: technical, verify: configuration, document: data-transfer}
+  ism-1294: {type: procedural, verify: record, document: data-transfer}
+  ism-0660: {type: procedural, verify: record, document: data-transfer}

@@ -1,0 +1,19 @@
+schema: ismkit.findings/1
+document_type: incident-response
+documents:
+  - path: incident-response.md
+    sha256: 3e709aa89bce0978ff28859770c90629d9faf4a32b6371c632270bf5d5d33a77
+auditor: Alex Example
+audited_on: 2026-12-15
+findings:
+  - control: ism-0125
+    documented: partly
+    practised: met
+    quote: The incident register is the spreadsheet
+    evidence: [incidents.ods has three entries for 2026]
+    gap: The columns the register needs are not stated.
+    recommendation: List the columns in the document.
+  - control: ism-0576
+    documented: not-met
+    practised: not-checked
+    gap: No policy names who decides during an incident.

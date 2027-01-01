@@ -1,7 +1,7 @@
 """Module registry: the extension point for future ISM assessment modules.
 
-A module turns an input (a CBOM today; an SBOM, a configuration snapshot or an Essential Eight
-questionnaire later) into an :class:`ismkit.model.Assessment`, which every report writer
+A module turns an input (a CBOM or configuration facts; an SBOM or an Essential Eight questionnaire
+later) into an :class:`ismkit.model.Assessment`, which every report writer
 (JSON, SARIF, OSCAL assessment-results, Markdown, HTML) already understands.
 """
 
@@ -49,11 +49,11 @@ register(
 )
 register(
     ModuleInfo(
-        "config-hardening",
-        "SSH/TLS/OS hardening configuration checks",
-        "config snapshot",
-        "planned",
-        "",
+        "config",
+        "Technical controls from collected configuration facts",
+        "ismkit facts",
+        "available",
+        "ismkit config assess",
     )
 )
 register(
@@ -66,5 +66,11 @@ register(
     )
 )
 register(
-    ModuleInfo("ssp", "System Security Plan generation", "OSCAL assessment-results", "planned", "")
+    ModuleInfo(
+        "ssp",
+        "System security plan annex for the whole ISM",
+        "assessments, audits and a system profile",
+        "available",
+        "ismkit register build",
+    )
 )

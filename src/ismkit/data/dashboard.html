@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISM compliance: what to fix</title>
+<style>
+:root{color-scheme:light;--page:#f6f7f8;--card:#fff;--ink:#191919;--soft:#5d6166;--line:#dcdfe3;--link:#1b64be;--code:#f1f3f5;
+--ok:#0aac23;--fail:#dc3c3d;--accepted:#fbb315;--unknown:#a9afb6;--na:#e1e4e8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#a5a9ae;--line:#333;--link:#84b9f3;--code:#242628;--unknown:#6d737a;--na:#34383c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:2.2rem 0 .6rem}h3{font-size:.95rem;margin:1rem 0 .3rem}
+p{margin:.3rem 0}.soft{color:var(--soft)}.small{font-size:.86rem}
+a{color:var(--link)}
+nav{display:flex;gap:1rem;flex-wrap:wrap;margin:.8rem 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:1.2rem 0 .7rem}
+.tile{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile b{display:block;font-size:1.9rem;line-height:1.2;font-weight:600}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.4rem;vertical-align:-1px;border:1px solid transparent}
+.s-ok{background:var(--ok)}.s-fail{background:var(--fail)}.s-accepted{background:var(--accepted)}.s-unknown{background:var(--unknown)}.s-na{background:var(--na);border-color:var(--soft)}
+.bars{display:grid;grid-template-columns:minmax(9rem,17rem) 1fr auto;gap:.35rem .8rem;align-items:center}
+.bars button{all:unset;cursor:pointer;color:var(--link);overflow-wrap:anywhere}
+.bars button:focus-visible{outline:2px solid var(--link)}
+.bar{display:flex;gap:2px;height:14px}.bar span{min-width:3px;border-radius:2px}.bar .s-na{border:0}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem 0 .8rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+input,select,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.35rem .6rem;max-width:100%}
+input[type=search]{flex:1 1 14rem}
+.btn{cursor:pointer}
+details.item{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.5rem 0}
+details.item>summary{cursor:pointer;padding:.7rem 1rem;display:flex;gap:.3rem .9rem;flex-wrap:wrap;align-items:baseline;list-style-position:inside}
+summary .t{font-weight:600;flex:1 1 20rem}
+.body{padding:0 1rem 1rem;border-top:1px solid var(--line)}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 .4rem;font-size:.82rem;white-space:nowrap}
+.decide{border-left:3px solid var(--accepted);padding:.1rem .7rem;margin:.7rem 0}
+ol,ul{margin:.3rem 0;padding-left:1.4rem}li{margin:.45rem 0}
+pre{background:var(--code);border-radius:6px;padding:.6rem .7rem;margin:.35rem 0;overflow-x:auto;font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd{position:relative}.cmd .btn{position:absolute;top:.3rem;right:.3rem;padding:.05rem .5rem;font-size:.78rem}.cmd pre{padding-right:4.5rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td,th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}.text{white-space:pre-line}
+summary::before{content:"\25b8";color:var(--soft);width:.8rem}details[open]>summary::before{content:"\25be"}summary::-webkit-details-marker{display:none}
+select{text-overflow:ellipsis;max-width:20rem}
+@media (max-width:40rem){.bars{grid-template-columns:1fr auto;grid-auto-flow:dense}.bars .bar{grid-column:1/-1}select{max-width:100%}}
+@media print{.filters,nav,.btn{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><p class="soft" id="sub"></p>
+<nav><a href="#fixes">What to fix</a><a href="#coverage">State by guideline</a><a href="#documents">Documents</a><a href="#controls">All controls</a><a href="#sources">Evidence</a></nav></header>
+<section class="tiles" id="tiles" aria-label="Controls by state"></section>
+<div class="card"><div class="legend small" id="legend"></div><div class="bars" id="kinds"></div></div>
+<section id="fixes"><h2>What to fix</h2><p class="soft" id="fixnote"></p>
+<div class="filters"><input type="search" id="fq" placeholder="Search fixes" aria-label="Search fixes"><select id="frisk" aria-label="Risk"></select><select id="feffort" aria-label="Effort"></select><select id="fready" aria-label="Ready"><option value="">Ready or not</option><option value="ready">Can be done now</option><option value="decide">Needs a decision first</option></select><select id="fstatus" aria-label="Status"><option value="todo">Still to do</option><option value="">Every status</option><option value="done">Done</option></select></div>
+<div id="fixlist"></div><div id="unfixed"></div></section>
+<section id="coverage"><h2>State by guideline</h2><p class="soft">Select a guideline to list its controls.</p><div class="card"><div class="bars" id="guides"></div></div></section>
+<section id="documents"><h2>Plans, policies and procedures</h2><p class="soft">Procedural controls, grouped by the document that covers them.</p><div class="card"><div class="bars" id="docs"></div></div></section>
+<section id="controls"><h2>All controls</h2>
+<div class="filters"><input type="search" id="cq" placeholder="Search by number or text" aria-label="Search controls"><select id="cstate" aria-label="State"></select><select id="ctype" aria-label="Type"><option value="">Technical and procedural</option><option value="technical">Technical</option><option value="procedural">Procedural</option></select><select id="cguide" aria-label="Guideline"></select><select id="cdoc" aria-label="Document"></select></div>
+<p class="soft small" id="ccount" role="status"></p><div id="list"></div><button class="btn" id="more">Show more</button></section>
+<section id="sources"><h2>Evidence</h2><div class="card scroll"><table><thead><tr><th>Source</th><th>What</th><th>Date</th></tr></thead><tbody id="srcs"></tbody></table></div><div id="warnings"></div><p class="soft small" id="disclaimer"></p></section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const add=(p,...c)=>{c.forEach(x=>x&&p.append(x));return p};
+const STATES={fail:"Needs fixing",accepted:"Risk accepted",unknown:"Not known",ok:"In place",na:"Not applicable"};
+const byId=new Map(D.rows.map(r=>[r.id,r]));
+const fixesFor=new Map();D.fixes.forEach(f=>f.controls.forEach(c=>{if(!fixesFor.has(c))fixesFor.set(c,[]);fixesFor.get(c).push(f)}));
+const count=rows=>{const o={fail:0,accepted:0,unknown:0,ok:0,na:0};rows.forEach(r=>o[r.state]++);return o};
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const options=(sel,first,items)=>{sel.append(new Option(first,""));items.forEach(([v,t])=>sel.append(new Option(t,v)))};
+function bar(rows){const n=count(rows),b=el("div","bar");b.setAttribute("role","img");
+ const words=Object.keys(STATES).filter(s=>n[s]).map(s=>n[s]+" "+STATES[s].toLowerCase());b.setAttribute("aria-label",words.join(", "));b.title=words.join("\n");
+ Object.keys(STATES).forEach(s=>{if(n[s]){const x=el("span","s-"+s);x.style.flex=n[s]+" 1 0";x.title=STATES[s]+": "+n[s];b.append(x)}});return b}
+function barRow(box,name,rows,go){const b=el("button","",name);b.type="button";b.onclick=go;const n=count(rows);
+ add(box,b,bar(rows),el("span","num small soft",n.fail?n.fail+" to fix":n.unknown?n.unknown+" to assess":"clear"))}
+function jump(f){$("cq").value="";$("cstate").value=f.state||"";$("ctype").value=f.type||"";$("cguide").value=f.guide||"";$("cdoc").value=f.doc||"";shown=50;drawControls();$("controls").scrollIntoView()}
+$("title").textContent=D.system.name+": ISM compliance at "+D.classification;
+$("sub").textContent="ISM "+D.release+", as at "+D.as_of+". "+plural(D.rows.length,"control")+" in this baseline.";
+const total=count(D.rows);
+Object.keys(STATES).forEach(s=>{const t=el("button","card tile");t.type="button";add(t,add(el("span","small"),el("span","dot s-"+s),STATES[s]),el("b","",total[s]));t.onclick=()=>jump({state:s});$("tiles").append(t);
+ add($("legend"),add(el("span"),el("span","dot s-"+s),STATES[s]))});
+[["technical","Technical controls"],["procedural","Procedural controls"]].forEach(([k,n])=>barRow($("kinds"),n,D.rows.filter(r=>r.type===k),()=>jump({type:k})));
+const guides=[...new Set(D.rows.map(r=>r.guideline))];
+guides.forEach(g=>barRow($("guides"),g,D.rows.filter(r=>r.guideline===g),()=>jump({guide:g})));
+Object.entries(D.documents).forEach(([d,n])=>{const rows=D.rows.filter(r=>r.document===d&&r.type==="procedural");if(rows.length)barRow($("docs"),n,rows,()=>jump({doc:d,type:"procedural"}))});
+function command(text){const w=el("div","cmd"),b=el("button","btn","Copy");b.type="button";
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent="Copied"}catch{const r=document.createRange();r.selectNodeContents(w.firstChild);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Selected"}setTimeout(()=>b.textContent="Copy",1500)};
+ return add(w,el("pre","",text),b)}
+function steps(items,tag){const l=el(tag);items.forEach(s=>{const li=el("li","",s.do);const where=[s.host&&"On "+s.host,s.file&&"File: "+s.file].filter(Boolean).join(". ");if(where)li.append(el("div","small soft",where));if(s.run)li.append(command(s.run));l.append(li)});return l}
+function controlLink(id){const r=byId.get(id),a=el("a","",(r?r.label:id.toUpperCase()));a.href="#"+id;a.onclick=e=>{e.preventDefault();jump({});$("cq").value=r?r.label:id;drawControls();const d=$("list").querySelector("details");if(d)d.open=true};const li=el("li","small");add(li,a,r?" ("+(r.state==="ok"?"in place":r.status.toLowerCase())+"): "+r.text.replace(/\s+/g," "):"");return li}
+function fixCard(f,n){const d=el("details","item");d.id="fix-"+f.id;const failing=f.controls.filter(c=>byId.get(c)?.state==="fail").length;
+ add(d,add(el("summary"),el("span","t",n+". "+f.title),el("span","tag",f.risk+" risk"),el("span","tag",f.effort),f.decision&&el("span","tag","needs a decision"),f.status!=="open"&&el("span","tag",f.status),el("span","small soft","covers "+plural(failing,"control"))));
+ const b=el("div","body");add(b,el("p","",f.why));
+ if(f.decision)add(b,add(el("div","decide"),el("h3","","Decide first"),el("p","",f.decision)));
+ if(f.depends_on.length)add(b,el("p","small soft","Do first: "+f.depends_on.map(i=>D.fixes.find(x=>x.id===i).title).join("; ")));
+ add(b,el("h3","","Steps"),steps(f.steps,"ol"),el("h3","","Check that it worked"),steps(f.verify,"ul"));
+ if(f.impact)add(b,el("h3","","What it can affect"),el("p","",f.impact));
+ if(f.rollback)add(b,el("h3","","Undo"),el("p","",f.rollback));
+ const ul=el("ul");f.controls.forEach(c=>ul.append(controlLink(c)));add(b,el("h3","","Controls"),ul);return add(d,b)}
+function drawFixes(){const q=$("fq").value.toLowerCase(),box=$("fixlist");box.replaceChildren();let k=0;
+ D.fixes.forEach((f,i)=>{if($("frisk").value&&f.risk!==$("frisk").value||$("feffort").value&&f.effort!==$("feffort").value)return;
+ if($("fready").value==="ready"&&f.decision||$("fready").value==="decide"&&!f.decision)return;
+ if($("fstatus").value==="todo"&&f.status==="done"||$("fstatus").value==="done"&&f.status!=="done")return;
+ if(q&&!(f.title+f.why+f.controls.join(" ")).toLowerCase().includes(q))return;k++;box.append(fixCard(f,i+1))});
+ if(!k)box.append(el("p","soft",D.fixes.length?"No fix matches these filters.":"No fix plan was supplied."))}
+options($("frisk"),"Every risk",["critical","high","medium","low"].map(x=>[x,x[0].toUpperCase()+x.slice(1)+" risk"]));
+options($("feffort"),"Any effort",["minutes","hours","days","weeks"].map(x=>[x,x[0].toUpperCase()+x.slice(1)]));
+["fq","frisk","feffort","fready","fstatus"].forEach(i=>$(i).addEventListener("input",drawFixes));
+const todo=D.fixes.filter(f=>f.status!=="done");
+$("fixnote").textContent=D.fixes.length?plural(todo.length,"fix").replace("fixs","fixes")+" to do, in order: highest risk first, then least effort. "+todo.filter(f=>!f.decision).length+" can be done without a decision.":"";
+const un=Object.entries(D.unfixed);if(un.length){const d=el("details","item"),ul=el("ul");un.forEach(([c,why])=>{const li=controlLink(c);li.append(el("div","soft",why));ul.append(li)});add(d,add(el("summary"),el("span","t",plural(un.length,"control")+" with no fix planned")),add(el("div","body"),ul));$("unfixed").append(d)}
+options($("cstate"),"Every state",Object.entries(STATES));options($("cguide"),"Every guideline",guides.map(g=>[g,g]));options($("cdoc"),"Every document",Object.entries(D.documents));
+let shown=50;
+function controlCard(r){const d=el("details","item");add(d,add(el("summary"),el("span","dot s-"+r.state),el("span","t",r.label+(r.topic?": "+r.topic:"")),el("span","tag",r.type),el("span","small soft",r.status)));
+ d.addEventListener("toggle",()=>{if(!d.open||d.children.length>1)return;const b=el("div","body");add(b,el("p","text",r.text));
+ if(r.conflict)add(b,add(el("div","decide"),el("p","",r.conflict)));
+ if(r.comment)add(b,el("h3","","Status"),el("p","",r.comment));
+ const fs=fixesFor.get(r.id)||[];if(fs.length){const ul=el("ul");fs.forEach(f=>{const a=el("a","",f.title);a.href="#fix-"+f.id;a.onclick=()=>{["fq","frisk","feffort","fready","fstatus"].forEach(i=>$(i).value="");drawFixes();const t=$("fix-"+f.id);if(t)t.open=true};ul.append(add(el("li"),a))});add(b,el("h3","","Fix"),ul)}
+ else if(r.advice.length&&r.state!=="ok"){const ul=el("ul");r.advice.forEach(a=>ul.append(el("li","",a)));add(b,el("h3","","General advice"),ul)}
+ if(r.details.length){const t=el("table"),tb=el("tbody");r.details.forEach(x=>{add(tb,add(el("tr"),el("td","",x.subject),el("td","",x.result.replace("-"," ")),el("td","",x.message)))});add(t,add(el("thead"),add(el("tr"),el("th","","Asset or source"),el("th","","Result"),el("th","","Finding"))),tb);add(b,el("h3","","Findings"),add(el("div","scroll"),t))}
+ if(r.more)add(b,el("p","soft small","and "+r.more+" more"));if(r.passed)add(b,el("p","soft small",plural(r.passed,"check")+" passed"));
+ add(b,el("p","soft small","Guideline: "+r.guideline+". Verified by "+r.verify+". Document: "+(D.documents[r.document]||r.document)+"."));d.append(b)});return d}
+function drawControls(){const q=$("cq").value.trim().toLowerCase(),s=$("cstate").value,t=$("ctype").value,g=$("cguide").value,c=$("cdoc").value;
+ const rows=D.rows.filter(r=>(!s||r.state===s)&&(!t||r.type===t)&&(!g||r.guideline===g)&&(!c||r.document===c)&&(!q||(r.label+" "+r.text+" "+r.topic).toLowerCase().includes(q)));
+ $("ccount").textContent=plural(rows.length,"control");$("list").replaceChildren(...rows.slice(0,shown).map(controlCard));$("more").hidden=rows.length<=shown}
+["cq","cstate","ctype","cguide","cdoc"].forEach(i=>$(i).addEventListener("input",()=>{shown=50;drawControls()}));$("more").onclick=()=>{shown+=100;drawControls()};
+D.sources.forEach(s=>add($("srcs"),add(el("tr"),el("td","",s.kind),el("td","",s.name),el("td","",s.date))));
+if(D.warnings.length){const ul=el("ul");D.warnings.forEach(w=>ul.append(el("li","small",w)));add($("warnings"),el("h3","","Warnings"),ul)}
+$("disclaimer").textContent=D.disclaimer;drawFixes();drawControls();
+</script>
+</body>
+</html>

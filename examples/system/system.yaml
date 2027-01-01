@@ -1,0 +1,31 @@
+# Synthetic system profile (docs/ssp.md).
+system:
+  name: Example office
+  identifier: example-office
+  classification: PROTECTED
+  description: A file server and a website for a small office.
+  boundary: The server web1, its backups and the office network.
+  owner: Jane Citizen
+  authorising_officer: Alex Example
+responsible:
+  default: Consumer
+absent:
+  active-directory: There is no Microsoft directory.
+  email-server: Email is a hosted service outside the boundary.
+not_applicable:
+  - controls: [ism-1311]
+    reason: No network device supports SNMP.
+    decided_by: Jane Citizen
+statements:
+  ism-1504:
+    status: Effective
+    comment: Every user enrolled a security key.
+    assessed_by: Jane Citizen
+    assessed_on: 2026-12-01
+    review_by: 2027-12-01
+    evidence: [identity provider user export, 1 December 2026]
+  ism-0485:
+    status: Effective
+    comment: Passwords were turned off.
+    assessed_by: Jane Citizen
+    assessed_on: 2026-12-01

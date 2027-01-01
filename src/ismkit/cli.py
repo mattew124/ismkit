@@ -8,13 +8,14 @@ import json
 import sys
 from pathlib import Path
 
-from ismkit import __version__
+from ismkit import __version__, ssp_cli
 from ismkit.accept import load_register
 from ismkit.assess import assess_cbom
 from ismkit.catalog import store
 from ismkit.catalog.diff import CatalogDiff, diff_catalogs
 from ismkit.catalog.oscal import Catalog, CatalogError, load_catalog
 from ismkit.cbom import CbomError, load_cbom
+from ismkit.controls import check_index, load_index
 from ismkit.kmp import cli as kmp_cli
 from ismkit.model import Classification, Status
 from ismkit.modules import REGISTRY
@@ -23,8 +24,9 @@ from ismkit.rules import RulePack, RulePackError, load_builtin_pack, load_pack
 from ismkit.rules.policy import load_policy
 from ismkit.rules.review import check_pack, dump_pins, make_pins
 
+PACKS = ("crypto", "config")
 EXIT_UPDATE_AVAILABLE = 10
-EXIT_UPDATE_CRYPTO_CHANGED = 11
+EXIT_UPDATE_CONTROLS_CHANGED = 11
 
 
 def _err(msg: str) -> int:
@@ -40,6 +42,8 @@ def _catalog_dir(args: argparse.Namespace) -> Path:
 
 def _pack(args: argparse.Namespace) -> RulePack:
     path = getattr(args, "rules", None)
+    if path in PACKS:
+        return load_builtin_pack(path)
     return load_pack(Path(path)) if path else load_builtin_pack()
 
 
@@ -83,10 +87,6 @@ def cmd_catalog_show(args: argparse.Namespace) -> int:
     return 0
 
 
-def _scope(pack: RulePack) -> tuple[list[str], list[str]]:
-    return pack.chapters, sorted(pack.control_ids | set(pack.extra_controls))
-
-
 def _format_diff(diff: CatalogDiff, fmt: str) -> str:
     if fmt == "json":
         return json.dumps(diff.to_dict(), indent=2) + "\n"
@@ -126,17 +126,17 @@ def cmd_catalog_update(args: argparse.Namespace) -> int:
                 base_tag, transport=transport, allow_unverified=args.allow_unverified
             )
         )
-        chapters, extra = _scope(pack)
-        diff = diff_catalogs(old, new, chapters=chapters, extra_ids=extra)
-    problems = check_pack(pack, new)
+        diff = diff_catalogs(old, new, chapters=[], extra_ids={*old.controls, *new.controls})
+    problems = check_pack(pack, new) + check_pack(load_builtin_pack("config"), new)
+    problems += check_index(load_index(), new)
     text = _format_diff(diff, args.format)
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8")
     else:
         sys.stdout.write(text)
     for p in problems:
-        print(f"rule pack: {p}", file=sys.stderr)
-    return EXIT_UPDATE_CRYPTO_CHANGED if diff.changed else EXIT_UPDATE_AVAILABLE
+        print(f"to review: {p}", file=sys.stderr)
+    return EXIT_UPDATE_CONTROLS_CHANGED if diff.changed else EXIT_UPDATE_AVAILABLE
 
 
 def cmd_rules_check(args: argparse.Namespace) -> int:
@@ -157,13 +157,6 @@ def cmd_rules_pin(args: argparse.Namespace) -> int:
     Path(args.output).write_text(text, encoding="utf-8")
     print(f"pinned wording of {text.count('digest')} controls from ISM {catalog.version}")
     return 0
-
-
-def _classification(text: str) -> Classification:
-    try:
-        return Classification.parse(text)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def cmd_cbom_assess(args: argparse.Namespace) -> int:
@@ -240,7 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     sh.set_defaults(func=cmd_catalog_show)
     up = csub.add_parser(
         "update",
-        help="check for a newer ISM release and report changes to the controls the rules cover",
+        help="check for a newer ISM release and report every changed control",
     )
     up.add_argument(
         "--check",
@@ -262,12 +255,12 @@ def build_parser() -> argparse.ArgumentParser:
     rc = rsub.add_parser("check", help="verify the rule pack against a catalog release")
     rc.add_argument("--ism-release")
     rc.add_argument("--catalog-dir")
-    rc.add_argument("--rules")
+    rc.add_argument("--rules", help="crypto, config or a rule pack YAML (default: crypto)")
     rc.set_defaults(func=cmd_rules_check)
     rp = rsub.add_parser("pin", help="(maintainers) record control wording for drift detection")
     rp.add_argument("--ism-release")
     rp.add_argument("--catalog-dir")
-    rp.add_argument("--rules")
+    rp.add_argument("--rules", help="crypto, config or a rule pack YAML (default: crypto)")
     rp.add_argument("--output", required=True)
     rp.set_defaults(func=cmd_rules_pin)
 
@@ -278,7 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument(
         "--classification",
         required=True,
-        type=_classification,
+        type=ssp_cli.classification,
         help="NON_CLASSIFIED | OFFICIAL_SENSITIVE | PROTECTED | SECRET | TOP_SECRET",
     )
     a.add_argument("--ism-release", help="cached release tag/version (default: newest cached)")
@@ -316,6 +309,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.set_defaults(func=cmd_cbom_assess)
 
     kmp_cli.add_parser(sub)
+    ssp_cli.add_parser(sub)
 
     mod = sub.add_parser("modules", help="assessment modules")
     msub = mod.add_subparsers(dest="cmd", required=True)

@@ -1,8 +1,9 @@
 # Design
 
-ismkit assesses an organisation's declared cryptography against the Australian Information
-Security Manual (ISM). The first module, `cbom-crypto`, checks a CycloneDX CBOM against the
-ISM cryptography controls for a chosen classification. Python 3.13+, typed (mypy strict),
+ismkit assesses a system against the Australian Information Security Manual (ISM). The `cbom-crypto`
+module checks a CycloneDX CBOM against the cryptography controls for a chosen classification, `config`
+checks collected configuration against other technical controls, and the register combines both with
+audits and statements into one status for every control (`docs/ssp.md`). Python 3.13+, typed (mypy strict),
 runtime dependency PyYAML only.
 
 ## Layers
@@ -13,6 +14,12 @@ cbom/      parse CycloneDX, normalise algorithm names, build facts
 rules/     data (YAML) rules, evaluation engine, drift review
 assess.py  facts + rules + baseline -> Assessment
 report/    json, sarif, oscal-ar, markdown, html writers
+collectors/ stand-alone scripts that read a machine's configuration
+config.py  facts + rules -> Assessment (docs/config.md)
+controls.py  control index: type, verification, document, assumed technologies
+documents.py templates, checks and audit findings for plans and procedures
+system.py  system profile; register.py  one status per control (docs/ssp.md)
+annex.py, fixes.py, dashboard.py   outputs of the register
 modules.py module registry (extension point)
 cli.py     command line
 ```
@@ -28,9 +35,9 @@ cli.py     command line
 - Cache: `$ISMKIT_CACHE`, else `$XDG_CACHE_HOME/ismkit/catalogs/<tag>/` with a manifest.
 - Offline: `--catalog-dir` points at any directory with the OSCAL JSON files; nothing is ever
   downloaded implicitly by `cbom assess`.
-- `catalog update [--check]` finds the newest upstream release, diffs the controls the rule pack
-  covers against the release the rules were reviewed against, and exits 0 (up to date),
-  10 (newer, no change to covered controls), 11 (newer, covered controls changed) or 2 (error).
+- `catalog update [--check]` finds the newest upstream release, diffs every control
+  against the release the rules were reviewed against, and exits 0 (up to date),
+  10 (newer, no control changed), 11 (newer, controls changed) or 2 (error).
 
 ### Rule layer
 

@@ -1,0 +1,30 @@
+# Synthetic fix plan (docs/ssp.md).
+fixes:
+  - id: ssh-keys-only
+    title: Accept only keys over SSH
+    controls: [ism-0485]
+    why: A guessed or reused password is enough to log on to web1.
+    risk: high
+    effort: minutes
+    steps:
+      - do: Add the setting.
+        host: web1
+        file: /etc/ssh/sshd_config.d/10-keys.conf
+        run: echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys.conf
+      - {do: Reload SSH., host: web1, run: sudo systemctl reload ssh}
+    verify:
+      - {do: The output must be "passwordauthentication no"., host: web1, run: sudo sshd -T | grep -i ^passwordauth}
+    impact: Anybody without a key is locked out. Keep a session open while testing.
+    rollback: Delete the file and reload SSH.
+  - id: antivirus
+    title: Scan files for malware
+    controls: [ism-1417]
+    why: Files from visitors reach the server unchecked.
+    risk: medium
+    effort: hours
+    decision: Which product to use.
+    depends_on: [ssh-keys-only]
+    steps: [{do: Install and schedule the scanner.}]
+    verify: [{do: The test file is detected.}]
+unfixed:
+  ism-0576: The policy is being written with the insurer.

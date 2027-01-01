@@ -1,0 +1,55 @@
+# Technologies and circumstances named in `assumes` in controls.yaml. Declaring one absent in a
+# system profile (with a reason) makes the controls that assume it not applicable.
+technologies:
+  "802.1x": 802.1X port or wireless authentication with EAP-TLS
+  accountable-material: Media holding accountable material
+  active-directory: Microsoft Active Directory (AD DS, AD CS, AD FS) or Entra Connect
+  ai-agents: AI agents that act on systems with their own access
+  ai-application-development: Development of AI applications or models
+  ai-applications: Use of AI applications
+  apple-macos: Apple macOS computers
+  bgp-or-own-public-addresses: BGP routing or public IP address ranges the organisation controls
+  caveated-data: AUSTEO, AGAO, REL or sensitive compartmented data
+  contractors: Contractors with system access
+  cross-domain-solution: Cross domain solutions between security domains
+  databases: Database servers and their contents
+  degausser: Destruction of media with a degausser
+  email-client: Email client applications
+  email-server: Email servers or email gateways the organisation runs or configures
+  emanation-rated-equipment: IT equipment designed or modified to meet emanation security standards
+  eprom-or-eeprom-media: EPROM or EEPROM media
+  evaluated-products: Common Criteria or otherwise evaluated products
+  floppy-disks: Magnetic floppy disks
+  foreign-systems: Foreign systems installed in Australian facilities
+  high-assurance-equipment: High assurance IT or cryptographic equipment (HACE)
+  internet-facing-website: Internet-facing website domains
+  ipsec: IPsec connections
+  linux: Linux operating systems
+  macsec: MACsec on wired networks
+  magnetic-tape: Magnetic tape media
+  microform-media: Microfiche or microfilm
+  microsoft-office: Microsoft Office
+  microsoft-windows: Microsoft Windows operating systems
+  mobile-application-development: Development of mobile applications
+  mobile-devices: Mobile devices (phones, tablets, laptops) that access the system
+  mobile-platforms: Systems deployed in vehicles, vessels, aircraft or as a deployable capability
+  multifunction-device: Multifunction devices (print, scan, copy, fax)
+  office-suite: Office productivity suites
+  online-customer-services: Online services offered to customers
+  online-services: Services the organisation exposes to the internet
+  outsourced-cloud: Outsourced cloud services
+  overseas-travel: Overseas travel with mobile devices that access the system
+  peripheral-switch: Peripheral (KVM) switches shared between systems
+  printer: Printers and multifunction devices
+  protective-markings: Protective markings on emails
+  public-areas: Network devices in public areas
+  public-wireless: Wireless networks for public use
+  service-providers: Managed service providers or others with access to systems or data
+  shared-facility: Facilities shared with other organisations
+  software-development: Software development by the organisation
+  telephone-system: Telephone systems used for sensitive conversations
+  unidirectional-gateway: Diodes or other unidirectional gateways
+  video-or-ip-telephony: Video conferencing or IP telephony infrastructure
+  web-application-firewall: A web application firewall in front of web servers
+  wireless: Wireless networks
+  workstations: User workstations within the system boundary

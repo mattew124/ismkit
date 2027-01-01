@@ -1,0 +1,380 @@
+# ismkit rule pack: ISM technical controls -> checks over collected configuration facts.
+#
+# Facts come from collectors (`ismkit facts collect`) or your own scripts, in the ismkit.facts/1
+# format (docs/config.md). `subjects` declares every asset kind and attribute a rule may use; an
+# undeclared attribute is an error here and a warning in a facts file. An attribute a collector
+# could not read must be left out, never guessed: the rule then reports manual review.
+#
+# `pass` / `ok` / `bad` is shorthand for a yes-or-no check. `remaining` says what a pass does not
+# show; the control then stays manual review until somebody confirms the rest. `fix` is generic
+# remediation advice. Thresholds not stated by the ISM are this pack's judgement and say so.
+pack:
+  id: ism-config
+  title: ISM technical controls (configuration assessment)
+  version: 0.1.0
+  reviewed_against: ["2026.12.18"]
+
+subjects:
+  linux-host:
+    virtualisation: none, vm or container
+    os: name and version of the operating system
+    os_supported: the vendor still releases security updates for this version
+    os_release_lag: releases behind the newest stable release (0 is newest)
+    bits: 32 or 64
+    aslr: value of kernel.randomize_va_space
+    secure_boot: UEFI Secure Boot is active
+    module_signatures_enforced: the kernel refuses unsigned modules
+    firewall_inbound_default_deny: a host firewall drops inbound traffic that is not allowed
+    firewall_outbound_default_deny: a host firewall drops outbound traffic that is not allowed
+    antivirus_active: an antivirus service is running
+    edr_active: a host intrusion prevention or EDR agent is running
+    application_control_enforced: only approved executables can run
+    security_updates_pending: number of security updates available and not installed
+    reboot_required: updates are installed but need a restart to take effect
+    automatic_updates: updates are applied by a managed automatic mechanism
+    logs_forwarded: the system log is sent to a central facility
+    process_execution_logged: command execution is audited and logged
+    time_synchronised: the clock is synchronised
+    login_banner: a banner is shown at log-on
+    root_filesystem_encrypted: the root filesystem is on an encrypted volume
+    usb_storage_blocked: USB mass storage cannot be used
+    sudo_without_password: accounts that can become root without authenticating (list)
+  sshd:
+    listen_all_interfaces: listens on every address
+    banner: a Banner is configured
+    login_grace_time: seconds
+    host_based_authentication: "yes/no as a boolean"
+    ignore_rhosts: boolean
+    permit_root_login: yes, no, prohibit-password or forced-commands-only
+    permit_empty_passwords: boolean
+    allow_tcp_forwarding: yes, no, local or remote
+    gateway_ports: boolean
+    x11_forwarding: boolean
+    allow_agent_forwarding: boolean
+    password_authentication: boolean (including keyboard-interactive passwords)
+  container:
+    runs_as_root: the main process runs as uid 0 without a user namespace
+    privileged: has every capability and device access
+    no_new_privileges: cannot gain privileges through setuid
+    runtime_socket_mounted: the container runtime's control socket is reachable
+    host_root_mounted: the host root filesystem (or /etc, /root, /var/lib) is mounted writable
+    host_network: shares the host's network stack
+    read_only_root: the image filesystem is read-only
+  web-app:
+    internet_facing: reachable from the internet
+    https_only: plain HTTP is refused or only redirects
+    hsts: Strict-Transport-Security is sent
+    csp: Content-Security-Policy is sent
+    frame_options: X-Frame-Options (or frame-ancestors) is sent
+    authenticated: users must log in before any content or API
+    mfa: log-in requires multi-factor authentication
+    phishing_resistant_mfa: only phishing-resistant factors are accepted
+  identity-provider:
+    mfa_required: every human user needs MFA
+    mfa_required_admins: every privileged human user needs MFA
+    phishing_resistant_available: passkeys or security keys are offered
+    phishing_resistant_only: no weaker factor can be used instead
+    lockout_attempts: failed log-ons before lockout (0 is never)
+    session_idle_minutes: inactivity before a session locks (0 is never)
+    session_max_hours: longest session before full re-authentication
+    password_min_length: characters
+    password_max_length: characters
+    password_breach_check: common and compromised passwords are refused
+    password_complexity_required: composition rules are imposed
+    inactive_disable_days: days of inactivity before access is disabled (0 is never)
+    events_forwarded: authentication events are sent to the central logging facility
+    device_code_flow_enabled: the OAuth device code flow is available
+    device_code_flow_restricted: the flow is limited to authorised accounts and managed devices
+  secrets-manager:
+    workload_secrets_central: application credentials are issued from or kept in this service
+    dynamic_credentials: short-lived credentials are issued instead of static ones
+  log-platform:
+    encrypted_in_transit: logs are encrypted on the way in
+    access_restricted: only authorised people can read them
+    immutable: collected logs cannot be changed or deleted before retention ends
+    retention_days: shortest searchable retention of security-relevant logs
+    realtime: logs are sent as they are written
+    structured: a consistent, structured format
+  log-source:
+    category: gateway, network-device, internet-facing-network-device, server-application, internet-facing-server-application, database, identity, file-transfer, hypervisor
+    forwarded: security-relevant events are sent to the central logging facility
+  backup:
+    last_success_age_hours: hours since the last successful backup
+    schedule_hours: how often it is meant to run
+    encrypted: encrypted at rest
+    offsite_copy: a copy is kept at another location
+    source_can_delete: the system being backed up holds credentials that can delete its backups
+    immutable: protected from change and deletion for the retention period by a technical mechanism
+    separate_authentication: administering the backup system uses separate credentials
+    separate_network: the backup infrastructure is on its own network segment
+  vulnerability-scanner:
+    database_age_days: age of the vulnerability database
+    interval_hours: hours between scans
+    covers: online-services, servers, network-devices, containers (list)
+    external_perspective: scans are also run from outside the network
+  asset-discovery:
+    interval_hours: hours between discovery runs
+    external_perspective: also run from outside the network
+    reconciled: results are compared with the asset registers
+  network:
+    zones: number of separated network zones
+    interzone_default_deny: traffic between zones is denied unless allowed
+    zones_allowing_any: zone pairs that allow all traffic (list)
+    management_network_dedicated: management interfaces sit in a dedicated network
+    management_restricted: only the administrative network can reach management interfaces
+    management_exposed_to_internet: a management interface can be reached from the internet
+    inbound_default_deny: inbound traffic from the internet is denied unless allowed
+    dmz_for_online_services: internet-facing services sit in their own zone
+    intrusion_detection: off, detect or prevent
+    anonymity_inbound_blocked: inbound connections from anonymity networks are blocked
+    anonymity_outbound_blocked: outbound connections to anonymity networks are blocked
+    web_content_filtering: outbound web traffic is filtered
+    tls_inspection: outbound TLS traffic is decrypted and inspected
+    web_proxy: all web access passes a proxy
+    admission_control: unauthorised devices cannot join wired networks
+    jump_server: administration goes through a jump server
+    remote_access_tools_blocked: unauthorised remote access tools are blocked at the gateway
+    vpn_split_tunnelling: split tunnelling is possible on VPN connections
+  network-device:
+    internet_facing: connected directly to the internet
+    supported: the vendor still supports the model and firmware
+    firmware_updates_pending: number of firmware updates available and not installed
+    unused_ports_disabled: every unused physical port is disabled
+    uptime_days: days since the last restart
+    default_credentials: a vendor default account or password still works
+    snmp_versions: versions enabled (list of 1, 2c, 3)
+    baseline_check_days: days between comparisons of the running configuration with the baseline
+  wireless:
+    public_ssid_default: the SSID is a vendor default
+    mac_filtering: MAC address filtering is used to restrict devices
+    hidden_ssid: SSID broadcast is disabled
+    fast_roaming: 802.11r is enabled
+    management_from_wireless: the access point's administrative interface is reachable from Wi-Fi
+  dns-resolver:
+    dnssec_validation: answers are validated
+    dnssec_fail_closed: a bogus answer is refused
+    protective: known malicious names are blocked
+    upstream_encrypted: queries to upstream resolvers are encrypted
+    clients_encrypted: clients are made to use encrypted DNS
+  domain:
+    spf: an SPF record exists
+    spf_hard_fail: it ends in -all
+    sends_email: the domain sends email
+    dkim: a DKIM key is published
+    dmarc_policy: none, quarantine or reject
+    dnssec: the zone is signed
+    registrar_lock: transfers are locked
+    security_txt: /.well-known/security.txt is served
+  database:
+    reachable_from: network zones that can open a connection (list)
+    tls: application connections are encrypted
+    application_is_superuser: the application connects with administrative rights
+    encrypted_at_rest: the data files are on encrypted storage
+  repository:
+    secret_scanning: commits with secrets are blocked
+    independent_review: changes need approval by somebody else before merging
+    ci_actions_pinned: third-party CI actions are pinned to an immutable version
+    dependencies_pinned: dependencies are pinned
+    code_scanning: static analysis or software composition analysis runs
+    sbom: a software bill of materials is produced
+    cbom: a cryptographic bill of materials is produced
+    mfa: accounts with write access need MFA
+    releases_signed: release artefacts are signed or checksummed
+  hypervisor:
+    supported: the vendor still supports the version
+    security_updates_pending: number available and not installed
+    management_restricted: only administrators' networks reach the management interface
+    logs_forwarded: events are sent to the central logging facility
+  file-server:
+    smb_min_version: lowest SMB version offered (1, 2 or 3)
+  ai-agent:
+    unique_identity: has its own identity, distinct from people and other agents
+    human_approval: sensitive or high-impact actions need a person's approval
+    tools_logged: tool use is centrally logged
+
+rules:
+  # ------------------------------------------------------------------ Linux hosts
+  - {id: os-supported, control: ism-1501, subject: linux-host, pass: {os_supported: true}, ok: "{os} is supported", bad: "{os} no longer receives security updates", fix: "Upgrade to a release the vendor supports."}
+  - {id: os-recent, control: ism-1407, subject: linux-host, pass: {os_release_lag: {lte: 1}}, ok: "{os} is the latest or previous release", bad: "{os} is {os_release_lag} releases behind", fix: "Upgrade to the latest or previous release."}
+  - {id: os-64bit, control: ism-1408, subject: linux-host, pass: {bits: 64}, ok: "64-bit", bad: "{bits}-bit operating system", fix: "Reinstall with a 64-bit release."}
+  - {id: exploit-protection, control: ism-1492, subject: linux-host, pass: {aslr: 2}, ok: "Address space randomisation is on", bad: "Address space randomisation is not fully on (kernel.randomize_va_space={aslr})", remaining: "other exploit protections offered by the operating system", fix: "Set kernel.randomize_va_space=2 in /etc/sysctl.d/."}
+  - {id: secure-boot, control: ism-1745, subject: linux-host, select: {virtualisation: [none, vm]}, pass: {secure_boot: true}, ok: "Secure Boot is active", bad: "Secure Boot is not active", remaining: "trusted and measured boot", fix: "Enable UEFI Secure Boot in firmware (or on the virtual machine) after confirming the boot loader, kernel and every third-party module are signed."}
+  - {id: signed-drivers, control: ism-2127, subject: linux-host, select: {virtualisation: [none, vm]}, pass: {module_signatures_enforced: true}, ok: "Unsigned kernel modules are refused", bad: "The kernel loads unsigned modules", fix: "Boot with Secure Boot and lockdown=integrity, or module.sig_enforce=1, after signing any out-of-tree modules."}
+  - {id: host-firewall, control: ism-1416, subject: linux-host, pass: {firewall_inbound_default_deny: true, firewall_outbound_default_deny: true}, ok: "The host firewall denies inbound and outbound traffic by default", bad: "The host firewall does not deny by default in both directions (inbound: {firewall_inbound_default_deny}, outbound: {firewall_outbound_default_deny})", fix: "Add an nftables policy with default drop on input and output and an allow-list for the services the host runs."}
+  - {id: antivirus, control: ism-1417, subject: linux-host, pass: {antivirus_active: true}, ok: "An antivirus service is running", bad: "No antivirus service is running", remaining: "heuristic, reputation and ransomware protection, daily signatures and regular scans", fix: "Install an antivirus service with daily signature updates and scheduled scans, at least on hosts that receive files."}
+  - {id: host-intrusion, control: ism-1034, subject: linux-host, pass: {edr_active: true}, ok: "A HIPS or EDR agent is running", bad: "No HIPS or EDR agent is running", fix: "Deploy a host intrusion detection or response agent on critical servers and send its alerts to the central logging facility."}
+  - {id: application-control, control: ism-1656, subject: linux-host, pass: {application_control_enforced: true}, ok: "Application control is enforced", bad: "Application control is not enforced", remaining: "the rule set covers libraries, scripts and installers", fix: "Deploy fapolicyd (or IMA appraisal) in permissive mode, review its log, then enforce."}
+  - {id: security-updates, control: ism-2190, subject: linux-host, pass: {security_updates_pending: 0}, ok: "No security update is waiting", bad: "{security_updates_pending} security update(s) waiting", remaining: "past updates were applied within the time frames", fix: "Install the waiting security updates."}
+  - {id: updates-active, control: ism-2190, subject: linux-host, select: {virtualisation: [none, vm]}, pass: {reboot_required: false}, ok: "Installed updates are in effect", bad: "Installed updates need a restart to take effect", remaining: "past updates were applied within the time frames", fix: "Restart the host in a maintenance window."}
+  - {id: managed-updates, control: ism-0298, subject: linux-host, pass: {automatic_updates: true}, ok: "Updates are applied by a managed mechanism", bad: "No managed mechanism applies updates", remaining: "application, driver and firmware updates, and confirmation that they succeeded", fix: "Configure automatic security updates with reporting of failures."}
+  - {id: linux-logs, control: ism-1977, subject: linux-host, pass: {logs_forwarded: true}, ok: "The system log is sent to the central facility", bad: "The system log stays on the host", fix: "Install the log shipper and confirm events arrive."}
+  - {id: process-logs, control: ism-1889, subject: linux-host, pass: {process_execution_logged: true}, ok: "Command execution is logged", bad: "Command execution is not logged", fix: "Enable auditd with execve rules (or an equivalent) and ship its log."}
+  - {id: time-sync, control: ism-0988, subject: linux-host, pass: {time_synchronised: true}, ok: "The clock is synchronised", bad: "The clock is not synchronised", fix: "Enable chrony or systemd-timesyncd against the organisation's time source."}
+  - {id: logon-banner, control: ism-0408, subject: linux-host, pass: {login_banner: true}, ok: "A log-on banner is shown", bad: "No log-on banner is shown", remaining: "web applications and the identity provider show one too", fix: "Put the approved wording in /etc/issue and /etc/issue.net."}
+  - {id: disk-encryption, control: ism-1059, subject: linux-host, select: {virtualisation: [none, vm]}, pass: {root_filesystem_encrypted: true}, ok: "The root filesystem is encrypted", bad: "The root filesystem is not encrypted", remaining: "every other data volume and removable medium", fix: "Move the system to an encrypted volume (LUKS2 with AES-256), deciding first how it unlocks after a power failure."}
+  - {id: usb-read, control: ism-1418, subject: linux-host, select: {virtualisation: none}, pass: {usb_storage_blocked: true}, ok: "USB storage is blocked", bad: "USB storage can be read", fix: "Block the usb-storage and uas modules in /etc/modprobe.d/ where there is no requirement for them."}
+  - {id: usb-write, control: ism-0343, subject: linux-host, select: {virtualisation: none}, pass: {usb_storage_blocked: true}, ok: "USB storage is blocked", bad: "USB storage can be written", fix: "Block the usb-storage and uas modules in /etc/modprobe.d/ where there is no requirement for them."}
+  - id: sudo-authentication
+    control: ism-1173
+    subject: linux-host
+    requires: [sudo_without_password]
+    remaining: "privileged log-ons use multi-factor authentication"
+    fix: "Limit passwordless sudo to the exact commands automation needs, and require authentication with a second factor for people."
+    cases:
+      - {when: {sudo_without_password: {eq: []}}, outcome: approved, message: "Nobody can become root without authenticating"}
+      - {outcome: not-approved, message: "Can become root with no authentication at all: {sudo_without_password}"}
+
+  # ------------------------------------------------------------------ SSH daemon
+  - {id: sshd-listen, control: ism-0484, subject: sshd, pass: {listen_all_interfaces: false}, ok: "Listens on chosen addresses only", bad: "Listens on every interface", fix: "Set ListenAddress to the management address."}
+  - {id: sshd-banner, control: ism-0484, subject: sshd, pass: {banner: true}, ok: "Banner set", bad: "No Banner", fix: "Set Banner /etc/issue.net."}
+  - {id: sshd-grace, control: ism-0484, subject: sshd, pass: {login_grace_time: {gt: 0, lte: 60}}, ok: "LoginGraceTime {login_grace_time}", bad: "LoginGraceTime is {login_grace_time}, over 60 seconds or unlimited", fix: "Set LoginGraceTime 60."}
+  - {id: sshd-hostbased, control: ism-0484, subject: sshd, pass: {host_based_authentication: false, ignore_rhosts: true}, ok: "Host-based and rhosts authentication are off", bad: "Host-based or rhosts authentication is allowed", fix: "Set HostbasedAuthentication no and IgnoreRhosts yes."}
+  - {id: sshd-root, control: ism-0484, subject: sshd, pass: {permit_root_login: "no"}, ok: "Root cannot log in", bad: "Root can log in directly (PermitRootLogin {permit_root_login})", fix: "Create a named administrator account with sudo, move automation to it, then set PermitRootLogin no."}
+  - {id: sshd-empty, control: ism-0484, subject: sshd, pass: {permit_empty_passwords: false}, ok: "Empty passwords refused", bad: "Empty passwords accepted", fix: "Set PermitEmptyPasswords no."}
+  - {id: sshd-forwarding, control: ism-0484, subject: sshd, pass: {allow_tcp_forwarding: "no", gateway_ports: false, x11_forwarding: false}, ok: "TCP, gateway port and X11 forwarding are off", bad: "Forwarding is allowed (TCP {allow_tcp_forwarding}, gateway ports {gateway_ports}, X11 {x11_forwarding})", fix: "Set AllowTcpForwarding no, GatewayPorts no and X11Forwarding no; use a Match block for an account that needs a tunnel."}
+  - {id: sshd-public-key, control: ism-0485, subject: sshd, pass: {password_authentication: false}, ok: "Only public keys are accepted", bad: "Passwords are accepted", fix: "Set PasswordAuthentication no and KbdInteractiveAuthentication no once keys are in place."}
+  - {id: sshd-key-restrictions, control: ism-0487, subject: sshd, pass: {allow_tcp_forwarding: "no", allow_agent_forwarding: false, x11_forwarding: false}, ok: "Port, agent and X11 forwarding are off", bad: "Passwordless log-ons may forward (TCP {allow_tcp_forwarding}, agent {allow_agent_forwarding}, X11 {x11_forwarding})", remaining: "keys are limited to source addresses and have no console access where they do not need it", fix: "Turn forwarding off in sshd_config, and add from= and restrict options to automation keys."}
+
+  # ------------------------------------------------------------------ Containers and applications
+  - {id: container-user, control: ism-1249, subject: container, pass: {runs_as_root: false}, ok: "Runs as its own unprivileged user", bad: "The main process runs as root", remaining: "the account has only the privileges it needs", fix: "Set user: to a dedicated uid, or use an image variant that drops root."}
+  - {id: container-files, control: ism-1250, subject: container, pass: {runtime_socket_mounted: false, host_root_mounted: false}, ok: "No access to the host filesystem or runtime", bad: "Can reach the host filesystem or container runtime (socket {runtime_socket_mounted}, host paths {host_root_mounted})", remaining: "other mounted paths are limited to what is needed", fix: "Remove the mount, or put a filtering socket proxy in front of the runtime."}
+  - {id: container-isolation, control: ism-1604, subject: container, pass: {privileged: false, no_new_privileges: true}, ok: "Not privileged and cannot gain privileges", bad: "Isolation is weakened (privileged {privileged}, no-new-privileges {no_new_privileges})", remaining: "the runtime's administrative interface is restricted", fix: "Remove privileged: true, add security_opt no-new-privileges:true and cap_drop: [ALL] with the few capabilities needed."}
+  - {id: container-separation, control: ism-0385, subject: container, pass: {host_network: false}, ok: "Has its own network namespace", bad: "Shares the host's network", remaining: "servers are separated from each other by function", fix: "Publish the ports the service needs on a bridge network instead of network_mode: host."}
+  - {id: web-https, control: ism-1552, subject: web-app, pass: {https_only: true}, ok: "HTTPS only", bad: "Content is offered over plain HTTP", fix: "Redirect HTTP to HTTPS at the proxy and close the plain port."}
+  - {id: web-headers, control: ism-1424, subject: web-app, pass: {hsts: true, csp: true, frame_options: true}, ok: "CSP, HSTS and frame headers are sent", bad: "Missing security headers (HSTS {hsts}, CSP {csp}, frame options {frame_options})", fix: "Add a headers middleware at the proxy; start CSP in report-only mode."}
+  - {id: web-authentication, control: ism-1546, subject: web-app, pass: {authenticated: true}, ok: "Users log in first", bad: "Content is served without a log-in", remaining: "every system and resource, not only web applications", fix: "Put the application behind the identity provider."}
+  - {id: online-mfa, control: ism-1504, subject: web-app, select: {internet_facing: true}, pass: {mfa: true}, ok: "MFA is required", bad: "MFA is not required on an internet-facing service", fix: "Require MFA at the identity provider for this service."}
+  - {id: online-phishing-resistant, control: ism-1872, subject: web-app, select: {internet_facing: true}, pass: {phishing_resistant_mfa: true}, ok: "Only phishing-resistant MFA is accepted", bad: "A factor that can be phished is accepted", fix: "Accept only passkeys, security keys or client certificates."}
+
+  # ------------------------------------------------------------------ Identity
+  - {id: idp-mfa, control: ism-0974, subject: identity-provider, pass: {mfa_required: true}, ok: "MFA is required for everybody", bad: "MFA is not required for every user", remaining: "systems that do not use this identity provider", fix: "Make the MFA stage mandatory in the log-in flow."}
+  - {id: idp-mfa-admins, control: ism-1173, subject: identity-provider, pass: {mfa_required_admins: true}, ok: "MFA is required for privileged users", bad: "MFA is not required for privileged users", remaining: "administration that bypasses this identity provider, such as SSH", fix: "Require MFA for administrator groups."}
+  - {id: idp-phishing-resistant, control: ism-1682, subject: identity-provider, pass: {phishing_resistant_only: true}, ok: "Only phishing-resistant factors are accepted", bad: "Factors that can be phished are accepted", fix: "Enrol passkeys or security keys for everybody, then remove one-time codes from the allowed factors."}
+  - {id: idp-other-factors, control: ism-2011, subject: identity-provider, select: {phishing_resistant_available: true}, pass: {phishing_resistant_only: true}, ok: "Weaker factors are disabled", bad: "Weaker factors stay usable beside passkeys", fix: "Remove one-time codes and SMS once each user has two passkeys."}
+  - {id: idp-lockout, control: ism-1403, subject: identity-provider, pass: {lockout_attempts: {gt: 0, lte: 5}}, ok: "Locks out after {lockout_attempts} failed attempts", bad: "Lockout is not at five attempts or fewer (setting: {lockout_attempts})", remaining: "accounts outside this identity provider", fix: "Set a lockout or reputation policy that triggers by the fifth failure."}
+  - {id: idp-session, control: ism-0428, subject: identity-provider, pass: {session_idle_minutes: {gt: 0, lte: 15}, session_max_hours: {gt: 0, lte: 12}}, ok: "Sessions lock after {session_idle_minutes} minutes idle and {session_max_hours} hours", bad: "Sessions last too long (idle {session_idle_minutes} minutes, longest {session_max_hours} hours; 0 is no limit)", fix: "Set a 15 minute idle limit and a 12 hour session limit."}
+  - {id: idp-length-ns, control: ism-0421, subject: identity-provider, pass: {password_min_length: {gte: 15}}, ok: "Minimum {password_min_length} characters", bad: "Minimum is {password_min_length} characters, not 15", fix: "Raise the minimum length."}
+  - {id: idp-length-s, control: ism-1557, subject: identity-provider, pass: {password_min_length: {gte: 17}}, ok: "Minimum {password_min_length} characters", bad: "Minimum is {password_min_length} characters, not 17", fix: "Raise the minimum length."}
+  - {id: idp-length-ts, control: ism-0422, subject: identity-provider, pass: {password_min_length: {gte: 20}}, ok: "Minimum {password_min_length} characters", bad: "Minimum is {password_min_length} characters, not 20", fix: "Raise the minimum length."}
+  - {id: idp-max-length, control: ism-2079, subject: identity-provider, pass: {password_max_length: {gte: 64}}, ok: "Accepts at least 64 characters", bad: "Longest password is {password_max_length} characters", fix: "Raise the maximum length to at least 64."}
+  - {id: idp-breached, control: ism-2078, subject: identity-provider, pass: {password_breach_check: true}, ok: "Common and compromised passwords are refused", bad: "Common and compromised passwords are accepted", remaining: "passwords set before the check existed", fix: "Check new passwords against a compromised-password list."}
+  - {id: idp-complexity, control: ism-2080, subject: identity-provider, pass: {password_complexity_required: false}, ok: "No composition rules", bad: "Composition rules are imposed", fix: "Remove character-class requirements; rely on length and the compromised-password check."}
+  - {id: idp-inactive, control: ism-1404, subject: identity-provider, pass: {inactive_disable_days: {gt: 0, lte: 45}}, ok: "Access is disabled after {inactive_disable_days} days", bad: "Inactive access is not disabled within 45 days (setting: {inactive_disable_days})", fix: "Disable accounts that have not logged in for 45 days, with a scheduled job if the product has no setting."}
+  - {id: idp-inactive-admins, control: ism-1648, subject: identity-provider, pass: {inactive_disable_days: {gt: 0, lte: 45}}, ok: "Access is disabled after {inactive_disable_days} days", bad: "Inactive privileged access is not disabled within 45 days (setting: {inactive_disable_days})", fix: "Disable privileged accounts that have not logged in for 45 days, excluding break glass accounts."}
+  - {id: idp-events, control: ism-1683, subject: identity-provider, pass: {events_forwarded: true}, ok: "MFA events are sent to the central facility", bad: "MFA events are not centrally logged", fix: "Ship the identity provider's event log."}
+  - {id: idp-device-code, control: ism-2140, subject: identity-provider, pass: {any: [{device_code_flow_enabled: false}, {device_code_flow_restricted: true}]}, requires: [device_code_flow_enabled], ok: "The device code flow is off or restricted", bad: "The device code flow is available to everybody", fix: "Remove the device code flow, or bind it to authorised accounts and managed devices."}
+  - {id: secrets-central, control: ism-2142, subject: secrets-manager, pass: {workload_secrets_central: true}, ok: "Application credentials are centrally managed", bad: "Application credentials are kept outside the secrets manager", remaining: "no application keeps a credential elsewhere", fix: "Move remaining static credentials into the secrets manager."}
+  - {id: secrets-dynamic, control: ism-2141, subject: secrets-manager, pass: {dynamic_credentials: true}, ok: "Short-lived credentials are issued", bad: "Applications use long-lived static credentials", fix: "Issue database and cloud credentials dynamically where the application can renew them."}
+
+  # ------------------------------------------------------------------ Logging
+  - {id: log-facility, control: ism-1405, subject: log-platform, pass: {realtime: {exists: true}}, ok: "A central logging facility exists", bad: "No central logging facility"}
+  - {id: log-realtime, control: ism-1983, subject: log-platform, pass: {realtime: true}, ok: "Logs are sent as they are written", bad: "Logs are sent in delayed batches", fix: "Stream logs instead of copying files on a schedule."}
+  - {id: log-encrypted, control: ism-1984, subject: log-platform, pass: {encrypted_in_transit: true}, ok: "Logs are encrypted in transit", bad: "Some or all logs cross the network unencrypted", fix: "Send logs over TLS, and replace plain syslog with a TLS listener where the device supports it."}
+  - {id: log-access, control: ism-1985, subject: log-platform, pass: {access_restricted: true}, ok: "Access to logs is restricted", bad: "Logs can be read without authorisation", fix: "Put the query interface and storage behind authentication and limit it to administrators."}
+  - {id: log-immutable, control: ism-1815, subject: log-platform, pass: {immutable: true}, ok: "Logs cannot be changed or deleted", bad: "An administrator of the logging host can change or delete logs", fix: "Store log chunks with object lock, or copy them to write-once storage with separate credentials."}
+  - {id: log-retention, control: ism-1988, subject: log-platform, pass: {retention_days: {gte: 365}}, ok: "Logs stay searchable for {retention_days} days", bad: "Some security-relevant logs are kept only {retention_days} days, not 12 months", fix: "Raise retention to 365 days, or route security-relevant streams to a longer retention class."}
+  - {id: log-structured, control: ism-1959, subject: log-platform, pass: {structured: true}, ok: "Structured format", bad: "No consistent structure", fix: "Parse logs into consistent fields at collection."}
+  - {id: log-gateway, control: ism-0634, subject: log-source, select: {category: gateway}, pass: {forwarded: true}, ok: "Gateway events are centrally logged", bad: "Gateway events are not centrally logged", remaining: "permitted flows, blocked outbound flows and real-time intrusion alerts are all included", fix: "Enable flow, firewall and intrusion logging on the gateway and send it to the central facility."}
+  - {id: log-edge-device, control: ism-1963, subject: log-source, select: {category: internet-facing-network-device}, pass: {forwarded: true}, ok: "Centrally logged", bad: "Not centrally logged", fix: "Configure remote syslog."}
+  - {id: log-network-device, control: ism-1964, subject: log-source, select: {category: network-device}, pass: {forwarded: true}, ok: "Centrally logged", bad: "Not centrally logged", fix: "Configure remote syslog."}
+  - {id: log-online-app, control: ism-1978, subject: log-source, select: {category: internet-facing-server-application}, pass: {forwarded: true}, ok: "Centrally logged", bad: "Not centrally logged", fix: "Ship the application log."}
+  - {id: log-app, control: ism-1979, subject: log-source, select: {category: server-application}, pass: {forwarded: true}, ok: "Centrally logged", bad: "Not centrally logged", fix: "Ship the application log."}
+  - {id: log-database, control: ism-1537, subject: log-source, select: {category: database}, pass: {forwarded: true}, ok: "Centrally logged", bad: "Not centrally logged", remaining: "the events the control lists (log-ons, role and structure changes, administrator actions) are enabled", fix: "Turn on connection, role and DDL logging (for PostgreSQL, log_connections and pgaudit) and ship it."}
+
+  # ------------------------------------------------------------------ Backups
+  - {id: backup-recent, control: ism-1511, subject: backup, pass: {last_success_age_hours: {lte: 48}}, ok: "Last good backup {last_success_age_hours} hours ago", bad: "Last good backup {last_success_age_hours} hours ago (this pack allows 48)", remaining: "schedule and retention match the system's criticality", fix: "Find out why the backup failed and run it again."}
+  - {id: backup-resilient, control: ism-1811, subject: backup, pass: {encrypted: true, offsite_copy: true}, ok: "Encrypted, with a copy at another location", bad: "Not both encrypted and copied off site (encrypted {encrypted}, off site {offsite_copy})", fix: "Add an encrypted off-site copy."}
+  - {id: backup-source-delete, control: ism-1707, subject: backup, pass: {source_can_delete: false}, ok: "The protected system cannot delete its backups", bad: "An administrator of the protected system can delete its backups", fix: "Give the source append-only credentials and prune from the backup side."}
+  - {id: backup-admin-delete, control: ism-1708, subject: backup, pass: {immutable: true}, ok: "Backups cannot be deleted during retention", bad: "A backup administrator can delete backups during retention", fix: "Use object lock or an immutable datastore."}
+  - {id: backup-immutable, control: ism-2151, subject: backup, pass: {immutable: true}, ok: "Immutability is enforced technically", bad: "No technical immutability", fix: "Use object lock in compliance mode, or storage that enforces retention."}
+  - {id: backup-separate, control: ism-2152, subject: backup, pass: {separate_authentication: true, separate_network: true}, ok: "Separate network and log-in", bad: "Not separated from production (own log-in {separate_authentication}, own network {separate_network})", fix: "Move the backup server to its own network segment and give it its own administrator credentials."}
+
+  # ------------------------------------------------------------------ Scanning and discovery
+  - {id: scan-database, control: ism-1808, subject: vulnerability-scanner, pass: {database_age_days: {lte: 2}}, ok: "Vulnerability database is {database_age_days} days old", bad: "Vulnerability database is {database_age_days} days old (this pack allows 2)", fix: "Update the database before each scan."}
+  - {id: scan-online, control: ism-2202, subject: vulnerability-scanner, select: {covers: {has: [online-services]}}, pass: {interval_hours: {lte: 24}}, ok: "Scans every {interval_hours} hours", bad: "Scans every {interval_hours} hours, not daily", remaining: "every online service, internet-facing device and high-risk application is covered", fix: "Scan daily."}
+  - {id: scan-other, control: ism-2203, subject: vulnerability-scanner, pass: {interval_hours: {lte: 168}}, ok: "Scans every {interval_hours} hours", bad: "Scans every {interval_hours} hours, not weekly", remaining: "every asset is covered", fix: "Scan at least weekly."}
+  - {id: scan-external, control: ism-2201, subject: vulnerability-scanner, pass: {external_perspective: true}, ok: "Also scans from outside", bad: "No scan from outside the network", fix: "Add a scheduled scan of the public addresses and names from an external host."}
+  - {id: discovery-daily, control: ism-1807, subject: asset-discovery, pass: {interval_hours: {lte: 24}}, ok: "Runs every {interval_hours} hours", bad: "Runs every {interval_hours} hours, not daily", fix: "Run discovery daily."}
+  - {id: discovery-external, control: ism-2170, subject: asset-discovery, pass: {external_perspective: true}, ok: "Internal and external", bad: "Internal only", fix: "Add external discovery (certificate transparency, DNS and port checks on your public names)."}
+  - {id: discovery-reconciled, control: ism-2171, subject: asset-discovery, pass: {reconciled: true}, ok: "Compared with the registers", bad: "Not compared with the registers", fix: "Compare discovered devices with the asset register and alert on unknown ones."}
+
+  # ------------------------------------------------------------------ Networks and gateways
+  - {id: net-zones, control: ism-1181, subject: network, pass: {zones: {gte: 2}}, ok: "{zones} network zones", bad: "One flat network", remaining: "zones follow the criticality of servers, services and data", fix: "Separate servers, clients, management and untrusted devices."}
+  - id: net-flows
+    control: ism-1182
+    subject: network
+    requires: [interzone_default_deny, zones_allowing_any]
+    remaining: "each allowed flow has a business purpose"
+    fix: "Replace allow-all policies between zones with the specific flows seen in the flow log."
+    cases:
+      - {when: {interzone_default_deny: true, zones_allowing_any: {eq: []}}, outcome: approved, message: "Denied between zones unless allowed"}
+      - {outcome: not-approved, message: "Traffic is not limited to what is needed (default deny {interzone_default_deny}; allow-all between: {zones_allowing_any})"}
+  - {id: net-management, control: ism-2160, subject: network, pass: {management_network_dedicated: true, management_restricted: true}, ok: "Dedicated, restricted management network", bad: "Management interfaces are not limited to a dedicated network (dedicated {management_network_dedicated}, restricted {management_restricted})", fix: "Allow management addresses only from the administrative network, and deny the other zones."}
+  - {id: net-admin-segregated, control: ism-1385, subject: network, pass: {management_restricted: true}, ok: "Administrative infrastructure is segregated", bad: "Administrative infrastructure can be reached from other networks", fix: "Put administrative hosts in their own zone and deny access from the others."}
+  - {id: net-admin-origin, control: ism-1386, subject: network, pass: {management_restricted: true}, ok: "Management traffic comes only from administrative infrastructure", bad: "Management traffic can come from other networks", fix: "Allow SSH, HTTPS administration and SNMP only from the administrative zone."}
+  - {id: net-jump, control: ism-1387, subject: network, pass: {jump_server: true}, ok: "Administration goes through a jump server", bad: "Administration does not go through a jump server", fix: "Limit SSH and administration interfaces to one hardened jump host."}
+  - {id: net-management-internet, control: ism-1863, subject: network, pass: {management_exposed_to_internet: false}, ok: "No management interface faces the internet", bad: "A management interface can be reached from the internet", fix: "Remove the exposure now; use a VPN."}
+  - {id: net-inbound, control: ism-0631, subject: network, pass: {inbound_default_deny: true}, ok: "Inbound traffic is denied unless allowed", bad: "Inbound traffic is not denied by default", remaining: "outbound data flows are explicitly authorised too", fix: "Set the gateway to deny by default."}
+  - {id: net-dmz, control: ism-0637, subject: network, pass: {dmz_for_online_services: true}, ok: "Online services sit in their own zone", bad: "Online services share a zone with internal servers", fix: "Move internet-facing services to a separate zone that cannot open connections inward."}
+  - {id: net-ids, control: ism-1028, subject: network, pass: {intrusion_detection: [detect, prevent]}, ok: "Intrusion detection is on ({intrusion_detection})", bad: "Intrusion detection is off", fix: "Turn on intrusion detection at the gateway and watch throughput."}
+  - {id: net-tor-in, control: ism-1627, subject: network, pass: {anonymity_inbound_blocked: true}, ok: "Blocked", bad: "Inbound connections from anonymity networks are allowed", fix: "Block them at the edge (a firewall rule on the anonymity network category)."}
+  - {id: net-tor-out, control: ism-1628, subject: network, pass: {anonymity_outbound_blocked: true}, ok: "Blocked", bad: "Outbound connections to anonymity networks are allowed", fix: "Enable the gateway's anonymity network category block."}
+  - {id: net-web-filter, control: ism-0963, subject: network, pass: {web_content_filtering: true}, ok: "Web content is filtered", bad: "Web content is not filtered", fix: "Turn on category or DNS filtering at the gateway."}
+  - {id: net-tls-inspection, control: ism-0263, subject: network, pass: {tls_inspection: true}, ok: "TLS is inspected", bad: "TLS traffic is not decrypted and inspected", fix: "Weigh inspection against the risk of a traffic-decrypting CA; if it is not adopted, record the alternate control and accept the risk."}
+  - {id: net-proxy, control: ism-0260, subject: network, pass: {web_proxy: true}, ok: "Web access goes through a proxy", bad: "Web access does not go through a proxy", fix: "Send servers' outbound web traffic through an allow-listing forward proxy."}
+  - {id: net-admission, control: ism-0520, subject: network, pass: {admission_control: true}, ok: "Unauthorised devices cannot join", bad: "Any device plugged in can join the network", fix: "Disable unused ports, and use 802.1X or port security on the rest."}
+  - {id: net-remote-tools, control: ism-2150, subject: network, pass: {remote_access_tools_blocked: true}, ok: "Blocked at the gateway", bad: "Unauthorised remote access tools are not blocked", fix: "Block the remote-access application category, with exceptions for approved tools."}
+  - {id: net-split-tunnel, control: ism-0705, subject: network, pass: {vpn_split_tunnelling: false}, ok: "Split tunnelling is off", bad: "Split tunnelling is possible", fix: "Push a full-tunnel configuration (an exit node) to remote devices."}
+  - {id: device-edge-supported, control: ism-1753, subject: network-device, select: {internet_facing: true}, pass: {supported: true}, ok: "Supported", bad: "No longer supported by the vendor", fix: "Replace the device."}
+  - {id: device-supported, control: ism-1981, subject: network-device, select: {internet_facing: false}, pass: {supported: true}, ok: "Supported", bad: "No longer supported by the vendor", fix: "Replace the device."}
+  - {id: device-edge-updates, control: ism-2189, subject: network-device, select: {internet_facing: true}, pass: {firmware_updates_pending: 0}, ok: "Firmware is current", bad: "{firmware_updates_pending} firmware update(s) waiting", remaining: "past updates were applied within seven days, on every online service and high-risk application", fix: "Install the firmware update."}
+  - {id: device-ports, control: ism-0534, subject: network-device, pass: {unused_ports_disabled: true}, ok: "Unused ports are disabled", bad: "Unused ports are enabled", fix: "Shut every port that has no device, in the switch's configuration files."}
+  - {id: device-restart, control: ism-1801, subject: network-device, pass: {uptime_days: {lte: 31}}, ok: "Restarted {uptime_days} days ago", bad: "Running for {uptime_days} days without a restart", fix: "Schedule a monthly restart."}
+  - {id: device-default-credentials, control: ism-1304, subject: network-device, pass: {default_credentials: false}, ok: "No default credentials", bad: "A default account or password works", fix: "Change or remove it now."}
+  - {id: device-snmp, control: ism-1311, subject: network-device, requires: [snmp_versions], cases: [{when: {snmp_versions: {has: ["1", "2c"]}}, outcome: not-approved, message: "SNMP version 1 or 2c is enabled"}, {outcome: approved, message: "SNMP versions 1 and 2 are off"}], fix: "Use SNMPv3 with authPriv, and remove the community strings."}
+  - {id: device-baseline, control: ism-2161, subject: network-device, pass: {baseline_check_days: {gt: 0, lte: 31}}, ok: "Configuration is compared with the baseline every {baseline_check_days} day(s)", bad: "The running configuration is not compared with a baseline at least monthly", remaining: "firmware integrity is verified too", fix: "Keep the approved configuration in version control and compare it on a schedule."}
+  - {id: wifi-default-ssid, control: ism-1316, subject: wireless, pass: {public_ssid_default: false}, ok: "Not a default SSID", bad: "Uses the default SSID", fix: "Rename the network."}
+  - {id: wifi-mac-filter, control: ism-1320, subject: wireless, pass: {mac_filtering: false}, ok: "MAC filtering is not used", bad: "MAC filtering is used as an access control", fix: "Remove it and rely on authentication."}
+  - {id: wifi-hidden, control: ism-1318, subject: wireless, pass: {hidden_ssid: false}, ok: "The SSID is broadcast", bad: "SSID broadcast is disabled", fix: "Enable broadcast: hiding it gives no protection and makes clients probe for it."}
+  - {id: wifi-roaming, control: ism-1712, subject: wireless, pass: {fast_roaming: false}, ok: "802.11r is off", bad: "802.11r is on", fix: "Turn fast roaming off, or show that the access points' key exchange is encrypted with an approved protocol."}
+  - {id: wifi-management, control: ism-1315, subject: wireless, pass: {management_from_wireless: false}, ok: "Not reachable from Wi-Fi", bad: "The administrative interface is reachable from Wi-Fi", fix: "Block the management addresses from wireless networks."}
+  - {id: dns-validates, control: ism-2232, subject: dns-resolver, pass: {dnssec_validation: true}, ok: "Validates DNSSEC", bad: "Does not validate DNSSEC", fix: "Turn on DNSSEC validation."}
+  - {id: dns-fails-closed, control: ism-2233, subject: dns-resolver, pass: {dnssec_fail_closed: true}, ok: "Refuses bogus answers", bad: "Returns answers that fail validation", fix: "Use an upstream or resolver that answers SERVFAIL when validation fails."}
+  - {id: dns-protective, control: ism-1782, subject: dns-resolver, pass: {protective: true}, ok: "Blocks known malicious names", bad: "Does not block malicious names", fix: "Subscribe the resolver to a maintained threat list or a protective DNS service."}
+  - {id: dns-encrypted, control: ism-2017, subject: dns-resolver, pass: {upstream_encrypted: true, clients_encrypted: true}, ok: "Encrypted to upstreams and from clients", bad: "Some DNS is unencrypted (upstream {upstream_encrypted}, clients {clients_encrypted})", fix: "Use DNS over TLS or HTTPS to upstreams, and advertise encrypted DNS to clients (DDR/DNR)."}
+  - {id: domain-spf, control: ism-0574, subject: domain, pass: {spf: true}, ok: "SPF is published", bad: "No SPF record", fix: "Publish an SPF record, also for domains that send no email (v=spf1 -all)."}
+  - {id: domain-spf-hard, control: ism-1183, subject: domain, pass: {spf_hard_fail: true}, ok: "Hard fail", bad: "SPF does not end in -all", fix: "Change ~all or ?all to -all once legitimate senders are listed."}
+  - {id: domain-dkim, control: ism-0861, subject: domain, select: {sends_email: true}, pass: {dkim: true}, ok: "DKIM is published", bad: "No DKIM key for a domain that sends email", fix: "Turn on DKIM signing with the email provider."}
+  - {id: domain-dmarc, control: ism-1540, subject: domain, pass: {dmarc_policy: reject}, ok: "DMARC rejects", bad: "DMARC policy is {dmarc_policy}, not reject", fix: "Publish p=reject (and sp=reject), after reviewing reports if the domain sends email."}
+  - {id: domain-dnssec, control: ism-2231, subject: domain, pass: {dnssec: true}, ok: "The zone is signed", bad: "The zone is not signed", fix: "Enable DNSSEC at the DNS host and add the DS record at the registrar."}
+  - {id: domain-lock, control: ism-1432, subject: domain, pass: {registrar_lock: true}, ok: "Transfer lock is on", bad: "No transfer lock", remaining: "registration details are correct", fix: "Turn on the registrar lock."}
+  - {id: domain-security-txt, control: ism-1717, subject: domain, pass: {security_txt: true}, ok: "security.txt is served", bad: "No security.txt", fix: "Serve /.well-known/security.txt with a contact and an expiry date."}
+
+  # ------------------------------------------------------------------ Databases, files, hypervisors
+  - id: db-exposure
+    control: ism-1271
+    subject: database
+    requires: [reachable_from]
+    fix: "Stop publishing the port, or bind it to the one address that needs it."
+    cases:
+      - {when: {reachable_from: {eq: []}}, outcome: approved, message: "Reachable only from its own application network"}
+      - {outcome: not-approved, message: "Can be reached from: {reachable_from}"}
+  - {id: db-tls, control: ism-1277, subject: database, pass: {tls: true}, ok: "Connections are encrypted", bad: "Connections between the application and database are not encrypted", fix: "Turn on TLS in the database server and require it from clients."}
+  - {id: db-privileges, control: ism-1268, subject: database, pass: {application_is_superuser: false}, ok: "The application is not an administrator", bad: "The application connects as a database administrator", remaining: "roles and views limit contents to need-to-know", fix: "Create a role that owns only the application's schema and change the connection string."}
+  - {id: smb1, control: ism-1962, subject: file-server, pass: {smb_min_version: {gte: 2}}, ok: "Lowest version is SMB {smb_min_version}", bad: "SMB version 1 is offered", fix: "Set server min protocol = SMB3_11 (or SMB2 for old clients)."}
+  - {id: hypervisor-supported, control: ism-1848, subject: hypervisor, pass: {supported: true}, ok: "Supported", bad: "No longer supported by the vendor", fix: "Upgrade to a supported major version."}
+  - {id: hypervisor-updates, control: ism-1606, subject: hypervisor, pass: {security_updates_pending: 0}, ok: "No security update is waiting", bad: "{security_updates_pending} security update(s) waiting", remaining: "past updates were applied in time", fix: "Install the updates and restart if the kernel changed."}
+  - {id: hypervisor-logs, control: ism-1607, subject: hypervisor, pass: {logs_forwarded: true}, ok: "Events are centrally logged", bad: "Events stay on the hypervisor", remaining: "integrity monitoring", fix: "Ship the hypervisor's journal and task log."}
+
+  # ------------------------------------------------------------------ Software and AI
+  - {id: repo-secrets, control: ism-2030, subject: repository, pass: {secret_scanning: true}, ok: "Secrets are blocked at commit", bad: "Commits are not scanned for secrets", fix: "Add a pre-commit and CI secret scan, and push protection at the host."}
+  - {id: repo-review, control: ism-2222, subject: repository, pass: {independent_review: true}, ok: "Somebody else must approve", bad: "Changes can be merged without independent review", fix: "Require an approving review. With a single developer this cannot be met; record the alternate control."}
+  - {id: repo-actions, control: ism-2220, subject: repository, pass: {ci_actions_pinned: true}, ok: "CI components are pinned", bad: "CI components are not pinned to immutable versions", fix: "Pin actions to a commit hash and let a bot update them."}
+  - {id: repo-dependencies, control: ism-2154, subject: repository, pass: {dependencies_pinned: true}, ok: "Dependencies are pinned", bad: "Dependencies are not pinned", fix: "Commit a lock file with hashes."}
+  - {id: repo-scanning, control: ism-2102, subject: repository, pass: {code_scanning: true}, ok: "Code or dependencies are scanned", bad: "Neither code nor dependencies are scanned", fix: "Add static analysis and dependency scanning to CI."}
+  - {id: repo-sbom, control: ism-1730, subject: repository, pass: {sbom: true}, ok: "An SBOM is produced", bad: "No SBOM is produced", remaining: "consumers can get it", fix: "Generate an SBOM at release."}
+  - {id: repo-cbom, control: ism-2083, subject: repository, pass: {cbom: true}, ok: "A CBOM is produced", bad: "No CBOM is produced", remaining: "consumers can get it", fix: "Generate a CBOM at release."}
+  - {id: repo-access, control: ism-1816, subject: repository, pass: {mfa: true}, ok: "Writers need MFA", bad: "An account without MFA can write", remaining: "write access is limited to those who need it", fix: "Require MFA for every account with write access."}
+  - {id: repo-releases, control: ism-1797, subject: repository, pass: {releases_signed: true}, ok: "Release artefacts are signed or checksummed", bad: "Release artefacts are neither signed nor checksummed", fix: "Sign artefacts in the release workflow."}
+  - {id: agent-identity, control: ism-2133, subject: ai-agent, pass: {unique_identity: true}, ok: "Has its own identity", bad: "Acts with a person's identity", fix: "Give the agent its own accounts, keys and tokens."}
+  - {id: agent-approval, control: ism-2113, subject: ai-agent, pass: {human_approval: true}, ok: "High-impact actions need approval", bad: "High-impact actions run without approval", fix: "Require approval for destructive, outward-facing and privileged actions."}

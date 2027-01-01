@@ -4,11 +4,21 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, Protocol
 
-from ismkit.cbom.facts import Fact
 from ismkit.model import Evidence, Finding, Status
 from ismkit.rules.loader import Case, Rule, RulePack
+
+
+class Fact(Protocol):
+    """Anything with a kind and attributes: a CBOM asset or a collected configuration asset."""
+
+    @property
+    def kind(self) -> str: ...
+    @property
+    def attrs(self) -> dict[str, Any]: ...
+    def evidence(self) -> Evidence: ...
+
 
 _OUTCOME_STATUS = {
     "approved": Status.SATISFIED,
@@ -140,6 +150,13 @@ def evaluate(
             continue
         for fact in fact_list:
             if fact.kind not in rule.subjects or not matches(rule.select, fact.attrs):
+                continue
+            missing = [a for a in rule.requires if fact.attrs.get(a) is None]
+            if missing:
+                text = f"Not collected for this asset: {', '.join(sorted(missing))}."
+                findings.append(
+                    Finding(rule.id, rule.control, Status.MANUAL_REVIEW, text, fact.evidence())
+                )
                 continue
             for case in rule.cases:
                 if matches(case.when, fact.attrs):

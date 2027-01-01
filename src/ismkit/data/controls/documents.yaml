@@ -1,0 +1,140 @@
+# Document types: the plans, policies, processes and procedures the ISM asks for. Every control in
+# controls.yaml names the one that plans or describes it. `required_by` lists the controls that ask
+# for the document itself (empty: ismkit groups these controls here, the ISM names no such document).
+# `sections` is a suggested outline; the ISM prescribes contents only where a control lists them.
+documents:
+  strategy:
+    title: Cyber security strategy
+    kind: strategy
+    required_by: [ism-0039]
+    sections: [Purpose and scope, Accountability and roles, Objectives and priorities, Program of work and measures, Resourcing, Reporting, Document control]
+  risk-assessment:
+    title: Threat and risk assessment
+    kind: assessment
+    required_by: [ism-1203]
+    sections: [System and boundary, Business criticality and objectives, Threat actors and scenarios, Risks and ratings, Control selection and tailoring, Residual risks and acceptance, Review]
+  ssp:
+    title: System security plan
+    kind: plan
+    required_by: [ism-0041]
+    sections: [System overview and purpose, System boundary, How the system is managed, Architecture and data flows, Access requirements, Ownership and authorisation, Annex reference, Document control]
+  incident-response:
+    title: Cyber security incident management policy and response plan
+    kind: plan
+    required_by: [ism-0576, ism-0043]
+    sections: [What constitutes an incident, Incident types and expected responses, Roles and authority, Reporting internally and externally, Containment eradication and recovery, Evidence handling, Contingency measures, Incident register, Exercises and lessons, Document control]
+  change-configuration:
+    title: Change and configuration management plan
+    kind: plan
+    required_by: [ism-0912, ism-1913, ism-1914, ism-1915, ism-1916]
+    sections: [Authorised baseline configurations, Routine and urgent changes, Requesting tracking and documenting changes, Consultation approval and notification, Before during and after a change, Hardening baselines, Drift detection and review, Document control]
+  continuous-monitoring:
+    title: Continuous monitoring plan
+    kind: plan
+    required_by: [ism-1163]
+    sections: [Security assessment activities, Vulnerability scanning, Attack-path analysis, Vulnerability assessments and penetration tests, Analysis and impact, Mitigation decisions, Assessment reports and plan of action, Authorisation and annual reporting, Document control]
+  vulnerability-patch:
+    title: Vulnerability and patch management processes and procedures
+    kind: procedure
+    required_by: [ism-2172, ism-1143]
+    sections: [Scope and asset classes, Sources of vulnerability information, Prioritisation, Response timeframes, Applying patches, Mitigation without a patch, Verification, Unsupported software and equipment, Document control]
+  supply-chain:
+    title: Supplier relationship management policy and supplier register
+    kind: policy
+    required_by: [ism-1785, ism-1786]
+    sections: [Suppliers and services, Supplier risk assessment, Approved suppliers, Acceptance and integrity checks, Managed and cloud service registers, Contract requirements, Service provider access, Document control]
+  physical-security:
+    title: Physical security plan
+    kind: plan
+    required_by: []
+    sections: [Facilities and zones, Server rooms and containers, Keys and access, Devices brought into facilities, Observation, Document control]
+  awareness-training:
+    title: Cyber security awareness training program and web usage policy
+    kind: program
+    required_by: [ism-0258, ism-2022]
+    sections: [Annual training content, Privileged user training, Web usage policy, Reporting suspicious contact, Training register, Document control]
+  ai-usage:
+    title: General-purpose AI usage policy
+    kind: policy
+    required_by: [ism-2074]
+    sections: [Approved AI services, Data that may be used, Agents and delegated access, Human approval, Review, Document control]
+  cabling:
+    title: Cabling infrastructure register, diagrams and labelling procedures
+    kind: register
+    required_by: [ism-0211, ism-1645, ism-0206]
+    sections: [Standards, Cable register, Floor plan diagrams, Labelling, Colours and separation, Emanation security, Document control]
+  communications:
+    title: Telephone, conferencing and multifunction device usage policies
+    kind: policy
+    required_by: [ism-1078, ism-0588, ism-1019]
+    sections: [Telephone systems, Video conferencing and IP telephony, Denial-of-service response, Multifunction devices, Document control]
+  mobile-devices:
+    title: Mobile device management and usage policies
+    kind: policy
+    required_by: [ism-1533, ism-1082, ism-0701]
+    sections: [Devices and ownership, Required configuration, Permitted use, Travel, Loss and emergency sanitisation, Document control]
+  it-equipment:
+    title: IT equipment management policy, registers and sanitisation procedures
+    kind: policy
+    required_by: [ism-1551, ism-0336, ism-1869, ism-0313, ism-1741, ism-1550]
+    sections: [Equipment registers, Classification and labelling, Maintenance and repairs, Sanitisation, Destruction, Disposal, Document control]
+  media:
+    title: Media management policy and sanitisation, destruction and disposal procedures
+    kind: policy
+    required_by: [ism-1549, ism-1359, ism-1713, ism-0348, ism-0363, ism-0374]
+    sections: [Media usage, Removable media policy and register, Encryption, Sanitisation, Destruction, Disposal, Document control]
+  access-control:
+    title: System usage policy and access management procedures
+    kind: policy
+    required_by: [ism-1864, ism-1610]
+    sections: [Acceptable use, Requesting and approving access, Privileged access, Authentication and credentials, Access records and reviews, Removing access, Emergency access, AI agents and service identities, Document control]
+  system-administration:
+    title: System administration processes and procedures
+    kind: procedure
+    required_by: [ism-0042, ism-1493]
+    sections: [Administrators and environments, Administrative infrastructure, Administrative tools, Routine procedures, Software registers, Asset discovery, Document control]
+  backup-restoration:
+    title: Data backup and restoration processes and procedures
+    kind: procedure
+    required_by: [ism-1547, ism-1548, ism-1510]
+    sections: [What is backed up, Schedule and retention, Protection of backups, Access to backups, Restoration procedures, Restoration tests, Digital preservation, Document control]
+  security-monitoring:
+    title: Security monitoring policy
+    kind: policy
+    required_by: [ism-0580]
+    sections: [Events logged, Central logging facility, Protection and retention of logs, Analysis and alerting, Threat intelligence and hunting, Document control]
+  software-development:
+    title: Secure software development policy
+    kind: policy
+    required_by: [ism-2120, ism-1755, ism-1756]
+    sections: [Roles and skills, Security requirements and threat modelling, Environments and source control, Secure programming, Build and release pipelines, Dependencies and bills of materials, Testing, Vulnerability disclosure, Document control]
+  database:
+    title: Database register and security procedures
+    kind: register
+    required_by: [ism-1243]
+    sections: [Database register, Classification, Access and roles, Network exposure, Event logging, Document control]
+  email:
+    title: Email usage policy
+    kind: policy
+    required_by: [ism-0264]
+    sections: [Permitted use, Protective markings, Email authentication, Filtering, Document control]
+  network:
+    title: Network documentation
+    kind: documentation
+    required_by: [ism-0518]
+    sections: [High-level network diagram, Logical network diagram, Zones and segmentation, Device settings, Wireless networks, Online service continuity, Document control]
+  key-management:
+    title: Cryptographic key management processes and procedures
+    kind: procedure
+    required_by: [ism-0507, ism-2073]
+    sections: [Key inventory, Generation, Distribution and storage, Use and rotation, Recovery, Revocation and destruction, Compromise, Post-quantum transition, Document control]
+  gateway:
+    title: Gateway security plan and administration procedures
+    kind: plan
+    required_by: []
+    sections: [Gateways and data flows, Administrators, Filtering and inspection, Testing and assessment, Event logging, Document control]
+  data-transfer:
+    title: Data transfer processes and procedures
+    kind: procedure
+    required_by: [ism-0663]
+    sections: [Who may transfer data, Import checks, Export authorisation, Transfer logs and verification, Document control]
