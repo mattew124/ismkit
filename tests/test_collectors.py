@@ -48,8 +48,8 @@ def test_small_parsers():
     assert linux.os_support("plan9", "4", "2027-01-01") == (None, None)
     updates = "Inst a (1 Debian-Security:13)\nInst b (1 Debian:13)\nConf a (1 Debian-Security:13)"
     assert linux.security_updates(updates) == 1
-    rules = ["matt ALL=(ALL) NOPASSWD: ALL\n# x ALL=(ALL) NOPASSWD: ALL", "%w ALL=NOPASSWD:/bin/a"]
-    assert linux.sudo_without_password(rules) == ["matt"]
+    rules = ["alice ALL=(ALL) NOPASSWD: ALL\n# x ALL=(ALL) NOPASSWD: ALL", "%w ALL=NOPASSWD:/bin/a"]
+    assert linux.silent_sudo_users(rules) == ["alice"]
     assert linux.has_banner("Authorised users only. Activity is logged and reviewed.")
     assert not linux.has_banner("Debian GNU/Linux 13 \\n \\l") and linux.has_banner(None) is None
 

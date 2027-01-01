@@ -109,7 +109,7 @@ def has_banner(text):
     return len(re.sub(r"\\.", "", text).strip()) > 40
 
 
-def sudo_without_password(texts):
+def silent_sudo_users(texts):
     names = set()
     for line in "\n".join(texts).splitlines():
         m = re.match(r"\s*([%\w.-]+)\s+.*NOPASSWD:\s*ALL\b", line)
@@ -124,7 +124,7 @@ def sudoers():
     if not os.path.exists("/etc/sudoers"):
         return []
     files = ["/etc/sudoers", *sorted(glob.glob("/etc/sudoers.d/*"))]
-    return sudo_without_password([read(f) or "" for f in files])
+    return silent_sudo_users([read(f) or "" for f in files])
 
 
 def encrypted_root():
