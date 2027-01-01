@@ -130,7 +130,8 @@ def _from_scans(row: Row, results: list[tuple[str, dict[str, Any]]]) -> str:
     if failed or accepted:
         row.status = "Ineffective" if passed else "Not Implemented"
         total = failed + accepted + passed + unknown
-        row.comment = f"{failed + accepted} of {total} checks failed"
+        bad = failed + accepted
+        row.comment = f"{bad} of {total} checks failed" if total > 1 else "The check failed"
         if accepted:
             row.comment += f", {accepted} of them risk accepted until {min(until)}"
         row.comment += "."
@@ -141,7 +142,7 @@ def _from_scans(row: Row, results: list[tuple[str, dict[str, Any]]]) -> str:
     complete = all(c["status"] in ("satisfied", "not-applicable") for _, c in results)
     if passed and complete and not unknown:
         row.status = "Effective"
-        row.comment = f"All {passed} checks passed."
+        row.comment = f"All {passed} checks passed." if passed > 1 else "The check passed."
         return row.status
     return ""
 

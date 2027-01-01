@@ -27,7 +27,7 @@ class FixPlanError(ValueError):
 @dataclass
 class Step:
     do: str
-    on: str = ""
+    host: str = ""
     file: str = ""
     run: str = ""
 
@@ -65,8 +65,8 @@ class FixPlan:
 def _steps(raw: Any, where: str) -> list[Step]:
     out = []
     for n, s in enumerate(raw or [], 1):
-        if not isinstance(s, dict) or not s.get("do") or set(s) - {"do", "on", "file", "run"}:
-            raise FixPlanError(f"{where} step {n}: needs 'do', and only on, file and run besides")
+        if not isinstance(s, dict) or not s.get("do") or set(s) - {"do", "host", "file", "run"}:
+            raise FixPlanError(f"{where} step {n}: needs 'do', and only host, file and run besides")
         out.append(Step(**{k: str(v).strip() for k, v in s.items()}))
     return out
 

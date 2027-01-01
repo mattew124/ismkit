@@ -1,0 +1,11 @@
+{
+ "schema": "ismkit.facts/1",
+ "subject": "Example office",
+ "collected_at": "2026-12-20T00:00:00+00:00",
+ "assets": [
+  {"id": "host:web1", "kind": "linux-host", "name": "web1",
+   "attributes": {"virtualisation": "vm", "os": "Debian GNU/Linux 13", "os_supported": true, "os_release_lag": 0, "bits": 64, "aslr": 2, "antivirus_active": false, "login_banner": true}},
+  {"id": "sshd:web1", "kind": "sshd", "name": "SSH on web1",
+   "attributes": {"permit_empty_passwords": false, "password_authentication": true, "permit_root_login": "no"}}
+ ]
+}
