@@ -200,9 +200,7 @@ def _from_statement(row: Row, s: Statement, decided: str, as_of: dt.date) -> Non
 def _accept(row: Row, a: Acceptance, as_of: dt.date) -> str:
     """Mark a failing control as accepted; its status stays. Returns a warning or nothing."""
     if row.status not in FAILED:
-        return (
-            f"{row.id.upper()}: risk accepted, but it is {row.status}; remove the entry."
-        )
+        return f"{row.id.upper()}: risk accepted, but it is {row.status}; remove the entry."
     if as_of > a.expires_on:
         return f"{row.id.upper()}: the risk acceptance by {a.accepted_by} ended on {a.expires_on}."
     if not row.accepted_until or a.expires_on.isoformat() < row.accepted_until:
