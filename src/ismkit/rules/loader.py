@@ -41,6 +41,11 @@ class Rule:
     select: dict[str, Any]
     cases: tuple[Case, ...]
     excerpt: str = ""
+    requires: tuple[str, ...] = ()
+    """Attributes that must be known; a missing one gives manual review, never a pass."""
+    remaining: str = ""
+    """What a pass of this rule does not show; the control then still needs confirming."""
+    fix: str = ""
 
 
 @dataclass
@@ -54,6 +59,8 @@ class RulePack:
     manual: dict[str, str]
     rules: list[Rule]
     pins: dict[str, Any] = field(default_factory=dict)
+    subjects: dict[str, dict[str, str]] = field(default_factory=dict)
+    """Asset kinds and their attributes, when the pack declares its own (configuration packs)."""
 
     @property
     def control_ids(self) -> set[str]:
@@ -74,12 +81,53 @@ def _case(raw: dict[str, Any], rule_id: str) -> Case:
     )
 
 
+def _cases(raw: dict[str, Any], rule_id: str) -> tuple[Case, ...]:
+    """Explicit ``cases``, or the shorthand ``pass`` / ``ok`` / ``bad`` for a yes-or-no check."""
+    if "pass" not in raw:
+        return tuple(_case(c, rule_id) for c in raw.get("cases", []))
+    if raw.get("cases") or not raw.get("ok") or not raw.get("bad"):
+        raise RulePackError(f"rule {rule_id}: 'pass' needs 'ok' and 'bad' and excludes 'cases'")
+    return (
+        Case(raw["pass"], "approved", str(raw["ok"])),
+        Case({}, "not-approved", str(raw["bad"])),
+    )
+
+
+def condition_attributes(cond: dict[str, Any]) -> set[str]:
+    """Every attribute name a condition mentions."""
+    out: set[str] = set()
+    for key, spec in cond.items():
+        if key in ("all", "any"):
+            for c in spec:
+                out |= condition_attributes(c)
+        elif key == "not":
+            out |= condition_attributes(spec)
+        else:
+            out.add(key)
+    return out
+
+
+def _check_declared(rules: list[Rule], subjects: dict[str, dict[str, str]]) -> None:
+    for rule in rules:
+        used = set(rule.requires) | condition_attributes(rule.select)
+        for case in rule.cases:
+            used |= condition_attributes(case.when)
+        for kind in rule.subjects:
+            unknown = used - set(subjects[kind])
+            if unknown:
+                raise RulePackError(
+                    f"rule {rule.id}: {kind} has no attribute {', '.join(sorted(unknown))}"
+                )
+
+
 def parse_pack(data: dict[str, Any], pins: dict[str, Any] | None = None) -> RulePack:
     try:
         meta = data["pack"]
         raw_rules = data["rules"]
     except (KeyError, TypeError) as exc:
         raise RulePackError("rule pack needs 'pack' and 'rules' sections") from exc
+    declared: dict[str, dict[str, str]] = data.get("subjects") or {}
+    allowed = set(declared) or SUBJECTS
     rules: list[Rule] = []
     seen: set[str] = set()
     for raw in raw_rules:
@@ -89,11 +137,11 @@ def parse_pack(data: dict[str, Any], pins: dict[str, Any] | None = None) -> Rule
         seen.add(rid)
         subj = raw.get("subject")
         subjects = tuple(subj) if isinstance(subj, list) else (subj,)
-        if not subjects or any(s not in SUBJECTS for s in subjects):
+        if not subjects or any(s not in allowed for s in subjects):
             raise RulePackError(f"rule {rid}: bad subject {subj!r}")
         if not str(raw.get("control", "")).startswith("ism-"):
             raise RulePackError(f"rule {rid}: control must be an ISM id like ism-1234")
-        cases = tuple(_case(c, rid) for c in raw.get("cases", []))
+        cases = _cases(raw, rid)
         if not cases:
             raise RulePackError(f"rule {rid}: no cases")
         rules.append(
@@ -104,8 +152,13 @@ def parse_pack(data: dict[str, Any], pins: dict[str, Any] | None = None) -> Rule
                 raw.get("select") or {},
                 cases,
                 str(raw.get("excerpt", "")),
+                tuple(raw.get("requires") or condition_attributes(raw.get("pass") or {})),
+                str(raw.get("remaining", "")),
+                str(raw.get("fix", "")),
             )
         )
+    if declared:
+        _check_declared(rules, declared)
     return RulePack(
         id=str(meta["id"]),
         title=str(meta.get("title", "")),
@@ -116,6 +169,7 @@ def parse_pack(data: dict[str, Any], pins: dict[str, Any] | None = None) -> Rule
         manual={str(k): str(v) for k, v in (data.get("manual") or {}).items()},
         rules=rules,
         pins=pins or {},
+        subjects=declared,
     )
 
 
@@ -131,9 +185,9 @@ def load_pack(path: Path, pins_path: Path | None = None) -> RulePack:
     return parse_pack(data, pins)
 
 
-def load_builtin_pack() -> RulePack:
+def load_builtin_pack(name: str = "crypto") -> RulePack:
     base = resources.files("ismkit").joinpath("data/rules")
-    data = yaml.safe_load(base.joinpath("crypto.yaml").read_text("utf-8"))
-    pins_res = base.joinpath("crypto.pins.json")
+    data = yaml.safe_load(base.joinpath(f"{name}.yaml").read_text("utf-8"))
+    pins_res = base.joinpath(f"{name}.pins.json")
     pins = json.loads(pins_res.read_text("utf-8")) if pins_res.is_file() else {}
     return parse_pack(data, pins)

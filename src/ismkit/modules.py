@@ -49,11 +49,11 @@ register(
 )
 register(
     ModuleInfo(
-        "config-hardening",
-        "SSH/TLS/OS hardening configuration checks",
-        "config snapshot",
-        "planned",
-        "",
+        "config",
+        "Technical controls from collected configuration facts",
+        "ismkit facts",
+        "available",
+        "ismkit config assess",
     )
 )
 register(
@@ -66,5 +66,11 @@ register(
     )
 )
 register(
-    ModuleInfo("ssp", "System Security Plan generation", "OSCAL assessment-results", "planned", "")
+    ModuleInfo(
+        "ssp",
+        "System security plan annex for the whole ISM",
+        "assessments, audits and a system profile",
+        "available",
+        "ismkit register build",
+    )
 )

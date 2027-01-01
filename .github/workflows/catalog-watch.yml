@@ -23,7 +23,7 @@ jobs:
           set +e
           ismkit catalog update --check --output diff.md
           echo "code=$?" >> "$GITHUB_OUTPUT"
-      - name: Open an issue when cryptography controls changed
+      - name: Open an issue when controls changed
         if: steps.check.outputs.code == '11'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -31,7 +31,7 @@ jobs:
             const body = require('fs').readFileSync('diff.md', 'utf8');
             await github.rest.issues.create({
               ...context.repo,
-              title: 'ISM release changed cryptography controls: review the rule pack',
+              title: 'ISM release changed controls: review the control index and rule packs',
               body,
               labels: ['ism-update'],
             });

@@ -42,7 +42,7 @@ class CatalogDiff:
 
     def to_markdown(self) -> str:
         lines = [
-            f"# ISM cryptography control changes: {self.old_version} to {self.new_version}",
+            f"# ISM control changes: {self.old_version} to {self.new_version}",
             "",
         ]
         if not self.changed:
@@ -57,8 +57,8 @@ class CatalogDiff:
                 lines.append(f"- `{m.id}` ({m.kind}): `{_short(m.before)}` to `{_short(m.after)}`")
             lines.append("")
         lines.append(
-            "Rule packs must be reviewed against these controls before the new release is "
-            "trusted (`ismkit rules check`)."
+            "Review the control index and rule packs against these controls before the new release "
+            "is trusted (`ismkit controls check`, `ismkit rules check`)."
         )
         return "\n".join(lines) + "\n"
 
