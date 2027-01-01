@@ -52,6 +52,16 @@ class Statement:
     evidence: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class Acceptance:
+    """A named person's decision to live with a control that is not met, until a date."""
+
+    reason: str
+    accepted_by: str
+    accepted_on: dt.date
+    expires_on: dt.date
+
+
 @dataclass
 class System:
     name: str
@@ -66,6 +76,7 @@ class System:
     responsible_default: str = "Not Assessed"
     responsible: dict[str, str] = field(default_factory=dict)
     statements: dict[str, Statement] = field(default_factory=dict)
+    accepted: dict[str, Acceptance] = field(default_factory=dict)
 
 
 def _date(value: Any, where: str) -> dt.date:
@@ -93,7 +104,14 @@ def _entity(value: Any, where: str) -> str:
 def parse_system(data: Any, index: ControlIndex) -> System:
     if not isinstance(data, dict) or not isinstance(data.get("system"), dict):
         raise SystemProfileError("a system profile needs a 'system' section")
-    unknown = set(data) - {"system", "absent", "not_applicable", "responsible", "statements"}
+    unknown = set(data) - {
+        "system",
+        "absent",
+        "not_applicable",
+        "responsible",
+        "statements",
+        "accepted",
+    }
     if unknown:
         raise SystemProfileError(f"unknown section(s): {', '.join(sorted(map(str, unknown)))}")
     raw = data["system"]
@@ -131,6 +149,20 @@ def parse_system(data: Any, index: ControlIndex) -> System:
             _date(item["review_by"], where) if item.get("review_by") else None,
             tuple(str(e) for e in item.get("evidence") or ()),
         )
+    accepted: dict[str, Acceptance] = {}
+    for n, item in enumerate(data.get("accepted") or [], 1):
+        where = f"accepted entry {n}"
+        entry = Acceptance(
+            _text(item, "reason", where),
+            _text(item, "accepted_by", where),
+            _date(item.get("accepted_on"), where),
+            _date(item.get("expires_on"), where),
+        )
+        if entry.expires_on <= entry.accepted_on:
+            raise SystemProfileError(f"{where}: expires_on must be after accepted_on")
+        for cid in item.get("controls") or []:
+            if accepted.setdefault(control(cid, where), entry) is not entry:
+                raise SystemProfileError(f"{where}: {cid} is accepted twice")
     return System(
         name=_text(raw, "name", "system"),
         classification=Classification.parse(_text(raw, "classification", "system")),
@@ -147,6 +179,7 @@ def parse_system(data: Any, index: ControlIndex) -> System:
             for cid, v in (resp.get("controls") or {}).items()
         },
         statements=statements,
+        accepted=accepted,
     )
 
 

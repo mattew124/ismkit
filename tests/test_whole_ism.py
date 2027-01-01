@@ -245,6 +245,41 @@ def test_register_accepted_risk_and_wrong_level(built, catalog):
         )
 
 
+def test_register_accepts_a_risk_until_its_end_date(built, catalog):
+    out, _, _ = built
+    data = yaml.safe_load((EX / "system.yaml").read_text())
+    entry = {
+        "controls": ["ism-0485", "ism-1504"],
+        "reason": "Replaced in March.",
+        "accepted_by": "Jo",
+        "accepted_on": dt.date(2026, 11, 1),
+        "expires_on": dt.date(2027, 3, 31),
+    }
+
+    def build(**change: object):
+        data["accepted"] = [{**entry, **change}]
+        system = parse_system(data, load_index())
+        scans = [load_assessment(out / "config.json")]
+        reg = build_register(
+            catalog, load_index(), system, assessments=scans, audits=[], as_of=ON, tool_version="t"
+        )
+        return reg, {r.id: r for r in reg.rows}
+
+    reg, rows = build()
+    row = rows["ism-0485"]
+    assert row.status == "Not Implemented" and row.accepted_until == "2027-03-31" and not row.open
+    assert "Risk accepted: Replaced in March. (Jo, 2026-11-01)" in row.comment
+    assert any("ISM-1504" in w and "remove the entry" in w for w in reg.warnings)
+    reg, rows = build(expires_on=dt.date(2026, 11, 2))
+    assert rows["ism-0485"].open and any("ended on 2026-11-02" in w for w in reg.warnings)
+    for bad in ({"expires_on": ""}, {"reason": ""}, {"expires_on": dt.date(2026, 10, 1)}):
+        with pytest.raises(SystemProfileError):
+            build(**bad)
+    data["accepted"] = [entry, entry]
+    with pytest.raises(SystemProfileError, match="twice"):
+        parse_system(data, load_index())
+
+
 def test_register_files_are_checked(built, tmp_path: Path):
     out, reg, _ = built
     assert load_register_file(out / "register.json") == reg

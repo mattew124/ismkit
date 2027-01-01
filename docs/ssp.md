@@ -35,6 +35,19 @@ this project's own reviewed judgement. Each control has:
 technologies with a reason, `not_applicable` decisions with who made them, responsible entities, and
 dated `statements` about single controls (`review_by` makes one lapse).
 
+`accepted` lists risks somebody decided to live with. The status does not change; the control moves
+from "needs fixing" to "risk accepted" until `expires_on`, which every entry must have. An entry
+that has ended, or whose control no longer fails, is reported as a warning:
+
+```yaml
+accepted:
+  - controls: [ism-0616]
+    reason: One person runs the gateway; there is nobody to share the duty with.
+    accepted_by: Jo Example
+    accepted_on: 2026-11-02
+    expires_on: 2027-11-01
+```
+
 Declaring a technology absent removes every control that assumes it, so check each one. If a scan
 then finds a failure in such a control, the failure is shown and the contradiction is reported.
 

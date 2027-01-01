@@ -9,6 +9,7 @@
 - `docs`: templates, checks and verified audit findings for 27 kinds of plan, policy and procedure.
 - `register build`, `ssp annex` (XLSX, CSV, OSCAL SSP), `ssp import`, `ssp poam`, `fixes check` and
   `dashboard build` (`docs/ssp.md`).
+- System profile `accepted`: dated risk acceptances for any control, always with an end date.
 - Claude Code skills in `skills/`.
 - `catalog update` now reports every changed control, not only the cryptography ones; exit code 11
   keeps its number.
