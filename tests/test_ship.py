@@ -25,6 +25,7 @@ def ship(tmp_path, *args, children="", **over):
     log = tmp_path / "log"
     env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "LOG": str(log)}
     env["CHILDREN"] = children
+    env["SHIP_QUEUED"] = "1"  # a ship-queue installed on this machine stays out of these tests
     r = subprocess.run([SHIP, *(args or ("7",))], env=env, capture_output=True, text=True)
     calls = log.read_text().splitlines() if log.exists() else []
     return r, [c for c in calls if c.startswith("pr merge")]
@@ -66,3 +67,13 @@ def test_bad_arguments_never_reach_github(tmp_path):
     r, merges = ship(tmp_path, "7; rm")
     assert r.returncode == 1 and not merges
     assert subprocess.run([SHIP], capture_output=True).returncode == 2
+
+
+def test_it_takes_its_turn_in_the_machines_ship_queue_when_there_is_one(tmp_path):
+    stub = tmp_path / "ship-queue"
+    stub.write_text('#!/bin/sh\necho "ship-queue $*"\n')
+    stub.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "SHIP_QUEUED"}
+    env["PATH"] = f"{tmp_path}:{env['PATH']}"
+    r = subprocess.run([SHIP, "7", "8"], env=env, capture_output=True, text=True)
+    assert r.stdout == f"ship-queue --dir {SHIP.parent} --pr 7 --pr 8 -- {SHIP} 7 8\n", r.stderr

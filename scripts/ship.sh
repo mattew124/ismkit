@@ -8,6 +8,12 @@ set -euo pipefail
 die() { echo "ship: $*" >&2; exit 1; }
 [ "$#" -gt 0 ] || { echo "usage: ship.sh PR [PR...]" >&2; exit 2; }
 for pr in "$@"; do [[ "$pr" =~ ^[0-9]+$ ]] || die "not a pull request number: $pr"; done
+# One merge at a time across checkouts, where the machine has a queue for it.
+if [ -z "${SHIP_QUEUED:-}" ] && command -v ship-queue >/dev/null 2>&1; then
+    queued=()
+    for pr in "$@"; do queued+=(--pr "$pr"); done
+    exec ship-queue --dir "$(dirname "$0")" "${queued[@]}" -- "$0" "$@"
+fi
 for pr in "$@"; do
     json="$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefName,headRefOid,statusCheckRollup)" || die "could not read #$pr"
     read -r state draft base head < <(jq -r '"\(.state) \(.isDraft) \(.baseRefName) \(.headRefOid)"' <<<"$json")
